@@ -3,6 +3,8 @@ using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using Terraria;
+using Terraria.Utilities;
+using System.Linq;
 
 namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
@@ -74,11 +76,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         }
 
         /// <summary>上一个状态</summary>
-        public int LastPickedState
-        {
-            get => (int)Hot[BossSlots.G];
-            set => Hot[BossSlots.G] = value;
-        }
+        //public int LastPickedState
+        //{
+        //    get => (int)Hot[BossSlots.G];
+        //    set => Hot[BossSlots.G] = value;
+        //}
 
         /// <summary>
         /// 为true时表示进入一阶段的能够使用水银招式
@@ -300,6 +302,95 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, Vector2.Zero, f);
             CoreOffsetAngle = 0;
             CoreOffsetRadius = 0;
+        }
+
+        #endregion
+
+        #region 状态切换相关
+
+        /// <summary>
+        /// 一阶段前半段招式<br/>
+        /// </summary>
+        public WeightedRandom<ShadowBallStates> Phase1EarlyPicker;
+
+        public void ReloadP1EarlyPicker()
+            => Phase1EarlyPicker = new((int)AttackSeed,
+            [
+                new (ShadowBallStates.MeteorShower, 1f),
+                new (ShadowBallStates.LunarEclipse, 1f),
+                new (ShadowBallStates.RollingLaser, 1f),
+                new (ShadowBallStates.Gravity, 1f),
+                new (ShadowBallStates.ShadowSpike, 1f),
+                new (ShadowBallStates.RedShift, 0.1f),
+                new (ShadowBallStates.BlueShift, 0.1f),
+            ]);
+
+        /// <summary>
+        /// 一阶段后半段招式<br/>
+        /// </summary>
+        public WeightedRandom<ShadowBallStates> Phase1LastPicker;
+
+        public void ReloadP1LastPicker()
+        {
+            if (Phase1LastPicker == null || Phase1LastPicker.elements.Count < 1)
+                Phase1LastPicker = new WeightedRandom<ShadowBallStates>((int)AttackSeed,
+                   [
+                new (ShadowBallStates.Starline, 0.5f),
+                new (ShadowBallStates.MeteorShower, 0.5f),
+                new (ShadowBallStates.LunarEclipse, 1f),
+                new (ShadowBallStates.RollingLaser, 1f),
+                new (ShadowBallStates.Gravity, 1f),
+                new (ShadowBallStates.ShadowSpike, 1f),
+                new (ShadowBallStates.GammaRayBurst, 1.5f),
+                new (ShadowBallStates.RedShift, 0.1f),
+                new (ShadowBallStates.BlueShift, 0.1f),
+            ]);
+        }
+
+        /// <summary>
+        /// 2阶段招式
+        /// </summary>
+        public WeightedRandom<ShadowBallStates> Phase2Picker;
+
+        public void ReloadP2Picker()
+            => Phase1LastPicker = new WeightedRandom<ShadowBallStates>((int)AttackSeed,
+            [
+                new (ShadowBallStates.MucuryBurst, 1f),
+                new (ShadowBallStates.UnstableEruption, 1f),
+                new (ShadowBallStates.MultiEruption, 1f),
+                new (ShadowBallStates.CoronaRing, 1f),
+                new (ShadowBallStates.StarCircles, 1f),
+                new (ShadowBallStates.MucuryBroken, 1f),
+            ]);
+
+        /// <summary>
+        /// 随机不重复
+        /// </summary>
+        public ShadowBallStates Roll()
+        {
+            //选择招式
+            switch (Boss.Phase)
+            {
+                case ShadowBall.AIPhases.P1_WithSmallBalls://一阶段前半和后半用不同的
+                    if (Phase1Mucury)
+                    {
+                        ReloadP1LastPicker();
+                        ShadowBallStates state = Phase1LastPicker.Get();
+                        Phase1LastPicker.elements.RemoveAll(i => i.Item1 == state);
+
+                        return state;
+                    }
+                    else
+
+                    break;
+                case ShadowBall.AIPhases.P2_BigBallSmash:
+                    break;
+                default:
+                case ShadowBall.AIPhases.Others://默认返回星轨招式
+                    return ShadowBallStates.Starline;
+            }
+
+            return ShadowBallStates.Starline;
         }
 
         #endregion
