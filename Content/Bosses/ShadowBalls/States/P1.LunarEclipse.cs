@@ -160,7 +160,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.LunarAttack:
                     if (Timer == 0)
                     {
-                        ctx.Boss.CommandOneIdleSmallBall(SmallShadowBallStateId.LunarEclipse);
+                        ctx.Boss.CommandOneIdleSmallBall(SmallShadowBallStates.LunarEclipse);
                         ctx.NetUpdate();
                     }
 
@@ -169,7 +169,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Over:
                     if (Timer == 0)
                     {
-                        ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.Idle, ctx.Boss.smallBalls.Count);
+                        ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, ctx.Boss.smallBalls.Count);
                         ctx.NetUpdate();
                     }
 

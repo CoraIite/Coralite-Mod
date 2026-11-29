@@ -8,6 +8,7 @@ using InnoVault.StateMachines;
 using Microsoft.Xna.Framework.Graphics;
 using System.IO;
 using Terraria;
+using Terraria.GameContent.Items;
 
 namespace Coralite.Content.Bosses.ShadowBalls
 {
@@ -57,7 +58,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public int EffectFrame;
         public int EffectFrameCounter;
-        public bool CanDrawEffect;
+        public float effectAlpha;
 
         public const int MaxFrameY = 34;
         public const int MaxEffectFrameY = 12;//0~12
@@ -66,7 +67,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public int CurrentStateId => StateMachine?.CurrentState?.StateId ?? (int)NPC.ai[SmallShadowBallContext.StateAiSlot];
 
-        public int GravityBeat => (StateMachine?.CurrentState as SmallShadowBallGravityState)?.GravityBeat ?? -1;
+        public bool NotAnimationState => CurrentStateId is not ((int)SmallShadowBallStates.OnSpawnAnim or (int)SmallShadowBallStates.OnKillAnmi);
 
         public override void SetDefaults()
         {
@@ -103,13 +104,27 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public override void OnKill()
         {
             if (OwnerIndex.GetNPCOwner<ShadowBall>(out NPC bigBall))
-            {
                 (bigBall.ModNPC as ShadowBall).CheckP1Dizziness();
-            }
+        }
+
+        public override bool? CanBeHitByItem(Player player, Item item)
+        {
+            if (NotAnimationState)
+                return null;
+
+            return false;
+        }
+
+        public override bool? CanBeHitByProjectile(Projectile projectile)
+        {
+            if (NotAnimationState)
+                return null;
+
+            return false;
         }
 
         #region AI
-
+        
         public override void AI()
         {
             EnsureStateMachine();
@@ -130,7 +145,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             else
                 AiContext.Net.Heartbeat(NPC);
 
-            if (CurrentStateId is not ((int)SmallShadowBallStateId.OnSpawnAnim or (int)SmallShadowBallStateId.OnKillAnmi))
+            if (NotAnimationState)
                 UpdateFrames();
         }
 
@@ -140,12 +155,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 return;
 
             AiContext = new SmallShadowBallContext(this);
-            AiContext = new SmallShadowBallContext(this);
             StateMachine = new SmallShadowBallStateMachine(AiContext);
 
             IVaultState<SmallShadowBallContext> initial =
                 VaultStateRegistry<SmallShadowBallContext>.Create((int)NPC.ai[SmallShadowBallContext.StateAiSlot])
-                ?? VaultStateRegistry<SmallShadowBallContext>.Create((int)SmallShadowBallStateId.OnSpawnAnim);
+                ?? VaultStateRegistry<SmallShadowBallContext>.Create((int)SmallShadowBallStates.OnSpawnAnim);
 
             StateMachine.SetInitialState(initial);
             aiBootstrapped = true;
@@ -162,16 +176,6 @@ namespace Coralite.Content.Bosses.ShadowBalls
             EnsureStateMachine();
             AiContext.ReadNet(reader);
         }
-
-        //public void RefreshAttackRandom()
-        //{
-        //    AttackRandom = AiContext?.CreateAttackRandom() ?? new Random(NPC.whoAmI + 1);
-        //}
-
-        //private float AttackRandFloat(float min, float max)
-        //    => min + ((max - min) * (float)AttackRandom.NextDouble());
-
-        //private int AttackRandSign() => AttackRandom.Next(2) == 0 ? -1 : 1;
 
         //#region RollingLaser 旋转激光
         //public void RollingLaser(NPC owner)
@@ -997,9 +1001,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         #region States
 
-        public void ServerChangeState(SmallShadowBallStateId targetState)
+        public void ServerChangeState(SmallShadowBallStates targetState)
         {
-            if (VaultUtils.isClient || CurrentStateId == (int)SmallShadowBallStateId.OnKillAnmi)
+            if (VaultUtils.isClient || CurrentStateId == (int)SmallShadowBallStates.OnKillAnmi)
                 return;
 
             EnsureStateMachine();
@@ -1019,7 +1023,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             EnsureStateMachine();
             if (StateMachine.CurrentState is not SmallShadowBallGravityState gravity)
             {
-                StateMachine.ChangeState((int)SmallShadowBallStateId.Gravity);
+                StateMachine.ChangeState((int)SmallShadowBallStates.Gravity);
                 gravity = StateMachine.CurrentState as SmallShadowBallGravityState;
             }
 
@@ -1056,14 +1060,14 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
 
         /// <summary>切换状态</summary>
-        public void SwitchState(SmallShadowBallStateId targetState)
+        public void SwitchState(SmallShadowBallStates targetState)
         {
             ServerChangeState(targetState);
 
             if (OwnerIndex.GetNPCOwner<ShadowBall>(out NPC owner))
                 totalBalls = (owner.ModNPC as ShadowBall).smallBalls.Count;
 
-            if (targetState == SmallShadowBallStateId.Idle)
+            if (targetState == SmallShadowBallStates.Idle)
             {
                 SetReady();
             }
@@ -1128,35 +1132,101 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void UpdateFrames()
         {
-            float percent = NPC.life / (float)NPC.lifeMax;
+            float percent = 1 - NPC.life / (float)NPC.lifeMax;
 
-            int min = (int)(8 * (1 - percent));
-            int max = MaxFrameY - (int)(percent * 8);
+            int frame = (int)(MaxFrameY * percent);
 
-            if (NPC.frameCounter<0)
+            if (NPC.frame.Y < frame)
             {
-                NPC.frameCounter++;
-                if (NPC.frameCounter==-1)
+                if (++NPC.frameCounter > 3)
                 {
+                    NPC.frameCounter = 0;
                     NPC.frame.Y++;
-                    if (NPC.frame.Y>= max)
-                        NPC.frameCounter = 2;
-                    else
-                        NPC.frameCounter = -2;
                 }
             }
-            else
+            else if (NPC.frame.Y > frame)
             {
-                NPC.frameCounter--;
-                if (NPC.frameCounter == 1)
+                if (++NPC.frameCounter > 3)
                 {
+                    NPC.frameCounter = 0;
                     NPC.frame.Y--;
-                    if (NPC.frame.Y <=min)
-                        NPC.frameCounter = 2;
-                    else
-                        NPC.frameCounter = -2;
                 }
             }
+
+            //int min = (int)(8 * (1 - percent));
+            //int max = MaxFrameY - (int)(percent * 8);
+
+            //int mode = 0;
+
+            //if (OwnerIndex.GetNPCOwner<ShadowBall>(out NPC ball))
+            //{
+            //    var state = (ball.ModNPC as ShadowBall).ShellBreathState;
+            //    mode = state switch
+            //    {
+            //        ShadowBall.ShellBreathStates.Up => 1,
+            //        ShadowBall.ShellBreathStates.Down => 2,
+            //        _ => 0,
+            //    };
+            //}
+
+            //switch (mode)
+            //{
+            //    default:
+            //    case 0:
+            //        if (NPC.frameCounter < 0)
+            //        {
+            //            NPC.frameCounter++;
+            //            if (NPC.frameCounter >= -1)
+            //            {
+            //                NPC.frame.Y++;
+            //                if (NPC.frame.Y >= max)
+            //                    NPC.frameCounter = 3;
+            //                else
+            //                    NPC.frameCounter = -3;
+            //            }
+            //        }
+            //        else
+            //        {
+            //            NPC.frameCounter--;
+            //            if (NPC.frameCounter <= 1)
+            //            {
+            //                NPC.frame.Y--;
+            //                if (NPC.frame.Y <= min)
+            //                    NPC.frameCounter = -3;
+            //                else
+            //                    NPC.frameCounter = 3;
+            //            }
+            //        }
+
+            //        break;
+            //    case 1:
+            //        NPC.frameCounter--;
+            //        if (NPC.frameCounter <= 1)
+            //        {
+            //            NPC.frame.Y--;
+            //            if (NPC.frame.Y <= min)
+            //            {
+            //                NPC.frame.Y = min;
+            //                NPC.frameCounter = 3;
+            //            }
+            //        }
+
+            //        break;
+            //    case 2:
+            //        {
+            //            NPC.frameCounter++;
+            //            if (NPC.frameCounter >= -1)
+            //            {
+            //                NPC.frame.Y++;
+            //                if (NPC.frame.Y >= max)
+            //                {
+            //                    NPC.frame.Y = max;
+            //                    NPC.frameCounter = -3;
+            //                }
+            //            }
+            //        }
+            //        break;
+            //}
         }
 
 
@@ -1231,11 +1301,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             spriteBatch.Draw(ballTex, pos, frameBox, lightC, Main.GlobalTimeWrappedHourly * 2f + NPC.whoAmI * MathHelper.TwoPi / 6, frameBox.Size() / 2, scale, 0, 0);
 
             //绘制特效能量圈
-            if (CanDrawEffect)
+            if (effectAlpha>0)
             {
                 frameBox = ballTex.Frame(maxFrameX, MaxFrameY, 1, EffectFrame);
 
-                spriteBatch.Draw(ballTex, pos, frameBox, Color.White, Main.GlobalTimeWrappedHourly * 2f + NPC.whoAmI * MathHelper.TwoPi / 6, frameBox.Size() / 2, scale, 0, 0);
+                spriteBatch.Draw(ballTex, pos, frameBox, Color.White with { A=(byte)(255*effectAlpha)}, Main.GlobalTimeWrappedHourly * 2f + NPC.whoAmI * MathHelper.TwoPi / 6, frameBox.Size() / 2, scale, 0, 0);
             }
 
             if (DrawTopLayer)

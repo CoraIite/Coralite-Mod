@@ -165,7 +165,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     if (Timer == 0)
                     {
                         ctx.Boss.GetSmallBalls();
-                        ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.GammaRayBurst, ctx.Boss.smallBalls.Count);
+                        ctx.Boss.CommandSmallBalls(SmallShadowBallStates.GammaRayBurst, ctx.Boss.smallBalls.Count);
                     }
                     break;
 
@@ -216,7 +216,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         public override void OnExit(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
             if (!VaultUtils.isClient)
-                ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.Idle, ctx.Boss.smallBalls.Count,true);
+                ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, ctx.Boss.smallBalls.Count,true);
 
             base.OnExit(machine, ctx);
         }

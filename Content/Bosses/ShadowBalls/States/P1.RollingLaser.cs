@@ -93,12 +93,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     else if (tempTimer == preTime)
                     {
-                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles);
+                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles,false);
                     }
                     else
                     {
                         if (tempTimer < preTime + 15)
-                            ctx.Boss.LockDistancePercent = Helper.Lerp(0.6f, 2, Helper.SqrtEase((tempTimer - preTime) / 15f));
+                            ctx.Boss.LockDistancePercent = Helper.Lerp(0.6f, 1.5f, Helper.SqrtEase((tempTimer - preTime) / 15f));
                         else
                             ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 1, 0.15f);
 
@@ -147,8 +147,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.Over:
                     if (Timer>1)
-                        return EndAttack(ctx);
-                    //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
+                        //return EndAttack(ctx);
+                        return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
 
                     break;
                 default:
@@ -178,7 +178,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     {
                         if (ctx.Boss.smallBalls[i + (layer * perLayer)].ModNPC is SmallShadowBall smallBall)
                         {
-                            smallBall.SwitchState(SmallShadowBallStateId.RollingLaser);
+                            smallBall.SwitchState(SmallShadowBallStates.RollingLaser);
                             smallBall.ServerSetRollingLayer(i, layer, perLayer);
                         }
                     }

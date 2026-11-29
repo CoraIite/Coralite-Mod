@@ -1,5 +1,7 @@
-﻿using Coralite.Core;
+﻿using Coralite.Content.Particles;
+using Coralite.Core;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls
@@ -12,6 +14,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
         private ref float F => ref Projectile.ai[2];
 
         private ref float Timer => ref Projectile.localAI[2];
+
+        //星星连线
+        public PRTGroup group;
+        public Particle lastStar;
 
         public override void SetDefaults()
         {
@@ -34,11 +40,38 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
                 F = 0.5f + (Timer - TotalTime + 30) / 30;
             }
+            else
+            {
+                group ??= new PRTGroup();
+                if ((Timer-30) % 9 == 0)
+                {
+                    int count = (int)(((Timer-30) / 9) % 7);
+                    const int halfWidth = 130;
+                    var p = group.NewParticle<StarChain_PrettyStar>(Projectile.Center + new Vector2(-halfWidth + halfWidth * 2 * count / 6f, Main.rand.NextFloat(-30, 30)), Vector2.Zero, new Color(230, 250, 81), 0.01f);
+
+                    p.Alpha = 0.9f;
+                    p.TargetScale = 0.8f;
+                    p.ShineTime = 16;
+                    p.FadeTime = 9;
+                    p.LineWidth = 20;
+
+                    if (count != 0)
+                        p.ChainedParticle = lastStar;
+
+                    lastStar = p;
+                }
+            }
             if (Timer > TotalTime)
             {
                 Projectile.Kill();
             }
 
+            if (group != null)
+            {
+                group.Update();
+                foreach (var p in group)
+                    p.Position += Projectile.position - Projectile.oldPosition;
+            }
             Timer++;
         }
 
@@ -71,6 +104,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             for (int i = 0; i < 3; i++)
                 Helper.DrawPrettyStarSparkle(1, 0, pos, lightGreen, green, F, 0, 0.5f, 0.5f, 1, MathHelper.PiOver4, Vector2.One * 0.6f * (4 - i), Vector2.One * 0.6f * (3 - 1));
+
+            group?.Draw(Main.spriteBatch);
         }
     }
 

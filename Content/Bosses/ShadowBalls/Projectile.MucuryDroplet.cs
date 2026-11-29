@@ -77,7 +77,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 if (State == 0)//转向
                 {
-                    Projectile.rotation = Projectile.rotation.AngleLerp(0 /*+ Recorder * Recorder2 / 30f*/, 0.2f);
+                    Projectile.rotation = Projectile.rotation.AngleLerp(MathHelper.PiOver2 /*+ Recorder * Recorder2 / 30f*/, 0.2f);
                 }
             }
             else if (Timer == FlyTime + slowTime)
@@ -192,7 +192,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Main.spriteBatch.Draw(mainTex, Projectile.Center - Main.screenPosition + (angle - MathHelper.PiOver4).ToRotationVector2() * length, rect, lightColor, angle, rect.Size() / 2, Projectile.scale, 0, 0);
 
 
-            Projectile.QuickFrameDraw(box, lightColor, 0);
+            Projectile.QuickFrameDraw(box, lightColor, -MathHelper.PiOver2);
 
             return false;
         }

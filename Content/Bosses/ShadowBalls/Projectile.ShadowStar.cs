@@ -3,6 +3,7 @@ using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
 using System;
 using Terraria;
+using Terraria.ID;
 
 namespace Coralite.Content.Bosses.ShadowBalls;
 
@@ -71,7 +72,7 @@ public class ShadowStar : CoraliteBossHostileProj
 
                 recordeCenter = owner.Center;
                 recordDistance = (Projectile.Center - owner.Center).Length();
-                TrailCount = 5 + (int)(5 * (Sp / (StarsGuider.ArcHalfAngle * 2 / (30 + 60 + 30)))) + (int)(10 * (recordDistance / 1000));
+                TrailCount = 5 + (int)(5 * (Sp / (StarsGuider.ArcHalfAngle * 2 / (30 + 60 + 30)))) + (int)(10 * (recordDistance / 1200));
 
                 break;
             case 1:
@@ -100,7 +101,13 @@ public class ShadowStar : CoraliteBossHostileProj
                 if (Timer < 30)
                     alpha = Helper.BezierEase(Timer / 30f);
                 else if (Timer < 30 + 60)
+                {
                     alpha = 1;
+                    if (Main.rand.NextBool(2))
+                    {
+                        Projectile.SpawnTrailDust(DustID.SilverCoin, Main.rand.NextFloat(0.01f, 0.15f),newColor:Color.White);
+                    }
+                }
                 else if (Timer < 30 + 60 + 30)
                     alpha = 1 - Helper.BezierEase((Timer - 30 - 60) / 30f);
                 else
@@ -108,12 +115,17 @@ public class ShadowStar : CoraliteBossHostileProj
 
                 break;
             case 1:
-
                 Projectile.rotation = Projectile.velocity.ToRotation();
                 if (Timer < 30)
                     alpha = Helper.BezierEase(Timer / 30f);
                 else if (Timer < 30 + Sp)
+                {
                     alpha = 1;
+                    if ( Main.rand.NextBool(2))
+                    {
+                        Projectile.SpawnTrailDust(DustID.SilverCoin, Main.rand.NextFloat(0.01f, 0.15f), newColor: Color.White);
+                    }
+                }
                 else if (Timer < 30 + Sp + 30)
                     alpha = 1 - Helper.BezierEase((Timer - 30 - Sp) / 30f);
                 else
@@ -121,7 +133,6 @@ public class ShadowStar : CoraliteBossHostileProj
 
                 break;
         }
-
 
         Projectile.UpdateOldPosCache();
         Projectile.UpdateOldRotCache();

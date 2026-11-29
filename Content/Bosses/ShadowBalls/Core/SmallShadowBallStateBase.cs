@@ -9,7 +9,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
     /// <summary>
     /// 小球状态
     /// </summary>
-    public enum SmallShadowBallStateId
+    public enum SmallShadowBallStates
     {
         OnSpawnAnim,
         /// <summary>死亡演出</summary>
@@ -46,12 +46,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>一次性演出拍的追帧宽限，口径与基座 <c>CoraliteBossState.CueCatchUpGrace</c> 一致。</summary>
         protected const int CueCatchUpGrace = 20;
 
-        public abstract SmallShadowBallStateId StateIndex { get; }
+        public abstract SmallShadowBallStates StateIndex { get; }
 
         public override int StateId => (int)StateIndex;
 
         /// <summary>招式内子拍号（随热槽 Beat 过线）。</summary>
-        protected int BeatIndex { get; set; }
+        public int BeatIndex { get; set; }
 
         /// <summary>超时兜底帧数。</summary>
         protected virtual int TimeoutFrames => SmallShadowBallDirector.StateTimeoutFrames;
@@ -142,11 +142,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             return Math.Abs(server - local) > tolerance ? server : local;
         }
 
-        protected static IVaultState<SmallShadowBallContext> Create(SmallShadowBallStateId id)
+        protected static IVaultState<SmallShadowBallContext> Create(SmallShadowBallStates id)
             => VaultStateRegistry<SmallShadowBallContext>.Create((int)id);
 
         protected static IVaultState<SmallShadowBallContext> EndAttack()
-            => Create(SmallShadowBallStateId.Idle);
+            => Create(SmallShadowBallStates.Idle);
 
         /// <summary>
         /// 招式中使用的简易趋近移动（两端同跑）。旧 <c>SmallShadowBall.MoveToAttackPosition</c>（SmallShadowBall.cs:1157-1164）。

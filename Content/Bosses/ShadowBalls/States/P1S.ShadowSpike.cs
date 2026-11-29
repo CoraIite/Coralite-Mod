@@ -6,7 +6,7 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
-    [VaultState((int)SmallShadowBallStateId.ShadowSpike, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.ShadowSpike, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallShadowSpikeState : SmallShadowBallStateBase
     {
         private enum Beat
@@ -29,7 +29,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             Over,
         }
 
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.ShadowSpike;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.ShadowSpike;
 
         /// <summary>小球移动的时间</summary>
         public int MoveTime()

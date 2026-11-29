@@ -5,10 +5,10 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
-    [VaultState((int)SmallShadowBallStateId.StarsCrown, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.StarsCrown, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallStarsCrownState : SmallShadowBallStateBase
     {
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.StarsCrown;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.StarsCrown;
 
         protected override void SharedUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
         {
@@ -31,6 +31,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             ctx.Npc.Center = Vector2.Lerp(ctx.Npc.Center, targetPos, MathHelper.Clamp(Timer / 30f, 0f, 1f));
             ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp(poleRotation, 0.15f);
             ball.lockRotation = ball.lockRotation.AngleLerp((ctx.Npc.Center - owner.NPC.Center).ToRotation(), 0.15f);
+
+            ctx.CommonLockDistance(Timer);
         }
     }
 }

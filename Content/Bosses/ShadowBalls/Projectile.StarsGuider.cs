@@ -1,7 +1,9 @@
+using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -51,8 +53,19 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
                 default:
                 case 0:
-                    Projectile.rotation = (Owner.Center - Projectile.Center).ToRotation();
+                    if (Timer == 0)
+                        Projectile.rotation = (Owner.Center - Projectile.Center).ToRotation();
+
                     LineWidth = ArcLineWidth;
+                    if (Timer < 30)//生成十字星星
+                    {
+                        for (int i = 0; i < 2; i++)
+                        {
+                            var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + (Projectile.rotation - ArcHalfAngle + ArcHalfAngle * 2 * LinePercent+Main.rand.NextFloat(-0.1f,0.1f)).ToRotationVector2() * (Distance + Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f)), Vector2.Zero, new Color(180, 210, 81) * 0.3f, Main.rand.NextFloat(0.4f, 1));
+                            p.maxTime = Main.rand.Next(16, 32);
+                            p.Rotation = MathHelper.PiOver4;
+                        }
+                    }
 
                     if (Timer > 30 && Timer < WarnTime + 50 && Timer % 4 == 0)
                     {
@@ -63,6 +76,21 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     {
                         LineWidth = MeteorShowerWidth;
                         Projectile.rotation = Projectile.velocity.ToRotation();
+
+                        if (Timer < 30)//生成十字星星
+                        {
+                            for (int i = 0; i < 2; i++)
+                            {
+                                var p = PRTLoader.NewParticle<CrossLightParticle>(
+                                    Projectile.Center
+                                    + Projectile.rotation.ToRotationVector2() * Distance*LinePercent
+                                    + (Projectile.rotation + MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f),
+                                    Vector2.Zero, new Color(180, 210, 81)*0.3f, Main.rand.NextFloat(0.4f, 1));
+                                p.maxTime = Main.rand.Next(16, 32);
+                                //p.Rotation = MathHelper.PiOver4;
+                            }
+                        }
+
                         if (Timer > 30 && Timer < WarnTime + 50 && Timer % 4 == 0)
                         {
                             SpawnStars_MeteorShower();
@@ -72,7 +100,16 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 case 2:
                     Projectile.rotation = (Owner.Center - Projectile.Center).ToRotation();
-                    LineWidth = 16*8;
+                    LineWidth = 16 * 8;
+                    if (Timer < 30)//生成十字星星
+                    {
+                        for (int i = 0; i < 2; i++)
+                        {
+                            var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + (Projectile.rotation - ArcHalfAngle + ArcHalfAngle * 2 * LinePercent + Main.rand.NextFloat(-0.1f, 0.1f)).ToRotationVector2() * (Distance + Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f)), Vector2.Zero, new Color(180, 210, 81) * 0.3f, Main.rand.NextFloat(0.4f, 1));
+                            p.maxTime = Main.rand.Next(16, 32);
+                            p.Rotation = MathHelper.PiOver4;
+                        }
+                    }
 
                     if (Timer > 30 && Timer < WarnTime + 50 && Timer % 4 == 0)
                     {
@@ -95,9 +132,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public void StopAttack()
         {
             if (Timer < WarnTime + 30)
-            {
                 Timer = 30 + WarnTime;
-            }
         }
 
         public void SpawnStars_Starline()
@@ -119,7 +154,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Vector2 n = Projectile.velocity.RotatedBy(-MathHelper.PiOver2);
             //for (int i = 0; i < howmany; i++)
             {
-                Vector2 pos = Projectile.Center + n * (Main.rand.NextFloat(-MeteorShowerWidth * 0.45f, MeteorShowerWidth * 0.45f));
+                Vector2 pos = Projectile.Center + n * (Main.rand.NextFloat(-MeteorShowerWidth * 0.4f, MeteorShowerWidth * 0.4f));
                 int runTime = Main.rand.Next(10, 30);
                 float speed = Distance / (30 + runTime + 30);
 
@@ -132,19 +167,13 @@ namespace Coralite.Content.Bosses.ShadowBalls
             if (LinePercent > 0)
             {
                 CoraliteSystem.InitBars();
-                List<ColoredVertex> bars;
                 Texture2D mainTex = Projectile.GetTextureValue();
 
-                switch (Style)
+                List<ColoredVertex> bars = Style switch
                 {
-                    default:
-                    case 0:
-                        bars = PrepareArcBars(mainTex);
-                        break;
-                    case 1:
-                        bars = PrepareMeteorShowerBars(mainTex);
-                        break;
-                }
+                    1 => PrepareMeteorShowerBars(mainTex),
+                    _ => PrepareArcBars(mainTex),
+                };
 
                 Effect effect = ShaderLoader.GetShader("ShadowLaser");
                 effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 1.5f + Projectile.whoAmI * 0.2143f);
@@ -175,7 +204,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             List<ColoredVertex> bars = CoraliteSystem.Vertexes;
 
             float per = 2f * (pointCounts + 1) / mainTex.Width;
-            float centerAngle = (Owner.Center - Projectile.Center).ToRotation();
+            float centerAngle = Projectile.rotation;
             float currAngle = ArcHalfAngle * 2 * MathHelper.Clamp(LinePercent, 0f, 1f);
             float radius = Distance;
 

@@ -6,7 +6,7 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
-    [VaultState((int)SmallShadowBallStateId.Idle, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.Idle, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallIdleState : SmallShadowBallStateBase
     {
         private enum Beat
@@ -17,7 +17,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             Locked,
         }
 
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.Idle;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.Idle;
 
         protected override void SharedUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
         {
@@ -51,7 +51,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     break;
                 case Beat.Locked:
-                    ball.LockDistance = 40 + MathF.Sin(ball.selfIndex / (float)ball.totalBalls * MathHelper.TwoPi + Timer * 0.1f) * 10;
+                    ctx.CommonLockDistance(Timer);
 
                     ctx.Npc.velocity = Vector2.Zero;
                     if (owner.LockLerpPercent < 0.1f)

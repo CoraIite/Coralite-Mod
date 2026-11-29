@@ -2,7 +2,6 @@ using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
-using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Utilities;
@@ -10,7 +9,7 @@ using Terraria.Utilities;
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
     /// <summary>
-    /// 召唤小影子球：锁环先张开、再收拢、最后把锁扣弹出去变成小球。<br/>
+    /// 召唤小影子球：锁环先张开、再收拢、最后把锁扣弹出去变成小球<br/>
     /// </summary>
     [VaultState((int)ShadowBallStates.SummonSmallShdowBall, typeof(ShadowBallContext))]
     public sealed class ShadowBallSummonSmallBallState : ShadowBallStateBase
@@ -50,14 +49,14 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.SetVelocitySlowDown(0.95f);
                     ctx.CoreOffset_BackToCenter(0.2f);
 
-                    ctx.SetRotationAdd(Timer / 30f * 0.1f);
+                    ctx.SetRotationAdd(Timer / 25f * 0.1f);
 
-                    if (Timer < 30)
+                    if (Timer < 25)
                     {
                         boss.LockDistancePercent = Helper.Lerp(boss.LockDistancePercent,
-                           1.5f, 0.07f);
+                           1.5f, 0.09f);
                     }
-                    else if (Timer > 30)
+                    else if (Timer > 25)
                     {
                         boss.LockDistancePercent = 1.5f;
                         SwitchBeat(ctx, (int)Beat.PushLocks);
@@ -67,7 +66,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                 case Beat.PushLocks:
                     {
-                        const int PreTime = 40;
+                        const int PreTime = 35;
                         const int SummonTime = 10;
 
                         ctx.SetVelocitySlowDown(0.95f);
@@ -153,13 +152,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             }
         }
 
-        /// <summary>
-        /// 从还活着的锁扣里抽 <see cref="ShadowBallContext.SummonCount"/> 个弹出去。<br/>
-        /// 抽取顺序由已同步的 <see cref="CoraliteBossContext.AttackSeed"/> 派生，两端同一串数 → 同一批锁扣（C1 / C3）。
-        /// </summary>
         private static void PushOutLocks(ShadowBallContext ctx, ShadowBall boss)
         {
-            // 伴随小球一起放出的追逐影子弹幕初速。沿用旧值 P1.SummonSmallBall.cs:98。
             const float SummonShadowProjSpeed = 14f;
 
             List<ShadowBall.ShadowLock> tempLocks = [];
@@ -202,16 +196,15 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             switch ((Beat)BeatIndex)
             {
                 case Beat.Restore:
-                    if (Timer > 53 + 100)
+                    if (Timer > 53 + 40)
                     {
                         ctx.Hot[BossSlots.H]++;
                         ctx.Npc.netUpdate = true;
-                        //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
+                        return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
                         return EndAttack(ctx);
                     }
 
                     return null;
-
                 default:
                     return null;
             }

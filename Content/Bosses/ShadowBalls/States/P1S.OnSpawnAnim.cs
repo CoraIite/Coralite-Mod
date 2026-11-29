@@ -5,7 +5,7 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
-    [VaultState((int)SmallShadowBallStateId.OnSpawnAnim, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.OnSpawnAnim, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallOnSpawnAnimState : SmallShadowBallStateBase
     {
         private enum Beat
@@ -24,7 +24,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             Over,
         }
 
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.OnSpawnAnim;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.OnSpawnAnim;
 
         /// <summary>
         /// 切换状态
@@ -74,9 +74,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         if (ball.BackLayerAlpha > 1)
                             ball.BackLayerAlpha = 1;
 
+                        ball.effectAlpha = f;
+
                         if (Timer > 30)
                         {
-                            ball.CanDrawEffect = true;
+                            ball.effectAlpha = 1;
                             SwitchBeat(ctx, (int)Beat.Spin);
                         }
                     }
@@ -102,18 +104,20 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             SwitchBeat(ctx, (int)Beat.ShellSppear);
                         }
                     }
-
                     break;
                 case Beat.ShellSppear:
                     {
                         //球层出现
                         if (Timer < 35)
                         {
+                            ball.effectAlpha = 1-Timer/35f;
+
                             if (ball.NPC.frame.Y > 0)
                                 ball.NPC.frame.Y--;
                         }
                         else if (Timer < 35 + 19)
                         {
+                            ball.effectAlpha = 0;
                             if (ball.NPC.frame.Y < 16)
                                 ball.NPC.frame.Y++;
                         }

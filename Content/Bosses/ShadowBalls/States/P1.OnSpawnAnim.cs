@@ -118,8 +118,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     else
                     {
                         SwitchBeat(ctx, (int)Beat.Roar);
-                        boss.SwitchLockState(ShadowBall.LockStates.Normal);
-                        boss.LockLerpPercent = 1;
+                        boss.SwitchLockState(ShadowBall.LockStates.Normal,false);
                     }
 
                     break;

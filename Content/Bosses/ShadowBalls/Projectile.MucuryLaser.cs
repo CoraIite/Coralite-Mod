@@ -140,7 +140,6 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Vector2 dir = Projectile.position - Projectile.oldPosition;
             foreach (var p in group)
                 p.Position += dir;
-
         }
 
         public void UpdateCachesNormally(Vector2 dir, Vector2 originPos)

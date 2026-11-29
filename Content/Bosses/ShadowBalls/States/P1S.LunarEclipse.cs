@@ -7,30 +7,22 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
-    /// <summary>
-    /// 月食（小球侧）：被吸到本体身前蓄一会，然后顺着本体的朝向高速射出去，沿途留下月相弹幕。<br/>
-    /// 旧 <c>SmallShadowBall.LunarEclipse</c>（P1S.LunarEclipse.cs:8-83）。<br/><br/>
-    /// 飞行阶段每隔3帧生成月食弹幕，按计时依次传入0~8月相；末段圆环弹幕仍待实现。
-    /// 收招也照旧不由自己决定——本体在月食收尾时统一把所有小球切回待机。这里只加了基类的超时兜底，
-    /// 免得本体那边出意外时这颗球永远停在最后一拍（D2）。
-    /// </summary>
-    [VaultState((int)SmallShadowBallStateId.LunarEclipse, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.LunarEclipse, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallLunarEclipse : SmallShadowBallStateBase
     {
-        /// <summary>月食的子拍。旧 <c>SonState</c> 0~3。</summary>
         private enum Beat
         {
             /// <summary>被吸到本体身前蓄力。</summary>
             WaitAndMove,
             /// <summary>射出去，沿途留月相。</summary>
             ShootEclipse,
-            /// <summary>减速。</summary>
+            /// <summary>减速</summary>
             SlowDown,
-            /// <summary>留圆环弹幕，等本体收尾。</summary>
-            ShootRing,
+            /// <summary>结束</summary>
+            Over,
         }
 
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.LunarEclipse;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.LunarEclipse;
 
         protected override void SharedUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
         {
@@ -94,16 +86,22 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.Npc.velocity *= 0.8f;
                     if (Timer >= 120)
                     {
-                        SwitchBeat(ctx, (int)Beat.ShootRing);
+                        SwitchBeat(ctx, (int)Beat.Over);
                     }
 
                     break;
 
-                case Beat.ShootRing:
-                    // TODO（作者原注）：每 30 帧生成一个圆环弹幕，还没做。
-                    // 这一拍没有自己的完成路径——本体在月食收尾时会把所有小球切回待机；兜底由基类超时负责。
+                case Beat.Over:
+
                     break;
             }
+        }
+
+        protected override IVaultState<SmallShadowBallContext> AuthorityUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
+        {
+            if ((Beat)BeatIndex==Beat.Over)
+                return EndAttack();
+            return null;
         }
     }
 }

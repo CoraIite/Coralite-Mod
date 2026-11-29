@@ -883,10 +883,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// 切换锁环的环绕状态
         /// </summary>
         /// <param name="newState"></param>
-        public void SwitchLockState(LockStates newState)
+        public void SwitchLockState(LockStates newState, bool resetLerpPercent = true)
         {
             LockState = newState;
-            LockLerpPercent = 0;
+            if (resetLerpPercent)
+                LockLerpPercent = 0;
         }
 
         #endregion
@@ -941,7 +942,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             foreach (var npc in Main.ActiveNPCs)
                 if (npc.type == ModContent.NPCType<SmallShadowBall>() &&
                     npc.ai[0] == NPC.whoAmI &&
-                    npc.ai[1] != (int)SmallShadowBallStateId.OnKillAnmi)
+                    npc.ai[1] != (int)SmallShadowBallStates.OnKillAnmi)
                 {
                     smallBalls.Add(npc);
                     (npc.ModNPC as SmallShadowBall).selfIndex = index;
@@ -967,7 +968,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// <summary>
         /// 切换多少个小球到目标状态
         /// </summary>
-        public void CommandSmallBalls(SmallShadowBallStateId state, int howMany, bool readyRest = false)
+        public void CommandSmallBalls(SmallShadowBallStates state, int howMany, bool readyRest = false)
         {
             if (VaultUtils.isClient)
                 return;
@@ -985,7 +986,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
 
         /// <summary>从当前待机的小球里随机挑一个切到指定招式；没有待机的就什么也不做</summary>
-        public void CommandOneIdleSmallBall(SmallShadowBallStateId state)
+        public void CommandOneIdleSmallBall(SmallShadowBallStates state)
         {
             if (VaultUtils.isClient)
                 return;
@@ -993,7 +994,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             List<NPC> idleSmallBalls = [];
             foreach (NPC ball in smallBalls)
                 if (ball.active && ball.ModNPC is SmallShadowBall smallBall
-                    && smallBall.CurrentStateId == (int)SmallShadowBallStateId.Idle)
+                    && smallBall.CurrentStateId == (int)SmallShadowBallStates.Idle)
                     idleSmallBalls.Add(ball);
 
             if (idleSmallBalls.Count < 1)

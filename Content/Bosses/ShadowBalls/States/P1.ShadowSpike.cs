@@ -136,7 +136,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             }
 
             int howMany = CallBackCount(ctx, smallBallCount, 16*7);
-            boss.CommandSmallBalls(SmallShadowBallStateId.ShadowSpike, howMany, readyRest: true);
+            boss.CommandSmallBalls(SmallShadowBallStates.ShadowSpike, howMany, readyRest: true);
             ctx.NetUpdate();
             return null;
         }

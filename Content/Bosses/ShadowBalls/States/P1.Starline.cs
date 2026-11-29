@@ -51,17 +51,13 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
                     SwitchBeat(ctx, (int)Beat.GravityMove);
                 }
                 else
-                {
                     SwitchBeat(ctx, (int)Beat.FastApproach);
-                }
 
                 break;
 
             case Beat.GravityMove://引力移动
                 if (ctx.GravityMove(ctx.GravityAnchor, Timer))
-                {
                     SwitchBeat(ctx, (int)Beat.StarCrown);
-                }
 
                 break;
 
@@ -128,7 +124,7 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
                 if (Main.getGoodWorld)
                     overTime = WarnTime / 2;
                 else
-                    overTime = WarnTime +30;
+                    overTime = WarnTime + 30;
 
                 if (Timer > overTime)
                 {
@@ -166,7 +162,7 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
 
                         ctx.SpawnStarCrown(totalTime);
                         //控制小球
-                        ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.StarsCrown, int.MaxValue);
+                        ctx.Boss.CommandSmallBalls(SmallShadowBallStates.StarsCrown, int.MaxValue);
                     }
                 }
                 return null;
@@ -185,17 +181,12 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
                     SpawnStarGuider(ctx, center, distance, WarnTime);
                     ctx.NetUpdate();
                 }
-                //else if (Timer > 30 && Timer < WarnTime + 50)//开始生成弹幕
-                //{
-                //    if (Timer % 3 == 0)
-                //        SpawnStars(ctx, 1);
-                //}
 
                 return null;
 
             case Beat.Over:
                 if (Timer == 0)
-                    ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.Idle, int.MaxValue);
+                    ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, int.MaxValue);
 
                 if (Timer > 60)
                     return EndAttack(ctx);
@@ -213,9 +204,9 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
     /// <param name="ctx"></param>
     /// <param name="center"></param>
     /// <param name="length"></param>
-    public void SpawnStarGuider(ShadowBallContext ctx, Vector2 center, float length,int warnTime)
+    public static void SpawnStarGuider(ShadowBallContext ctx, Vector2 center, float length, int warnTime)
     {
-        Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<StarsGuider>(center, Vector2.Zero, 0, 0, ai0: 0, ai1: length,ai2: warnTime);
+        Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<StarsGuider>(center, Vector2.Zero, 0, 0, ai0: 0, ai1: length, ai2: warnTime);
 
         ctx.Recorder2 = p.whoAmI;
     }

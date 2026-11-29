@@ -9,7 +9,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
     /// <summary>
     /// 引力（小球侧）：始终绕本体排成圆环缓慢旋转，点名后前摇并向外发射一次激光，打完留在环上
     /// </summary>
-    [VaultState((int)SmallShadowBallStateId.Gravity, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.Gravity, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallGravityState : SmallShadowBallStateBase
     {
         private enum Beat
@@ -29,9 +29,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         private bool laserSoundPlayed;
         private bool laserFired;
 
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.Gravity;
-
-        public int GravityBeat => BeatIndex;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.Gravity;
 
         public override void OnEnter(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx)
         {

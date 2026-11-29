@@ -166,7 +166,7 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
 
                         ctx.SpawnStarCrown( totalTime);
                         //控制小球
-                        ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.StarsCrown, int.MaxValue);
+                        ctx.Boss.CommandSmallBalls(SmallShadowBallStates.StarsCrown, int.MaxValue);
                     }
                 }
                 return null;
@@ -191,10 +191,9 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
                 }
 
                 return null;
-
             case Beat.Over:
                 if (Timer == 0)
-                    ctx.Boss.CommandSmallBalls(SmallShadowBallStateId.Idle, int.MaxValue);
+                    ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, int.MaxValue);
 
                 if (Timer > 60)
                     return EndAttack(ctx);

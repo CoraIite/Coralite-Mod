@@ -135,6 +135,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public int LaserChannelTime()
             => Helper.ScaleValueForDiffMode(60, 60, 50, 40);
 
+        public void CommonLockDistance(int timer)
+            => Ball.LockDistance = Helper.Lerp(Ball.LockDistance, 40 + MathF.Sin(Ball.selfIndex / (float)Ball.totalBalls * MathHelper.TwoPi + timer * 0.1f) * 10, 0.25f);
     }
 
     /// <summary>

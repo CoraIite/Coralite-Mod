@@ -6,10 +6,10 @@ using Terraria;
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
     /// <summary>伽玛射线暴：按奇偶索引分到本体两极，在朝屏幕倾斜的三维小圆上环绕。</summary>
-    [VaultState((int)SmallShadowBallStateId.GammaRayBurst, typeof(SmallShadowBallContext))]
+    [VaultState((int)SmallShadowBallStates.GammaRayBurst, typeof(SmallShadowBallContext))]
     public sealed class SmallShadowBallGammaRayBurstState : SmallShadowBallStateBase
     {
-        public override SmallShadowBallStateId StateIndex => SmallShadowBallStateId.GammaRayBurst;
+        public override SmallShadowBallStates StateIndex => SmallShadowBallStates.GammaRayBurst;
 
         protected override void SharedUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
         {

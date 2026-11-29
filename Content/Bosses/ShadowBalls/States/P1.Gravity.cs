@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles);
 
                         npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * Helper.Clamp((ctx.Target.Center - npc.Center).Length() / 25, 0, 30);
-                        boss.CommandSmallBalls(SmallShadowBallStateId.Gravity, boss.smallBalls.Count);
+                        boss.CommandSmallBalls(SmallShadowBallStates.Gravity, boss.smallBalls.Count);
                         ctx.SetVelocityLetItGo();
                         break;
                     }
@@ -81,7 +81,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         if (Timer >= gatherFrames)
                         {
-                            boss.CommandSmallBalls(SmallShadowBallStateId.Idle, boss.smallBalls.Count);
+                            boss.CommandSmallBalls(SmallShadowBallStates.Idle, boss.smallBalls.Count);
                             boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled);
 
                             SwitchBeat(ctx, (int)Beat.ReadyToShoot);
@@ -166,8 +166,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         List<SmallShadowBall> waiting = [];
                         foreach (NPC ball in ctx.Boss.smallBalls)
                             if (ball.ModNPC is SmallShadowBall smallBall
-                                && smallBall.CurrentStateId == (int)SmallShadowBallStateId.Gravity
-                                && smallBall.GravityBeat == 0)
+                                && smallBall.CurrentStateId == (int)SmallShadowBallStates.Gravity
+                                && (smallBall.StateMachine?.CurrentState as SmallShadowBallStateBase).BeatIndex == 0)
                                 waiting.Add(smallBall);
 
                         if (waiting.Count > 0)
