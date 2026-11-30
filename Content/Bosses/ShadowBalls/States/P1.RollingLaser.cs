@@ -137,7 +137,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.Hot[BossSlots.E]=Main.rand.NextFromList(-0.7f,0,0.7f);
                         ctx.Npc.netUpdate = true; 
                         
-                        return CommandRollingLaserLayers(ctx, HowmanyLayers()) ? null : EndAttack(ctx);
+                        return CommandRollingLaserLayers(ctx, HowmanyLayers(ctx.Boss)) ? null : EndAttack(ctx);
                     }
                     break;
                 case Beat.SmallBallShoot:
@@ -146,7 +146,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     break;
                 case Beat.Over:
-                    if (Timer>1)
+                    if (Timer > 1)
                         return EndAttack(ctx);
                     //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
 
@@ -158,8 +158,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             return null;
 
             /// <summary>
-            /// 旋转激光的分层派活：小球按索引均分成 <paramref name="layerCount"/> 层，每个小球记下自己在本层的序号、层号与本层总数；
-            /// 除不尽剩下的直接标就绪。小球不足层数就返回 false（本体据此收招）。旧 P1.RollingLaser.cs:17-58。
+            /// 控制小球
             /// </summary>
             static bool CommandRollingLaserLayers(ShadowBallContext ctx, int layerCount)
             {
@@ -195,7 +194,20 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         /// 小球的层数
         /// </summary>
         /// <returns></returns>
-        public static int HowmanyLayers()
-            => Helper.ScaleValueForDiffMode(3, 3, 3, 2);
+        public static int HowmanyLayers(ShadowBall ball)
+        {
+            int layerCount = Helper.ScaleValueForDiffMode(3, 3, 3, 2);
+
+            int maxBalls = ShadowBall.GetMaxSmallBall() / 4;
+            if (ball.smallBalls.Count < maxBalls - 2)
+                layerCount--;
+            if (ball.smallBalls.Count <= maxBalls -5)
+                layerCount--;
+
+            if (layerCount < 1)
+                layerCount = 1;
+
+            return layerCount;
+        }
     }
 }

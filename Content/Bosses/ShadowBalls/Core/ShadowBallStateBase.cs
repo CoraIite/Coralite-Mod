@@ -74,10 +74,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
     /// <summary>
     /// 影子球本体状态基类。<br/>
-    /// · <c>SharedUpdate</c>：两端同跑——写运动 / 朝向 / 表现声明，推进确定性子拍。<br/>
-    /// · <see cref="AuthorityUpdate"/>：仅权威端——弹幕与小球生成、掷骰、编排子球换态，返回下一状态；本类把超时兜底垫在它前面。<br/>
-    /// · 收招一律 <see cref="EndAttack"/>，出招一律经 <see cref="ShadowBallHubState.Commit"/>；招式体内不得出现 <c>ChangeState</c>。<br/>
-    /// · 热槽 A / B 默认给引力牵引的锚点，子类自用槽从 C 起；伽玛射线暴到位后通过覆写读写复用 A 记录距离。
+    /// <c>SharedUpdate</c>：两端同跑——写运动 / 朝向 / 表现声明，推进确定性子拍。<br/>
+    /// <see cref="AuthorityUpdate"/>：仅权威端——弹幕与小球生成、掷骰、编排子球换态，返回下一状态；本类把超时兜底垫在它前面。<br/>
+    /// 收招一律 <see cref="EndAttack"/>，出招一律经 <see cref="ShadowBallHubState.Commit"/><br/>
     /// </summary>
     public abstract class ShadowBallStateBase : CoraliteBossState<ShadowBallContext>
     {
@@ -101,29 +100,18 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             return AuthorityUpdate(machine, ctx);
         }
 
-        /// <summary>仅权威端：弹幕 / 小球生成、掷骰、编排子球；返回下一状态或 null。</summary>
+        /// <summary>仅权威端：弹幕 / 小球生成、掷骰、编排子球；返回下一状态或 null</summary>
         protected abstract IVaultState<ShadowBallContext> AuthorityUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx);
 
         #region 公共小件
 
-        /// <summary>按 id 建状态；未注册返回 null（调用方必须兜底，别把 null 直接返回出去）。</summary>
+        /// <summary>按 id 建状态；未注册返回 null</summary>
         protected static IVaultState<ShadowBallContext> Create(ShadowBallStates id)
             => VaultStateRegistry<ShadowBallContext>.Create((int)id);
 
-        /// <summary>收招：经 hub 的唯一提交口选下一招。</summary>
+        /// <summary>收招</summary>
         protected static IVaultState<ShadowBallContext> EndAttack(ShadowBallContext ctx)
             => ShadowBallHubState.EndAttack(ctx);
-
-        /// <summary>
-        /// 召回几个小球：与玩家的 X 距离每 <paramref name="perLength"/> 像素多叫一个，再加基数，最后被现有数量截断。
-        /// 旧 P1.Revolution.cs:74-80 与 P1.ShadowSpike.cs:71-76 的同一份算式。
-        /// </summary>
-        protected static int CallBackCount(ShadowBallContext ctx, int smallBallCount, float perLength)
-        {
-            float length = MathF.Abs(ctx.Target.Center.X - ctx.Npc.Center.X);
-            int howMany = (int)(length / perLength) + ShadowBallDirector.RevolutionBaseCount;
-            return howMany > smallBallCount ? smallBallCount : howMany;
-        }
 
         #endregion
     }

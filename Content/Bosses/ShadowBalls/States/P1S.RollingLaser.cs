@@ -71,7 +71,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         LockRotToNormal(ctx, owner.NPC);
                         ctx.Ball.LockDistance = Helper.Lerp(60, 40, (Timer - readyTime - channelTime) / (float)LaserTime);
                     }
-                    else if (Timer > readyTime + PerShotTime + (ShadowBallRollingLaserState.HowmanyLayers() - 1 - ctx.OrbitLayer) * PerShotTime)
+                    else if (Timer > readyTime + PerShotTime + (ShadowBallRollingLaserState.HowmanyLayers(owner) - 1 - ctx.OrbitLayer) * PerShotTime)
                     {
                         ctx.Hot[BossSlots.E] = 0;
                         SwitchBeat(ctx, ((Beat)BeatIndex == Beat.Firing) ? (int)Beat.Firing2 : (int)Beat.Over);

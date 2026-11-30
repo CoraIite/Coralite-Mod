@@ -4,8 +4,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
     /// <summary>
     /// 影子球（本体）的共用参数与非状态参数；仅由状态中单个方法使用的常量就近定义在该方法内。<br/>
-    /// 每条常量的注释写明"为什么是这个数"；查不到原因的直接标"沿用旧值 &lt;文件&gt;:&lt;行&gt;"，不编造理由。<br/>
-    /// 旧行号对应重构前的 <c>Others.Anmations.cs</c> / <c>P1.*.cs</c> / <c>ShadowBall.cs</c>。
     /// </summary>
     internal static class ShadowBallDirector
     {
@@ -19,35 +17,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         /// <summary>自发光颜色（紫）。沿用旧值 ShadowBall.cs:365。</summary>
         public static readonly Vector3 SelfLight = new Vector3(1f, 0.5f, 1.8f);
-
-        #endregion
-
-        #region 影之公转 Revolution
-        /// <summary>召回小球数量的基数，在按与玩家的 X 距离及各招式间距换算后加上。沿用旧值 P1.Revolution.cs:76,78。</summary>
-        public const int RevolutionBaseCount = 6;
-
-        /// <summary>影子公转弹幕伤害（普通/专家/大师/FTW）。沿用旧值 P1.Revolution.cs:107。</summary>
-        public static int RevolutionShadowDamage() => Helper.ScaleValueForDiffMode(20, 30, 40, 50);
-
-        #endregion
-
-        #region 星轨 Starline
-
-        /// <summary>
-        /// 判定"离玩家远"的距离门槛，远则先引力移动到玩家头顶。沿用旧值 P1.Starline.cs:29,64。
-        /// （设计文档 §星轨 状态 0 写的是 16×50，代码是 16×30；以代码为准，差异记在报告里。）
-        /// </summary>
-        public const float StarlineFarDistance = 16 * 30;
-
-        /// <summary>星星弹幕伤害（普通/专家/大师）。沿用旧值 P1.Starline.cs:82,132。</summary>
-        public static int StarlineStarDamage() => Helper.GetProjDamage(18, 25, 32);
-
-        #endregion
-
-        #region 月食 LunarEclipse
-
-        /// <summary>循环次数（普通/专家/大师/FTW），与设计文档 §月食 招式状态 3 一致。沿用旧值 P1.LunarEclipse.cs:99。</summary>
-        public static int EclipseLoopCount() => Helper.ScaleValueForDiffMode(5, 6, 7, 8);
 
         #endregion
 

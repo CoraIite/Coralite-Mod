@@ -25,6 +25,8 @@ namespace Coralite.Content.Particles
         public float spawnTime = 10;
         public float contiundTime = 20;
 
+        public float StartTopWidth;
+
         public override void SetProperty()
         {
             ShouldKillWhenOffScreen = false;
@@ -53,7 +55,7 @@ namespace Coralite.Content.Particles
                 float f = Opacity / spawnTime;
                 length = Helper.SqrtEase(f) * targetLength;
 
-                topWidth = Helper.Lerp(bottomWidth * 3, bottomWidth * 2, f);
+                topWidth = Helper.Lerp(StartTopWidth, bottomWidth * 2, f);
             }
             else if (Opacity <= spawnTime + contiundTime)//收束
             {
@@ -97,15 +99,15 @@ namespace Coralite.Content.Particles
             CoraliteSystem.InitBars();
             CoraliteSystem.InitBars2();
             List<ColoredVertex> bars = CoraliteSystem.Vertexes;
-            List<ColoredVertex> bars2 = CoraliteSystem.Vertexes;
+            List<ColoredVertex> bars2 = CoraliteSystem.Vertexes2;
             Vector2 selfP = Position - Main.screenPosition;
             Vector2 targetP = selfP + Rotation.ToRotationVector2() * length;
             Vector2 normal = (Rotation + MathHelper.PiOver2).ToRotationVector2();
 
-
-            for (int i = 0; i <= 1; i++)
+            int count = (int)(length / 16f);
+            for (int i = 0; i <= count; i++)
             {
-                float factor = i / 1f;
+                float factor = i / (float)count;
                 Vector2 Center = Vector2.Lerp(selfP, targetP, factor);
                 float l = Helper.Lerp(bottomWidth, topWidth, factor);
                 Vector2 Top = Center + (normal * l);

@@ -114,11 +114,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     SwitchBeat(ctx, (int)Beat.preOver);
                     return null;
-
                 case Beat.Over:
                     if (Timer > 80)
                         return EndAttack(ctx);
-                        //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
+                    //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
                     return null;
                 default:
                     return null;
@@ -135,8 +134,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 return EndAttack(ctx);
             }
 
-            int howMany = CallBackCount(ctx, smallBallCount, 16*7);
-            boss.CommandSmallBalls(SmallShadowBallStates.ShadowSpike, howMany, readyRest: true);
+            boss.CommandSmallBalls(SmallShadowBallStates.ShadowSpike, int.MaxValue, readyRest: true);
             ctx.NetUpdate();
             return null;
         }

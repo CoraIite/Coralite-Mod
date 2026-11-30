@@ -181,7 +181,7 @@ BOSS无敌，召唤3轮小球
 	如果大于目标值进入招式状态4
 	招式状态4：招式后摇，30帧后切换状态（先用test换回onspawnanmi）
 
-旋转激光 Stage1√ Stage2√
+旋转激光 Stage1√ Stage2√ Stage3√
 	小球围绕大球旋转，之后逐渐停止并射激光
 
 	NPC旋转 √

@@ -86,7 +86,9 @@ namespace Coralite.Content.Bosses.Rediancie.States
             if (Timer == 1 && !Main.dedServ)
             {
                 BeamShotParticle p = PRTLoader.NewParticle<BeamShotParticle>(ctx.Npc.Center, Vector2.Zero, Coralite.RedJadeRed * 0.8f);
-                p.bottomWidth = ctx.Npc.width / RediancieDirector.SlamTelegraphWidthDiv;
+                p.bottomWidth = ctx.Npc.width / 3;
+                p.StartTopWidth = ctx.Npc.width * 2;
+
                 p.targetLength = RediancieDirector.SlamTelegraphLength;
                 p.aimBottomWidth = ctx.Npc.width / RediancieDirector.SlamTelegraphAimWidthDiv;
                 p.aimTopWidth = ctx.Npc.width / RediancieDirector.SlamTelegraphAimWidthDiv;

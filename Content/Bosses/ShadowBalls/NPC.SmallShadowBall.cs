@@ -1122,6 +1122,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             var p = PRTLoader.NewParticle<BeamShotParticle>(NPC.Center, Vector2.Zero, Coralite.ShadowPurple);
 
             p.bottomWidth = NPC.width / 3;
+            p.StartTopWidth = NPC.width *2;
             p.targetLength = targetLength;
             p.followNPCIndex = NPC.whoAmI;
             p.followEntityRot = true;

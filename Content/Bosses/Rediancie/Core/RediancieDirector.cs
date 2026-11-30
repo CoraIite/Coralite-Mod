@@ -382,7 +382,6 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public const int SlamTelegraphLength = 100;
         public const int SlamTelegraphSpawnTime = 20;
         public const int SlamTelegraphHoldTime = 15;
-        public const int SlamTelegraphWidthDiv = 3;
         public const int SlamTelegraphAimWidthDiv = 4;
         /// <summary>下落段：Y 加速 1.2、上限 22，X 每帧 0.98 衰减；低于玩家 500 px 视为砸空。沿用旧值 Rediancie.cs:1101-1110</summary>
         public const float SlamFallAccelY = 1.2f;

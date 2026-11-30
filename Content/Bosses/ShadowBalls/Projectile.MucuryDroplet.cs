@@ -156,6 +156,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             var p = PRTLoader.NewParticle<BeamShotParticle>(Projectile.Center, Vector2.Zero, Color.Silver);
 
             p.bottomWidth = Projectile.width / 3;
+            p.StartTopWidth = Projectile.width * 4;
+
             p.targetLength = targetLength;
             p.followProjIndex = Projectile.whoAmI;
             p.followEntityRot = true;

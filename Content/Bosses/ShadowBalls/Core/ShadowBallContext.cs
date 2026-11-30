@@ -4,7 +4,6 @@ using Coralite.Helpers;
 using InnoVault.PRT;
 using Terraria;
 using Terraria.Utilities;
-using System.Linq;
 
 namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
@@ -308,43 +307,86 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         #region 状态切换相关
 
+        private static bool DebugMode = true;
+        private static ShadowBallStates DebugState=ShadowBallStates.RollingLaser;
+
         /// <summary>
         /// 一阶段前半段招式<br/>
         /// </summary>
         public WeightedRandom<ShadowBallStates> Phase1EarlyPicker;
 
-        public void ReloadP1EarlyPicker()
-            => Phase1EarlyPicker = new((int)AttackSeed,
-            [
-                new (ShadowBallStates.MeteorShower, 1f),
-                new (ShadowBallStates.LunarEclipse, 1f),
-                new (ShadowBallStates.RollingLaser, 1f),
-                new (ShadowBallStates.Gravity, 1f),
-                new (ShadowBallStates.ShadowSpike, 1f),
-                new (ShadowBallStates.RedShift, 0.1f),
-                new (ShadowBallStates.BlueShift, 0.1f),
-            ]);
+        public ShadowBallStates P1EarlyPick()
+        {
+            if (DebugMode)
+                return DebugState;
+
+            Phase1EarlyPicker ??= new WeightedRandom<ShadowBallStates>((int)AttackSeed);
+
+            if (Phase1EarlyPicker.elements.Count < 1)
+            {
+                Phase1EarlyPicker.Add(ShadowBallStates.MeteorShower, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.LunarEclipse, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.RollingLaser, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.Gravity, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.ShadowSpike, 1f);
+
+                Phase1EarlyPicker.Add(ShadowBallStates.RedShift, 0.1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.BlueShift, 0.1f);
+            }
+
+            ShadowBallStates state = Phase1EarlyPicker.Get();
+
+            //Main.NewText(Phase1EarlyPicker.elements.Count);
+
+            float distance = Vector2.Distance(Npc.Center, Target.Center);
+            if (distance < 16 * 15 && Phase1EarlyPicker.elements.Find(item => item.Item1 == ShadowBallStates.RedShift) != null)//
+                state = ShadowBallStates.RedShift;
+            else if (distance > 16 * 50 && Phase1EarlyPicker.elements.Find(item => item.Item1 == ShadowBallStates.BlueShift) != null)
+                state = ShadowBallStates.BlueShift;
+
+            Phase1EarlyPicker.elements.RemoveAll(i => i.Item1 == state);
+            Phase1EarlyPicker.needsRefresh = true;
+            return state;
+        }
+
 
         /// <summary>
         /// 一阶段后半段招式<br/>
         /// </summary>
         public WeightedRandom<ShadowBallStates> Phase1LastPicker;
 
-        public void ReloadP1LastPicker()
+        public ShadowBallStates P1LastPick()
         {
-            if (Phase1LastPicker == null || Phase1LastPicker.elements.Count < 1)
-                Phase1LastPicker = new WeightedRandom<ShadowBallStates>((int)AttackSeed,
-                   [
-                new (ShadowBallStates.Starline, 0.5f),
-                new (ShadowBallStates.MeteorShower, 0.5f),
-                new (ShadowBallStates.LunarEclipse, 1f),
-                new (ShadowBallStates.RollingLaser, 1f),
-                new (ShadowBallStates.Gravity, 1f),
-                new (ShadowBallStates.ShadowSpike, 1f),
-                new (ShadowBallStates.GammaRayBurst, 1.5f),
-                new (ShadowBallStates.RedShift, 0.1f),
-                new (ShadowBallStates.BlueShift, 0.1f),
-            ]);
+            if (DebugMode)
+                return DebugState;
+
+            Phase1LastPicker ??= new WeightedRandom<ShadowBallStates>((int)AttackSeed);
+
+            if (Phase1LastPicker.elements.Count < 1)
+            {
+                Phase1LastPicker.Add(ShadowBallStates.Starline, 0.5f);
+                Phase1LastPicker.Add(ShadowBallStates.MeteorShower, 0.5f);
+                Phase1LastPicker.Add(ShadowBallStates.LunarEclipse, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.RollingLaser, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.Gravity, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.ShadowSpike, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.GammaRayBurst, 1.5f);
+
+                Phase1LastPicker.Add(ShadowBallStates.RedShift, 0.1f);
+                Phase1LastPicker.Add(ShadowBallStates.BlueShift, 0.1f);
+            }
+
+            ShadowBallStates state = Phase1LastPicker.Get();
+
+            float distance = Vector2.Distance(Npc.Center, Target.Center);
+            if (distance < 16 * 15 && Phase1LastPicker.elements.Find(item => item.Item1 == ShadowBallStates.RedShift) != null)//
+                state = ShadowBallStates.RedShift;
+            else if (distance > 16 * 50 && Phase1LastPicker.elements.Find(item => item.Item1 == ShadowBallStates.BlueShift) != null)
+                state = ShadowBallStates.BlueShift;
+
+            Phase1LastPicker.elements.RemoveAll(i => i.Item1 == state);
+            Phase1LastPicker.needsRefresh = true;
+            return state;
         }
 
         /// <summary>
@@ -352,16 +394,27 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// </summary>
         public WeightedRandom<ShadowBallStates> Phase2Picker;
 
-        public void ReloadP2Picker()
-            => Phase1LastPicker = new WeightedRandom<ShadowBallStates>((int)AttackSeed,
-            [
-                new (ShadowBallStates.MucuryBurst, 1f),
-                new (ShadowBallStates.UnstableEruption, 1f),
-                new (ShadowBallStates.MultiEruption, 1f),
-                new (ShadowBallStates.CoronaRing, 1f),
-                new (ShadowBallStates.StarCircles, 1f),
-                new (ShadowBallStates.MucuryBroken, 1f),
-            ]);
+        public ShadowBallStates P2Pick()
+        {
+            if (DebugMode)
+                return DebugState;
+
+            Phase2Picker ??= new WeightedRandom<ShadowBallStates>((int)AttackSeed);
+
+            if (Phase2Picker.elements.Count < 1)
+            {
+                Phase2Picker.Add(ShadowBallStates.MucuryBurst, 1f);
+                Phase2Picker.Add(ShadowBallStates.UnstableEruption, 1f);
+                Phase2Picker.Add(ShadowBallStates.MultiEruption, 1f);
+                Phase2Picker.Add(ShadowBallStates.CoronaRing, 1f);
+                Phase2Picker.Add(ShadowBallStates.StarCircles, 1f);
+                Phase2Picker.Add(ShadowBallStates.MucuryBroken, 1f);
+            }
+            ShadowBallStates state = Phase2Picker.Get();
+            Phase2Picker.elements.RemoveAll(i => i.Item1 == state);
+            Phase2Picker.needsRefresh = true;
+            return state;
+        }
 
         /// <summary>
         /// 随机不重复
@@ -373,24 +426,15 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             {
                 case ShadowBall.AIPhases.P1_WithSmallBalls://一阶段前半和后半用不同的
                     if (Phase1Mucury)
-                    {
-                        ReloadP1LastPicker();
-                        ShadowBallStates state = Phase1LastPicker.Get();
-                        Phase1LastPicker.elements.RemoveAll(i => i.Item1 == state);
-
-                        return state;
-                    }
+                        return P1LastPick();
                     else
-
-                    break;
+                        return P1EarlyPick();
                 case ShadowBall.AIPhases.P2_BigBallSmash:
-                    break;
+                    return P2Pick();
                 default:
                 case ShadowBall.AIPhases.Others://默认返回星轨招式
                     return ShadowBallStates.Starline;
             }
-
-            return ShadowBallStates.Starline;
         }
 
         #endregion
@@ -404,6 +448,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             var p = PRTLoader.NewParticle<BeamShotParticle>(Npc.Center, Vector2.Zero, Coralite.ShadowPurple);
 
             p.bottomWidth = Npc.width / 3;
+            p.StartTopWidth = Npc.width *2;
+
             p.targetLength = targetLength;
             p.followNPCIndex = Npc.whoAmI;
             p.followEntityRot = true;

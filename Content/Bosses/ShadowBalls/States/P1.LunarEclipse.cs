@@ -22,6 +22,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             Over,
         }
 
+        /// <summary>循环次数（普通/专家/大师/FTW）</summary>
+        public static int EclipseLoopCount() => Helper.ScaleValueForDiffMode(3, 3, 4, 5);
+
         public override ShadowBallStates StateIndex => ShadowBallStates.LunarEclipse;
 
         protected override void SharedUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
@@ -68,7 +71,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
 
                     break;
-
                 case Beat.LunarAttack:
                     const int LockPreTime = 15;
 
@@ -122,14 +124,13 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
 
                     break;
-
                 case Beat.Check:
                     ctx.Boss.LayerAlpha = 1;
 
                     ctx.SetVelocityLetItGo();
                     ctx.Recorder2++;
 
-                    if (ctx.Recorder2 < ShadowBallDirector.EclipseLoopCount())
+                    if (ctx.Recorder2 < EclipseLoopCount())
                     {
                         ctx.Recorder1 += MathHelper.TwoPi / 3f + ctx.Rand().NextFloat(-0.3f, 0.3f);
                         ctx.GravityAnchor = ctx.Target.Center + (ctx.Recorder1.ToRotationVector2() * 450);

@@ -1,7 +1,6 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
-using System;
 using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
@@ -32,7 +31,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         public override SmallShadowBallStates StateIndex => SmallShadowBallStates.ShadowSpike;
 
         /// <summary>小球移动的时间</summary>
-        public int MoveTime()
+        public static int MoveTime()
             => Helper.ScaleValueForDiffMode(25, 20, 20, 20);
 
         protected override void SharedUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
@@ -44,9 +43,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             {
                 default:
                 case Beat.Waiting:
+                    ball.zDepth = Helper.Lerp(ball.zDepth, 1, 0.05f);
+                    ball.lockRotation += 0.05f;
+                    ctx.CommonLockDistance(Timer);
+
                     if (Timer > ball.selfIndex * 5)
                     {
-                        ctx.Recorder1 = MathF.Sign(owner.Target.Center.X - owner.NPC.Center.X);
                         ctx.Recorder2 = ctx.Npc.Center.X;
                         ctx.Recorder3 = ctx.Npc.Center.Y;
                         SwitchBeat(ctx, (int)Beat.MoveToBottom);
@@ -57,8 +59,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         int lerpTime = MoveTime();
                         float f = Helper.BezierEase(Timer / (float)lerpTime);
 
-                        int dir = (int)ctx.Recorder1;
-                        Vector2 targetPos = owner.NPC.Center + new Vector2(dir * 16 * 7 * ball.selfIndex, 0);
+                        int r = ball.selfIndex % 2 == 0 ? 1 : -1;
+                        r *= 1 + ball.selfIndex / 2;
+                        Vector2 targetPos = owner.NPC.Center + new Vector2(r * 16 * 7 * ball.selfIndex, 0);
 
                         ctx.Npc.velocity = Vector2.Zero;
                         ctx.Npc.Center = Vector2.Lerp(new Vector2(ctx.Recorder2, ctx.Recorder3), targetPos, f);
@@ -127,9 +130,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             (owner.Target.Center - ctx.Npc.Center).ToRotation(), 0.05f);
 
                     if (Timer > ctx.LaserChannelTime())
-                    {
                         SwitchBeat(ctx, (int)Beat.ShootLaser2);
-                    }
                     break;
                 case Beat.ShootLaser2:
                     if (Timer > laserTime + 16)

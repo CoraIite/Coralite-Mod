@@ -98,7 +98,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     break;
                 case Beat.Over:
-                    return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P2Test);
+                    return EndAttack(ctx);//  ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P2Test);
                 default:
                     break;
             }

@@ -100,8 +100,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.Over:
                     if (Timer >= 30)
-                        return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
-                        //return EndAttack(ctx);
+                        //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
+                        return EndAttack(ctx);
                     break;
             }
 

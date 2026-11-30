@@ -99,12 +99,12 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
                             break;
                         default://攻击中
                             ctx.Boss.SwitchLockState(ShadowBall.LockStates.AngledRotate);
+                            ctx.Boss.LockLerpPercent = 0.2f;
                             SwitchBeat(ctx, (int)Beat.MeteorShowerAttack);
                             break;
                     }
                 }
                 break;
-
             case Beat.StarCrown:
                 ctx.SetVelocityApparoch(ctx.Target.Center, 16 * 30, 4, 0.05f, 0.95f);
                 ctx.SetRotationLerp((ctx.Target.Center - ctx.Npc.Center).ToRotation(), 0.15f);
@@ -135,7 +135,6 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
                     ctx.Recorder1--;
                     SwitchBeat(ctx, (int)Beat.FastApproach);
                 }
-
                 break;
             case Beat.Over:
                 ctx.SetVelocitySlowDown(0.95f);
