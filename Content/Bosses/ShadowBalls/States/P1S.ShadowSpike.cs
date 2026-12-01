@@ -43,15 +43,26 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             {
                 default:
                 case Beat.Waiting:
-                    ball.zDepth = Helper.Lerp(ball.zDepth, 1, 0.05f);
-                    ball.lockRotation += 0.05f;
-                    ctx.CommonLockDistance(Timer);
-
-                    if (Timer > ball.selfIndex * 5)
                     {
-                        ctx.Recorder2 = ctx.Npc.Center.X;
-                        ctx.Recorder3 = ctx.Npc.Center.Y;
-                        SwitchBeat(ctx, (int)Beat.MoveToBottom);
+                        ball.zDepth = Helper.Lerp(ball.zDepth, 1, 0.05f);
+                        ball.lockRotation += 0.05f;
+                        ctx.CommonLockDistance(Timer);
+
+                        float time = ball.selfIndex * 4;
+                        if (time == 0)
+                            time = 100000000;
+                        float f = Helper.BezierEase(Timer / time);
+
+                        Vector2 targetPos = owner.NPC.Center + (-MathHelper.PiOver2 + MathHelper.TwoPi * ball.selfIndex / ball.totalBalls).ToRotationVector2() * 120;
+
+                        ctx.Npc.Center = Vector2.Lerp(ctx.Npc.Center, targetPos, f);
+
+                        if (Timer > ball.selfIndex * 4)
+                        {
+                            ctx.Recorder2 = ctx.Npc.Center.X;
+                            ctx.Recorder3 = ctx.Npc.Center.Y;
+                            SwitchBeat(ctx, (int)Beat.MoveToBottom);
+                        }
                     }
                     break;
                 case Beat.MoveToBottom://lerp到目标位置
@@ -61,12 +72,13 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         int r = ball.selfIndex % 2 == 0 ? 1 : -1;
                         r *= 1 + ball.selfIndex / 2;
-                        Vector2 targetPos = owner.NPC.Center + new Vector2(r * 16 * 7 * ball.selfIndex, 0);
+                        Vector2 targetPos = owner.NPC.Center + new Vector2(r * 16 * 7, 0);
 
                         ctx.Npc.velocity = Vector2.Zero;
                         ctx.Npc.Center = Vector2.Lerp(new Vector2(ctx.Recorder2, ctx.Recorder3), targetPos, f);
                         ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp((targetPos - owner.NPC.Center).ToRotation(), 0.15f);
                         ball.zDepth = Helper.Lerp(ball.zDepth, 1f, f);
+                        ctx.CommonLockDistance(Timer);
 
                         if (Timer > lerpTime)
                         {
@@ -78,7 +90,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.Channel://蓄力
                     ctx.Npc.velocity *= 0.9f;
-                    ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp(-MathHelper.PiOver2, 0.1f);
+                    ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp(-MathHelper.PiOver2, 0.15f);
+
+                    ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation+MathHelper.PiOver2, 0.15f);
+                    ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 20,0.2f);
 
                     if (Timer > ctx.LaserChannelTime())
                     {
@@ -87,6 +102,13 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     break;
                 case Beat.ShootLaser://射激光中
+                    ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
+
+                    if (Timer<16)
+                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 60, 0.3f);
+                    else
+                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 40, 0.08f);
+
                     if (Timer > laserTime + 16)
                     {
                         if (Main.masterMode)
@@ -112,6 +134,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         if (Timer < lerpTime * 2 / 3)
                             ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp((owner.Target.Center - owner.NPC.Center).ToRotation(), 0.15f);
+
+                        ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
+                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 40, 0.2f);
+
                         ball.zDepth = Helper.Lerp(ball.zDepth, 1f, f);
 
                         if (Timer > lerpTime)
@@ -124,6 +150,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.Channel2:
                     ctx.Npc.velocity *= 0.9f;
+                    ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
+                    ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 20, 0.2f);
 
                     if (Timer < 5)
                         ctx.Npc.rotation = ctx.Npc.rotation.AngleTowards(
@@ -133,6 +161,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         SwitchBeat(ctx, (int)Beat.ShootLaser2);
                     break;
                 case Beat.ShootLaser2:
+                    if (Timer < 16)
+                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 60, 0.3f);
+                    else
+                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 40, 0.08f);
+
                     if (Timer > laserTime + 16)
                         SwitchBeat(ctx, (int)Beat.Over);
                     break;

@@ -14,7 +14,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// 使用ai0传入持有者,ai1传入射击时间，ai2传入基础长度
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class SmallLaser : CoraliteBossHostileProj,IShadowBallProj,IDrawNonPremultiplied
+    public class SmallLaser : CoraliteBossHostileProj, IShadowBallProj, IDrawNonPremultiplied
     {
         public override string Texture => AssetDirectory.Lasers + "MultLines";
 
@@ -180,14 +180,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
             var pos = laserTrailPoints[^1] - Main.screenPosition;
             var origin = mainTex.Size() / 2;
             Color c = new(189, 109, 255, 0);
-            c.A = 0;
 
             Vector2 scale = new(LaserWidth / 90, LaserWidth / 130);
 
             Main.spriteBatch.Draw(mainTex, pos, null, c, Projectile.rotation, origin, scale, 0, 0);
             Main.spriteBatch.Draw(mainTex, pos, null, c, Projectile.rotation, origin, scale * 0.75f, 0, 0);
             Main.spriteBatch.Draw(mainTex, pos, null, c, Projectile.rotation, origin, scale * 0.5f, 0, 0);
-
             return false;
         }
 

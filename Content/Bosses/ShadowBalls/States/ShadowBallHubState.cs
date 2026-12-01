@@ -30,6 +30,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         /// </summary>
         public new static IVaultState<ShadowBallContext> EndAttack(ShadowBallContext ctx)
         {
+            if (ctx.Boss.GetPhaseByState(ctx.Boss.CurrentStateId)!=ShadowBall.AIPhases.Others)
+                ctx.LastPickedState = ctx.Boss.CurrentStateId;//记录上一个招式
+
             return Commit(ctx) ?? Create(ShadowBallStates.Hub);
         }
 

@@ -75,11 +75,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         }
 
         /// <summary>上一个状态</summary>
-        //public int LastPickedState
-        //{
-        //    get => (int)Hot[BossSlots.G];
-        //    set => Hot[BossSlots.G] = value;
-        //}
+        public int LastPickedState
+        {
+            get => (int)Hot[BossSlots.G];
+            set => Hot[BossSlots.G] = value;
+        }
 
         /// <summary>
         /// 为true时表示进入一阶段的能够使用水银招式
@@ -308,7 +308,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         #region 状态切换相关
 
         private static bool DebugMode = true;
-        private static ShadowBallStates DebugState=ShadowBallStates.RollingLaser;
+        private static ShadowBallStates DebugState=ShadowBallStates.ShadowSpike;
 
         /// <summary>
         /// 一阶段前半段招式<br/>
@@ -421,8 +421,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// </summary>
         public ShadowBallStates Roll()
         {
+            //DebugMode = false;
             //选择招式
-            switch (Boss.Phase)
+            switch (Boss.GetPhaseByState(LastPickedState))
             {
                 case ShadowBall.AIPhases.P1_WithSmallBalls://一阶段前半和后半用不同的
                     if (Phase1Mucury)
