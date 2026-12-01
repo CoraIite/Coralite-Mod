@@ -216,7 +216,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                     WindCircle.Spawn(npc.Center, -dir * 2f, dir.ToRotation(), Coralite.IcicleCyan, 0.65f, 1f, new Vector2(1.4f, 1f));
 
                     SoundEngine.PlaySound(CoraliteSoundID.IceMagic_Item28, npc.Center);
-                    PRTLoader.NewParticle(npc.Center, Vector2.Zero, CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.IcicleCyan, BabyIceDragonDirector.SmashCueSparkScale);
+                    PRTLoader.NewParticle(npc.Center, Vector2.Zero, CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.IcicleCyan, 0.8f);
                 }
                 npc.velocity = dir * 0.5f;
                 //npc.rotation = dir.ToRotation() + ctx.FacingFlip;
@@ -263,7 +263,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             NPC npc = ctx.Npc;
             Vector2 dir = (npc.rotation + ctx.FacingFlip).ToRotationVector2();
             ctx.SpawnHostile<IceBreath>(npc.GetSource_FromAI(), ctx.MouthCenter(), dir * Main.rand.NextFloat(6,12),
-                BabyIceDragonDirector.BreathDamage(), BabyIceDragonDirector.BreathKnockback);
+                BabyIceDragonDirector.BreathDamage(), 5f);
         }
 
         private static void FireIcicle(BabyIceDragonContext ctx)

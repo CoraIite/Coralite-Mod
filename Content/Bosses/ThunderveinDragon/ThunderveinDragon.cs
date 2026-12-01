@@ -337,6 +337,21 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
         }
 
         /// <summary>
+        /// 阶段血量阈值（大师 / FTW 提前一档）：P2 = 75% / 50%，P3（首次冥雷）= 50% / 25%，P4（二次冥雷）= 25% / 12.5%。
+        /// 沿用旧值 ThunderveinDragon.cs:444-447
+        /// </summary>
+        private static float PhaseLifeRatio(int nextPhase)
+        {
+            bool masterLike = Main.masterMode || Main.getGoodWorld;
+            return nextPhase switch
+            {
+                2 => masterLike ? 0.75f : 0.5f,
+                3 => masterLike ? 0.5f : 0.25f,
+                _ => masterLike ? 0.25f : 0.125f,
+            };
+        }
+
+        /// <summary>
         /// 固定顺序（Phase 1 逐字镜像 Rediancie）：懒构造 → 客户端纠偏帧首 → 目标与脱战 → 只读事实 → 声明回默认
         /// → 状态机（状态只写声明，转移仅 ServerUpdate 返回值）→ 热字段兜底收养 → 落地运动 → 客户端记预测。
         /// </summary>
@@ -396,11 +411,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
         private bool FindTarget()
         {
             if (NPC.target < 0 || NPC.target == 255 || Target.dead || !Target.active
-                || Target.Distance(NPC.Center) > ThunderveinDirector.RetargetDistance)
+                || Target.Distance(NPC.Center) > 3000f)
             {
                 NPC.TargetClosest();
 
-                if (Target.dead || !Target.active || Target.Distance(NPC.Center) > ThunderveinDirector.DespawnDistance)
+                if (Target.dead || !Target.active || Target.Distance(NPC.Center) > 4500f)
                     return false;
             }
 
@@ -416,10 +431,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
             AiContext.IsDashing = false;
             AiContext.CurrentSurrounding = false;
             NPC.spriteDirection = 1;
-            NPC.rotation = NPC.rotation.AngleTowards(0f, ThunderveinDirector.DespawnRotRate);
-            NPC.velocity.X *= ThunderveinDirector.DespawnDampX;
-            FlyingUp(ThunderveinDirector.DespawnFlyUpAccel, ThunderveinDirector.DespawnFlyUpMax, ThunderveinDirector.DespawnFlyUpSlow);
-            NPC.EncourageDespawn(ThunderveinDirector.DespawnEncourageFrames);
+            NPC.rotation = NPC.rotation.AngleTowards(0f, 0.14f);
+            NPC.velocity.X *= 0.98f;
+            FlyingUp(0.3f, 20f, 0.9f);
+            NPC.EncourageDespawn(30);
         }
 
         /// <summary>天顶世界换一套配色（一次性）。</summary>
@@ -463,7 +478,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                     ApplyChase(ctx);
                     break;
                 default:
-                    NPC.velocity *= ThunderveinDirector.HoldDamp;
+                    NPC.velocity *= 0.9f;
                     break;
             }
 
@@ -476,15 +491,18 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
         /// <summary>分轴追踪：旧各招式开头那段追击块的唯一实现。</summary>
         private void ApplyChase(ThunderveinDragonContext ctx)
         {
+            // 追踪模式各轴的超速衰减 / 死区衰减 0.95（所有追踪块共用）。沿用旧值 AI.FallingThunder.cs:33-48 等
+            const float ChaseDamp = 0.95f;
+
             ThunderveinChaseProfile profile = ctx.Chase;
             GetLengthToTargetPos(ctx.ChaseTarget, out float xLength, out float yLength);
 
             if (profile.Near > 0f && xLength < profile.Near)
-                Helper.Movement_SimpleOneLine(ref NPC.velocity.X, -NPC.direction, profile.SpeedX, profile.AccelX, profile.TurnX, ThunderveinDirector.ChaseDamp);
+                Helper.Movement_SimpleOneLine(ref NPC.velocity.X, -NPC.direction, profile.SpeedX, profile.AccelX, profile.TurnX, ChaseDamp);
             else if (xLength > profile.Far)
-                Helper.Movement_SimpleOneLine(ref NPC.velocity.X, NPC.direction, profile.SpeedX, profile.AccelX, profile.TurnX, ThunderveinDirector.ChaseDamp);
+                Helper.Movement_SimpleOneLine(ref NPC.velocity.X, NPC.direction, profile.SpeedX, profile.AccelX, profile.TurnX, ChaseDamp);
             else
-                NPC.velocity.X *= ThunderveinDirector.ChaseDamp;
+                NPC.velocity.X *= ChaseDamp;
 
             if (profile.FlyUp && NPC.directionY < 0)
             {
@@ -493,9 +511,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
             }
 
             if (yLength > profile.ThresholdY)
-                Helper.Movement_SimpleOneLine(ref NPC.velocity.Y, NPC.directionY, profile.SpeedY, profile.AccelY, profile.TurnY, ThunderveinDirector.ChaseDamp);
+                Helper.Movement_SimpleOneLine(ref NPC.velocity.Y, NPC.directionY, profile.SpeedY, profile.AccelY, profile.TurnY, ChaseDamp);
             else
-                NPC.velocity.Y *= ThunderveinDirector.ChaseDamp;
+                NPC.velocity.Y *= ChaseDamp;
 
             if (profile.AdvanceFlyingFrame)
                 FlyingFrame(profile.OpenMouth);
@@ -507,11 +525,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 return;
 
             if (NPC.spriteDirection != oldSpriteDirection)
-                NPC.rotation += ThunderveinDirector.FlipRotation;
+                NPC.rotation += 3.141f;
 
             if (mode == ThunderveinRotationMode.Normal)
             {
-                float targetRot = (NPC.velocity.Y * ThunderveinDirector.RotationPerVelY * NPC.spriteDirection)
+                float targetRot = (NPC.velocity.Y * 0.05f * NPC.spriteDirection)
                     + (NPC.spriteDirection > 0 ? 0f : MathHelper.Pi);
                 NPC.rotation = NPC.rotation.AngleLerp(targetRot, rate);
                 return;
@@ -550,15 +568,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
             static float HpFrac(ThunderveinDragonContext ctx) => ctx.Npc.life / (float)ctx.Npc.lifeMax;
 
             PhaseController.For(StateMachine)
-                .OnCondition(ctx => ctx.Phase == 1 && HpFrac(ctx) <= ThunderveinDirector.PhaseLifeRatio(2) && ctx.IsInterruptibleAttack(),
+                .OnCondition(ctx => ctx.Phase == 1 && HpFrac(ctx) <= PhaseLifeRatio(2) && ctx.IsInterruptibleAttack(),
                     () => VaultStateRegistry<ThunderveinDragonContext>.Create((int)AIStates.ExchangeP1_P2),
                     ctx => ctx.Phase = 2,
                     "ThunderveinP1ToP2")
-                .OnCondition(ctx => ctx.Phase == 2 && HpFrac(ctx) <= ThunderveinDirector.PhaseLifeRatio(3) && ctx.IsInterruptibleAttack(),
+                .OnCondition(ctx => ctx.Phase == 2 && HpFrac(ctx) <= PhaseLifeRatio(3) && ctx.IsInterruptibleAttack(),
                     () => VaultStateRegistry<ThunderveinDragonContext>.Create((int)AIStates.StygianThunder),
                     ctx => ctx.Phase = 3,
                     "ThunderveinP2ToP3")
-                .OnCondition(ctx => ctx.Phase == 3 && HpFrac(ctx) <= ThunderveinDirector.PhaseLifeRatio(4) && ctx.IsInterruptibleAttack(),
+                .OnCondition(ctx => ctx.Phase == 3 && HpFrac(ctx) <= PhaseLifeRatio(4) && ctx.IsInterruptibleAttack(),
                     () => VaultStateRegistry<ThunderveinDragonContext>.Create((int)AIStates.StygianThunder),
                     ctx => ctx.Phase = 4,
                     "ThunderveinP3ToP4")

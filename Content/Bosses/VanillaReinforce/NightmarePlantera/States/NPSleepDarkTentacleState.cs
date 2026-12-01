@@ -20,16 +20,16 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPSleepingP1State.Phase1Tick(ctx);
             ctx.MeleeDamage = true;
 
-            if (Timer < NightmarePlanteraDirector.TentacleAimFrames)
+            if (Timer < 30)
             {
                 ctx.DeclareRotationTowardsTarget(0.1f);
                 return;
             }
 
-            if (Timer == NightmarePlanteraDirector.TentacleAimFrames)
+            if (Timer == 30)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.SpiderStaff_Item83, ctx.Npc.Center);
-                ctx.Npc.velocity = -ctx.Npc.rotation.ToRotationVector2() * NightmarePlanteraDirector.TentacleRecoil;
+                ctx.Npc.velocity = -ctx.Npc.rotation.ToRotationVector2() * 6f;
             }
         }
 
@@ -37,43 +37,43 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
 
-            if (Timer == NightmarePlanteraDirector.TentacleAimFrames)
+            if (Timer == 30)
             {
-                int notFreeTime = NightmarePlanteraDirector.TentacleNotFreeTime;
-                int maxFreeTime = NightmarePlanteraDirector.TentacleMaxFreeTime;
+                int notFreeTime = 60;
+                int maxFreeTime = 240;
                 int extraTentacle = 0;
 
                 if (npc.life < npc.lifeMax * NightmarePlanteraDirector.P1Tier1LifeRatio)
                 {
-                    notFreeTime += NightmarePlanteraDirector.TentacleNotFreeStep;
-                    maxFreeTime += NightmarePlanteraDirector.TentacleMaxFreeStep;
-                    extraTentacle += NightmarePlanteraDirector.TentacleExtraStep;
+                    notFreeTime += -20;
+                    maxFreeTime += 80;
+                    extraTentacle += 2;
                 }
 
                 if (npc.life < npc.lifeMax * NightmarePlanteraDirector.P1Tier2LifeRatio)
                 {
-                    notFreeTime += NightmarePlanteraDirector.TentacleNotFreeStep;
-                    maxFreeTime += NightmarePlanteraDirector.TentacleMaxFreeStep;
-                    extraTentacle += NightmarePlanteraDirector.TentacleExtraStep;
+                    notFreeTime += -20;
+                    maxFreeTime += 80;
+                    extraTentacle += 2;
                 }
 
                 int index = npc.NewNpcInAI_Server<NightmareCatcher>(npc.Center, npc.whoAmI, ai2: notFreeTime, ai3: maxFreeTime);
-                Main.npc[index].velocity = npc.rotation.ToRotationVector2() * NightmarePlanteraDirector.TentacleSpeed;
+                Main.npc[index].velocity = npc.rotation.ToRotationVector2() * 8f;
 
                 for (int i = 0; i < extraTentacle; i++)
                 {
                     int index2 = npc.NewNpcInAI_Server<NightmareCatcher>(npc.Center, npc.whoAmI,
-                        ai2: notFreeTime * NightmarePlanteraDirector.TentacleExtraTimeScale,
-                        ai3: maxFreeTime * NightmarePlanteraDirector.TentacleExtraTimeScale);
-                    float angle = Main.rand.NextFromList(-NightmarePlanteraDirector.TentacleExtraAngle, NightmarePlanteraDirector.TentacleExtraAngle)
-                        + Main.rand.NextFloat(-NightmarePlanteraDirector.TentacleExtraAngleJitter, NightmarePlanteraDirector.TentacleExtraAngleJitter);
-                    Main.npc[index2].velocity = (npc.rotation + angle).ToRotationVector2() * NightmarePlanteraDirector.TentacleSpeed;
+                        ai2: notFreeTime * 0.75f,
+                        ai3: maxFreeTime * 0.75f);
+                    float angle = Main.rand.NextFromList(-1.1f, 1.1f)
+                        + Main.rand.NextFloat(-0.2f, 0.2f);
+                    Main.npc[index2].velocity = (npc.rotation + angle).ToRotationVector2() * 8f;
                 }
 
                 ctx.NetUpdate();
             }
 
-            return Timer >= NightmarePlanteraDirector.TentacleEndFrames ? EndAttack(ctx) : null;
+            return Timer >= 75 ? EndAttack(ctx) : null;
         }
     }
 }

@@ -35,42 +35,42 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            ctx.DeclareHover(BloodiancieDirector.KillAnimDampX, BloodiancieDirector.KillAnimAccelY, BloodiancieDirector.KillAnimLimitY);
+            ctx.DeclareHover(0.96f, -0.05f, -0.5f);
             ctx.DeclareRotation(BloodiancieRotationMode.Normal);
             ctx.Invulnerable = true;
             ctx.UpdateFollowersSummon(Timer);
 
-            if (Timer < BloodiancieDirector.KillAnimQuietFrames || Main.dedServ)
+            if (Timer < 30 || Main.dedServ)
             {
                 return;
             }
 
-            if (Timer > BloodiancieDirector.KillAnimGoreStart && Timer % BloodiancieDirector.KillAnimGoreInterval == 0)
+            if (Timer > 40 && Timer % 20 == 0)
             {
                 SpawnGore(ctx, "Rediancie_Gore2", new Vector2(0, 1), 1.5f);
                 SpawnGore(ctx, "Rediancie_Gore3", new Vector2(0, 1), 1.5f);
                 SpawnGore(ctx, "Rediancie_Gore4", new Vector2(0, -3), 1.5f);
             }
 
-            if (Timer < BloodiancieDirector.KillAnimSparkEnd && Timer % BloodiancieDirector.KillAnimSparkInterval == 0)
+            if (Timer < 230 && Timer % 15 == 0)
             {
-                Helper.RedJadeExplosion(ctx.Npc.Center + Main.rand.NextVector2Circular(BloodiancieDirector.KillAnimScatterX, BloodiancieDirector.KillAnimScatterY));
+                Helper.RedJadeExplosion(ctx.Npc.Center + Main.rand.NextVector2Circular(30f, 40f));
             }
 
-            if (Timer == BloodiancieDirector.KillAnimBoomFrame)
+            if (Timer == 245)
             {
-                Shake(ctx, BloodiancieDirector.BoomShakeStrength, BloodiancieDirector.BoomShakeVibration, BloodiancieDirector.BoomShakeFrames);
+                Shake(ctx, 10, 6f, 20);
             }
         }
 
         protected override IVaultState<BloodiancieContext> AuthorityUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            if (Timer == BloodiancieDirector.KillAnimBoomFrame)
+            if (Timer == 245)
             {
-                SpawnBigBoom(ctx, ctx.Npc.Center, BloodiancieDirector.KillAnimBoomDamage, BloodiancieDirector.KillAnimBoomKnockback);
+                SpawnBigBoom(ctx, ctx.Npc.Center, 150, 8f);
             }
 
-            if (Timer > BloodiancieDirector.KillAnimEndFrame)
+            if (Timer > 250)
             {
                 ctx.Npc.Kill();
             }
@@ -82,7 +82,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
         private static void SpawnGore(BloodiancieContext ctx, string goreName, Vector2 baseVelocity, float spread)
         {
             Gore.NewGoreDirect(ctx.Npc.GetSource_Death(),
-                ctx.Npc.Center + Main.rand.NextVector2Circular(BloodiancieDirector.KillAnimScatterX, BloodiancieDirector.KillAnimScatterY),
+                ctx.Npc.Center + Main.rand.NextVector2Circular(30f, 40f),
                 baseVelocity.RotatedBy(Main.rand.NextFloat(-spread, spread)),
                 ctx.ModNpc.Mod.Find<ModGore>(goreName).Type);
         }

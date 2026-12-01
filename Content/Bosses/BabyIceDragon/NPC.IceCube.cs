@@ -138,7 +138,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
             if (ExtendCount >= 19)
             {
-                boss?.AiContext?.RequestRest(BabyIceDragonDirector.RestFramesAfterCubeBurst);
+                boss?.AiContext?.RequestRest(40);
                 return;
             }
 

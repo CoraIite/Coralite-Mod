@@ -42,10 +42,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static void UpdateInhale(ZacurrentDragonContext ctx)
         {
+            // 紫伏切换：收翅两段蓄力 17 + 9 帧，然后吼叫；电环 40 帧铺满、吼叫 60 帧、收尾再留 25 帧。沿用旧值 AI.PurpleVoltChange.cs:14-15,39-40,110
+            const float ExchangeFirstChargeTime = 17f;
+
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity *= ZacurrentDirector.ExchangeDamp;
+            npc.velocity *= 0.8f;
             ctx.DeclareDirect();
             npc.QuickSetDirection();
             boss.TurnToNoRot();
@@ -66,21 +69,21 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.UpdateAllOldCaches();
 
             // 两段"吸气"：残影各从大缩回 1，看起来像连吸两口
-            if (ctx.Timer < ZacurrentDirector.ExchangeFirstChargeTime)
+            if (ctx.Timer < ExchangeFirstChargeTime)
             {
-                float factor = ctx.Timer / ZacurrentDirector.ExchangeFirstChargeTime;
-                boss.shadowScale = Helper.Lerp(ZacurrentDirector.ExchangeShadowScaleFirst, 1f, factor);
+                float factor = ctx.Timer / ExchangeFirstChargeTime;
+                boss.shadowScale = Helper.Lerp(2.5f, 1f, factor);
                 boss.shadowAlpha = Helper.Lerp(0f, 1f, factor);
             }
-            else if (ctx.Timer < ZacurrentDirector.ExchangeFirstChargeTime + ZacurrentDirector.ExchangeSecondChargeTime)
+            else if (ctx.Timer < ExchangeFirstChargeTime + 9f)
             {
-                float factor = (ctx.Timer - ZacurrentDirector.ExchangeFirstChargeTime) / ZacurrentDirector.ExchangeSecondChargeTime;
-                boss.shadowScale = Helper.Lerp(ZacurrentDirector.ExchangeShadowScaleSecond, 1f, factor);
+                float factor = (ctx.Timer - ExchangeFirstChargeTime) / 9f;
+                boss.shadowScale = Helper.Lerp(1.5f, 1f, factor);
                 boss.shadowAlpha = Helper.Lerp(0f, 1f, factor);
             }
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.ExchangeFirstChargeTime + ZacurrentDirector.ExchangeSecondChargeTime)
+            if (ctx.Timer <= ExchangeFirstChargeTime + 9f)
             {
                 return;
             }
@@ -89,7 +92,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Timer = 0;
             npc.frame.Y = 0;
             boss.OpenMouse = true;
-            boss.shadowScale = ZacurrentDirector.ExchangeRoarShadowScale;
+            boss.shadowScale = 1.2f;
             ctx.NetUpdate();
 
             if (!VaultUtils.isServer)
@@ -101,7 +104,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             if (!VaultUtils.isClient)
             {
                 npc.NewProjectileDirectInAI<ZacurrentExchangeAnmi>(npc.Center, Vector2.Zero, 1, 0, npc.target
-                    , ZacurrentDirector.ExchangeBurstTime, npc.whoAmI);
+                    , 40, npc.whoAmI);
             }
         }
 
@@ -114,40 +117,40 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (!VaultUtils.isServer)
             {
-                if (ctx.Timer < ZacurrentDirector.ExchangeBurstTime)
+                if (ctx.Timer < 40)
                 {
-                    float length = Helper.Lerp(ZacurrentDirector.ExchangeBurstRadiusMin, ZacurrentDirector.ExchangeBurstRadiusMax,
-                        ctx.Timer / ZacurrentDirector.ExchangeBurstTime);
-                    for (int i = 0; i < ZacurrentDirector.ExchangeBurstPerFrame; i++)
+                    float length = Helper.Lerp(80f, 1400f,
+                        ctx.Timer / 40);
+                    for (int i = 0; i < 5; i++)
                     {
                         PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2CircularEdge(length, length),
                             Vector2.Zero, CoraliteContent.ParticleType<ElectricParticle_Red>(),
-                            Scale: Main.rand.NextFloat(ZacurrentDirector.BurstParticleScaleMin, ZacurrentDirector.BurstParticleScaleMax));
+                            Scale: Main.rand.NextFloat(0.9f, 1.3f));
                     }
                 }
 
-                if (ctx.Timer < ZacurrentDirector.ExchangeRoaringTime)
+                if (ctx.Timer < 60)
                 {
-                    float factor = ctx.Timer / ZacurrentDirector.ExchangeRoaringTime;
-                    boss.shadowScale = Helper.Lerp(1f, ZacurrentDirector.ExchangeRoarShadowScaleMax, factor);
+                    float factor = ctx.Timer / 60;
+                    boss.shadowScale = Helper.Lerp(1f, 2.5f, factor);
                     boss.shadowAlpha = Helper.Lerp(1f, 0f, factor);
 
-                    Vector2 pos = npc.Center + (npc.rotation.ToRotationVector2() * ZacurrentDirector.MouthDistance);
-                    if ((int)ctx.Timer % ZacurrentDirector.RoaringWaveInterval == 0)
+                    Vector2 pos = npc.Center + (npc.rotation.ToRotationVector2() * 60f);
+                    if ((int)ctx.Timer % 10 == 0)
                     {
-                        RoaringWave wave = PRTLoader.NewParticle<RoaringWave>(pos, Vector2.Zero, ZacurrentDragon.ZacurrentPurple, ZacurrentDirector.RoaringWaveScale);
-                        wave.ScaleMul = ZacurrentDirector.RoaringWaveScaleMul;
+                        RoaringWave wave = PRTLoader.NewParticle<RoaringWave>(pos, Vector2.Zero, ZacurrentDragon.ZacurrentPurple, 0.2f);
+                        wave.ScaleMul = 1.15f;
                     }
 
-                    if ((int)ctx.Timer % ZacurrentDirector.RoaringLineInterval == 0)
+                    if ((int)ctx.Timer % 20 == 0)
                     {
-                        PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, ZacurrentDirector.RoaringWaveScale);
+                        PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, 0.2f);
                     }
                 }
             }
 
             ctx.Timer++;
-            return ctx.Timer > ZacurrentDirector.ExchangeRoaringTime + ZacurrentDirector.ExchangeEndDelay;
+            return ctx.Timer > 60 + 25;
         }
 
         protected override IVaultState<ZacurrentDragonContext> AuthorityUpdate(VaultStateMachine<ZacurrentDragonContext> machine, ZacurrentDragonContext ctx)

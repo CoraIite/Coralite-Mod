@@ -27,6 +27,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Recover,
         }
 
+        /// <summary>梦境里的咬击伤害远高于常规（这是"你没打掉光"的惩罚）。沿用旧值 :1984</summary>
+        private static int P2DreamingBiteDamage() => Helper.ScaleValueForDiffMode(80, 70, 60, 60);
+
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.dreamingNightmareBite;
 
         protected override bool DreamingVariant => true;
@@ -45,8 +48,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     break;
                 case Beat.Lunge:
                     ctx.MeleeDamage = true;
-                    DreamingChase(ctx, TargetOrSparkle(ctx), NightmarePlanteraDirector.P2DreamingBiteDistance);
-                    if (Timer > NightmarePlanteraDirector.P2DreamingBiteLungeFrames)
+                    DreamingChase(ctx, TargetOrSparkle(ctx), 200f);
+                    if (Timer > 55)
                     {
                         SwitchBeat(ctx, (int)Beat.Recover);
                     }
@@ -79,8 +82,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 onTeleport: () =>
                 {
                     npc.NewProjectileInAI_Server<NightmareBite>(npc.Center, Vector2.Zero,
-                        NightmarePlanteraDirector.P2DreamingBiteDamage(), 4,
-                        ai0: 0, ai1: NightmarePlanteraDirector.P2DreamingBiteAi1, ai2: ctx.Boss.ZenithProjSeedNeg2());
+                        P2DreamingBiteDamage(), 4,
+                        ai0: 0, ai1: 60f, ai2: ctx.Boss.ZenithProjSeedNeg2());
                     ctx.NetUpdate();
                 },
                 postTeleport: () => npc.rotation = (TargetOrSparkle(ctx) - npc.Center).ToRotation()))
@@ -93,21 +96,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         private void RecoverBeat(NightmarePlanteraContext ctx)
         {
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2DreamingBiteRecoverDamp);
+            ctx.DeclareDamp(0.9f);
 
-            if (Timer == NightmarePlanteraDirector.P2DreamingBiteSoundFrame)
+            if (Timer == 7)
             {
                 Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: 1);
             }
 
-            if (Timer > NightmarePlanteraDirector.P2DreamingBiteRotFrame)
+            if (Timer > 10)
             {
                 ctx.DeclareRotationTowardsTarget(0.04f);
             }
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P2DreamingBiteRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 20
                 ? NPDreamP2State.CommitDreaming(ctx)
                 : null;
     }

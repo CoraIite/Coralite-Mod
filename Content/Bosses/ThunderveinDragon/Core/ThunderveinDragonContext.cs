@@ -9,7 +9,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
     /// <summary>运动声明模式；宿主 <c>ApplyDeclaredMovement</c> 两端同跑地把它翻译成 velocity。</summary>
     public enum ThunderveinMoveMode
     {
-        /// <summary>未声明：按 <see cref="ThunderveinDirector.HoldDamp"/> 刹停。正常迁移后不应命中，只是漏声明的兜底。</summary>
+        /// <summary>未声明：按 <c>0.9f</c> 刹停。正常迁移后不应命中，只是漏声明的兜底。</summary>
         Hold,
         /// <summary>保持帧间速度不变（旧代码本帧没有任何速度写入的拍：吼叫等待、收势、幻影期悬停）。</summary>
         Keep,
@@ -88,7 +88,6 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
 
     /// <summary>
     /// 荒雷龙 FSM 上下文：每帧声明总线 + 跨帧事实 + 确定性招内随机 + 选招记账。<br/>
-    /// 旧 <c>localAI[0..3]</c>（Recorder / Recorder2 / StateRecorder / UseMoveCount）与 <c>phaseValue</c> 全部离开 NPC：
     /// 两个 Recorder 是招式私有量 → 各状态的热字段自用槽；StateRecorder / UseMoveCount 只有权威端选招读 → 本类记账字段；
     /// <see cref="Phase"/> 是客户端运动数学与天空会读到的 boss 级事实 → <see cref="WriteFacts"/> 随 SendExtraAI 过线。ai[1..3] 保持基座约定。
     /// </summary>
@@ -107,10 +106,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
             UseLegacySpeedValve = false;
         }
 
-        #region 事实（跨帧；权威端裁决量只有权威端读写才算数）
+        #region 属性
 
         /// <summary>
-        /// 阶段 1～4。由 <c>PhaseController</c> 的 OnFire 在权威端写入（旧 <c>Phase = n</c> 副作用），经 <see cref="WriteFacts"/> 到客户端；
+        /// 阶段 1～4。由 <c>PhaseController</c> 的 OnFire 在权威端写入，经 <see cref="WriteFacts"/> 到客户端；
         /// 不能从血量推导——阈值只在可打断招式期间生效，客户端推导会早一拍。
         /// </summary>
         public int Phase { get; set; } = 1;
@@ -124,7 +123,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
 
         /// <summary>
         /// 当前吐息 / 电磁炮的瞄准角（弧度）。瞄准类状态每帧从自己的热字段槽发布到这里，
-        /// 弹幕 <c>ElectromagneticCannon</c> 经本体 <c>Recorder</c> 属性读它跟随（旧代码直接读 localAI[0]）。
+        /// 弹幕 <c>ElectromagneticCannon</c> 经本体 <c>Recorder</c> 属性读它跟随。
         /// </summary>
         public float AimAngle { get; set; }
 
@@ -170,7 +169,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
         public int LastPickedState { get; set; } = -1;
 
         /// <summary>最近几手的环形记录（查重记账，本轮只记不裁决）。</summary>
-        public int[] RecentPicks { get; } = new int[ThunderveinDirector.RecentPickWindow];
+        public int[] RecentPicks { get; } = new int[4];
         private int recentPickCursor;
 
         /// <summary>过账：写上一手 + 推环形窗口。所有出招都必须经 hub 的 Commit 到这里。</summary>
@@ -230,7 +229,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
             base.BeginFrameDefaults();
 
             MoveMode = ThunderveinMoveMode.Hold;
-            DampFactor = ThunderveinDirector.HoldDamp;
+            DampFactor = 0.9f;
             RotationMode = ThunderveinRotationMode.Keep;
             RotationRate = 0f;
             Invulnerable = false;
@@ -261,14 +260,14 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
         }
 
         /// <summary>飞行朝向（旧 <c>SetRotationNormally</c>）。</summary>
-        public void DeclareRotationNormal(float rate = ThunderveinDirector.RotationNormalRate)
+        public void DeclareRotationNormal(float rate = 0.08f)
         {
             RotationMode = ThunderveinRotationMode.Normal;
             RotationRate = rate;
         }
 
         /// <summary>回正朝向（旧 <c>TurnToNoRot</c>）。</summary>
-        public void DeclareNoRot(float rate = ThunderveinDirector.NoRotRate)
+        public void DeclareNoRot(float rate = 0.2f)
         {
             RotationMode = ThunderveinRotationMode.NoRot;
             RotationRate = rate;

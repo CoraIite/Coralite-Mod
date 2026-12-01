@@ -32,6 +32,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Recover = 4,
         }
 
+        /// <summary>射线伤害与出膛参数：从 1800 px 外朝嘴部生成（弹幕自己向外延伸）。沿用旧值 AI.ElectromagneticCannon.cs:126-129</summary>
+        private static int CannonDamage() => Helper.GetProjDamage(100, 130, 150);
+
         /// <summary>返回 true 表示整招结束。</summary>
         public static bool Run(ZacurrentDragonContext ctx)
         {
@@ -49,7 +52,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case Beat.Recover:
                     ctx.Boss.TurnToNoRot();
                     ctx.Boss.FlyingFrame();
-                    return ++ctx.Timer > ZacurrentDirector.CannonRecoverFrames;
+                    return ++ctx.Timer > 25;
                 default:
                     UpdateChase(ctx);
                     return false;
@@ -60,17 +63,17 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         {
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
-            Vector2 targetPos = ctx.Target.Center + new Vector2(0, -ZacurrentDirector.CannonHoverAbove);
+            Vector2 targetPos = ctx.Target.Center + new Vector2(0, -300f);
 
             npc.direction = npc.spriteDirection = targetPos.X > npc.Center.X ? 1 : -1;
             npc.directionY = targetPos.Y > npc.Center.Y ? 1 : -1;
             boss.SetRotationNormally();
             boss.GetLengthToTargetPos(targetPos, out float xLength, out float yLength);
 
-            if (xLength > ZacurrentDirector.CannonChaseDeadZoneX)
+            if (xLength > 400f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, ZacurrentDirector.CannonChaseSpeedX,
-                    ZacurrentDirector.CannonChaseAccelX, ZacurrentDirector.CannonChaseTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, 24f,
+                    0.6f, 0.8f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
@@ -79,27 +82,27 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (npc.directionY < 0)
             {
-                boss.FlyingUp(ZacurrentDirector.CannonRiseAccel, ZacurrentDirector.CannonRiseMax, ZacurrentDirector.GravitationRiseDamp);
+                boss.FlyingUp(0.55f, 20f, ZacurrentDirector.GravitationRiseDamp);
             }
             else if (yLength > ZacurrentDirector.BallChaseDeadZoneY)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, ZacurrentDirector.CannonChaseSpeedY,
-                    ZacurrentDirector.CannonChaseAccelY, ZacurrentDirector.CannonChaseTurnY, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, 18f,
+                    0.4f, 0.8f, ZacurrentDirector.BallChaseDamp);
                 boss.FlyingFrame();
             }
             else
             {
                 npc.velocity.Y *= ZacurrentDirector.BallChaseDamp;
                 // 高度已经对上，加速把就位段走完
-                ctx.Timer += ZacurrentDirector.CannonCloseTimeBonus;
+                ctx.Timer += 2;
                 boss.FlyingFrame();
             }
 
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            bool arrived = xLength < ZacurrentDirector.CannonChaseDeadZoneX && yLength < ZacurrentDirector.CannonArriveY;
-            if (ctx.Timer <= ZacurrentDirector.CannonChaseTimeout && !arrived)
+            bool arrived = xLength < 400f && yLength < 100f;
+            if (ctx.Timer <= (60 * 4) && !arrived)
             {
                 return;
             }
@@ -109,13 +112,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.ResetAllOldCaches();
             boss.canDrawShadows = true;
             boss.IsDashing = true;
-            boss.shadowScale = ZacurrentDirector.CannonRollShadowScale;
+            boss.shadowScale = 1.15f;
             boss.shadowAlpha = 1;
             boss.currentSurrounding = true;
             ctx.NetUpdate();
 
             npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero)
-                .RotatedBy(-npc.direction * MathHelper.PiOver2) * ZacurrentDirector.CannonRollLaunchSpeed;
+                .RotatedBy(-npc.direction * MathHelper.PiOver2) * 20f;
         }
 
         private static void UpdateRoll(ZacurrentDragonContext ctx)
@@ -124,12 +127,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             NPC npc = ctx.Npc;
 
             boss.UpdateAllOldCaches();
-            npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / ZacurrentDirector.CannonRollDivisor);
+            npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / 60f);
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.CannonRollFrames)
+            if (ctx.Timer <= 45)
             {
                 return;
             }
@@ -146,12 +149,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity *= ZacurrentDirector.CannonAimDamp;
+            npc.velocity *= 0.9f;
             ctx.DeclareDirect();
             boss.UpdateAllOldCaches();
 
             // 前 10 帧还跟手，之后 Recorder 里的角度就锁死了
-            if (ctx.Timer < ZacurrentDirector.CannonAimLockFrames)
+            if (ctx.Timer < 10)
             {
                 npc.QuickSetDirection();
                 boss.TurnToNoRot();
@@ -160,13 +163,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (!VaultUtils.isServer)
             {
-                Vector2 muzzle = npc.Center + ((npc.rotation - (npc.direction * ZacurrentDirector.CannonMuzzleAngleOffset)).ToRotationVector2() * ZacurrentDirector.CannonMuzzleDistance);
+                Vector2 muzzle = npc.Center + ((npc.rotation - (npc.direction * 0.25f)).ToRotationVector2() * 60f);
                 Vector2 dir = ctx.Recorder.ToRotationVector2();
-                for (int i = 0; i < ZacurrentDirector.CannonDustPerFrame; i++)
+                for (int i = 0; i < 3; i++)
                 {
-                    Dust dust = Dust.NewDustPerfect(muzzle + (dir * Main.rand.NextFloat(ZacurrentDirector.CannonDustRangeMin, ZacurrentDirector.CannonDustRangeMax)),
+                    Dust dust = Dust.NewDustPerfect(muzzle + (dir * Main.rand.NextFloat(20f, 1220f)),
                         DustID.PortalBoltTrail,
-                        dir.RotateByRandom(-ZacurrentDirector.CannonDustJitter, ZacurrentDirector.CannonDustJitter) * Main.rand.NextFloat(ZacurrentDirector.CannonDustSpeedMin, ZacurrentDirector.CannonDustSpeedMax),
+                        dir.RotateByRandom(-ZacurrentDirector.CannonDustJitter, ZacurrentDirector.CannonDustJitter) * Main.rand.NextFloat(2f, ZacurrentDirector.CannonDustSpeedMax),
                         newColor: ZacurrentDragon.ZacurrentDustPurple,
                         Scale: Main.rand.NextFloat(ZacurrentDirector.GravitationDustScaleMin, ZacurrentDirector.GravitationDustScaleMax));
                     dust.noGravity = true;
@@ -180,7 +183,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.CannonAimFrames)
+            if (ctx.Timer <= 35)
             {
                 return;
             }
@@ -194,21 +197,21 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Vector2 mouth = boss.GetMousePos();
             if (!VaultUtils.isClient)
             {
-                npc.NewProjectileDirectInAI<PurpleElectromagneticCannon>(mouth + (ctx.Recorder.ToRotationVector2() * ZacurrentDirector.CannonSpawnLead), mouth,
-                    ZacurrentDirector.CannonDamage(), 0, npc.target, ZacurrentDirector.CannonBurstFrames, npc.whoAmI, ZacurrentDirector.CannonProjAi2);
+                npc.NewProjectileDirectInAI<PurpleElectromagneticCannon>(mouth + (ctx.Recorder.ToRotationVector2() * 1800f), mouth,
+                    CannonDamage(), 0, npc.target, ZacurrentDirector.CannonBurstFrames, npc.whoAmI, 85);
             }
 
             if (!VaultUtils.isServer)
             {
                 Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104, npc.Center, pitch: 0.3f);
 
-                PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, ctx.Recorder.ToRotationVector2() * ZacurrentDirector.CannonPunchDirScale,
-                    ZacurrentDirector.CannonShakeStrength, ZacurrentDirector.CannonShakeVibration, ZacurrentDirector.CannonShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, ctx.Recorder.ToRotationVector2() * 2f,
+                    24, 20f, 20, ZacurrentDirector.ShakeFalloffDistance);
                 Main.instance.CameraModifiers.Add(modifier);
 
-                ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.CannonSkyLight,
-                    ZacurrentDirector.CannonBurstFrames * ZacurrentDirector.CannonSkyFadeNumerator / ZacurrentDirector.CannonSkyFadeDenominator,
-                    ZacurrentDirector.CannonSkyExchange);
+                ZacurrentDragon.SetBackgroundLight(0.6f,
+                    ZacurrentDirector.CannonBurstFrames * 3 / 4,
+                    14);
             }
 
             boss.canDrawShadows = true;
@@ -223,20 +226,20 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.UpdateAllOldCaches();
 
             // 朝向取射线远端，死区放宽，防止射线扫过头顶时来回翻面
-            boss.SetSpriteDirectionFoTarget(boss.GetMousePos() + (ctx.Recorder.ToRotationVector2() * ZacurrentDirector.CannonFaceLead), ZacurrentDirector.CannonFaceDeadZone);
+            boss.SetSpriteDirectionFoTarget(boss.GetMousePos() + (ctx.Recorder.ToRotationVector2() * 2000f), 80f);
             boss.TurnToNoRot(1);
-            ctx.Recorder = ctx.Recorder.AngleTowards((ctx.Target.Center - boss.GetMousePos()).ToRotation(), ZacurrentDirector.CannonTrackRate);
+            ctx.Recorder = ctx.Recorder.AngleTowards((ctx.Target.Center - boss.GetMousePos()).ToRotation(), 0.017f);
             boss.FlyingFrame();
 
             float factor = Helper.SqrtEase(ctx.Timer / ZacurrentDirector.CannonBurstFrames);
-            boss.shadowScale = Helper.Lerp(1f, ZacurrentDirector.CannonBurstShadowScale, factor);
+            boss.shadowScale = Helper.Lerp(1f, 2f, factor);
             boss.shadowAlpha = Helper.Lerp(1f, 0f, factor);
 
             ctx.Timer++;
-            if (!VaultUtils.isServer && ctx.Timer > 0 && ctx.Timer % ZacurrentDirector.CannonBurstShakeInterval == 0)
+            if (!VaultUtils.isServer && ctx.Timer > 0 && ctx.Timer % 20 == 0)
             {
                 PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Helper.NextVec2Dir(),
-                    ZacurrentDirector.CannonBurstShakeStrength, ZacurrentDirector.CannonBurstShakeVibration, ZacurrentDirector.CannonShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                    7, 12f, 20, ZacurrentDirector.ShakeFalloffDistance);
                 Main.instance.CameraModifiers.Add(modifier);
             }
 

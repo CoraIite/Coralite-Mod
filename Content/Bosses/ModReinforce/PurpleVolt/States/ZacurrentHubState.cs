@@ -20,6 +20,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
     [VaultState((int)ZacurrentDragon.AIStates.hub, typeof(ZacurrentDragonContext))]
     public sealed class ZacurrentHubState : ZacurrentStateBase
     {
+        /// <summary>连招解锁阈值：每出这么多手单招后把连招放进池子（难度越高越快）。沿用旧值 ZcurrentAI.cs:443,475</summary>
+        private static int ComboUnlockMoves() => Helper.ScaleValueForDiffMode(5, 4, 3, 2);
+
         public override ZacurrentDragon.AIStates StateIndex => ZacurrentDragon.AIStates.hub;
 
         protected override void SharedUpdate(VaultStateMachine<ZacurrentDragonContext> machine, ZacurrentDragonContext ctx)
@@ -30,7 +33,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.FlyingFrame();
             boss.SetSpriteDirectionFoTarget();
             boss.TurnToNoRot();
-            ctx.DeclareDamp(ZacurrentDirector.IdleDamp);
+            ctx.DeclareDamp(0.9f);
         }
 
         protected override IVaultState<ZacurrentDragonContext> AuthorityUpdate(VaultStateMachine<ZacurrentDragonContext> machine, ZacurrentDragonContext ctx)
@@ -118,13 +121,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>紫伏状态的招池。旧 ZcurrentAI.cs:418-450</summary>
         private static void BuildPurpleVoltPool(ZacurrentDragonContext ctx, List<(ZacurrentDragon.AIStates, float)> entries)
         {
-            entries.Add((ZacurrentDragon.AIStates.ElectricBreathSmall, ZacurrentDirector.WeightBreathSmallVolt));//小吐息概率降低
+            entries.Add((ZacurrentDragon.AIStates.ElectricBreathSmall, 0.5f));//小吐息概率降低
 
             entries.Add((ZacurrentDragon.AIStates.ElectricBreathMiddle,
-                IsUpOrDown(ctx) ? ZacurrentDirector.WeightBreathMiddleUpDown : ZacurrentDirector.WeightBreathMiddleNormal));
+                IsUpOrDown(ctx) ? 0.4f : 1f));
 
-            entries.Add((ZacurrentDragon.AIStates.ElectricBall, ZacurrentDirector.WeightElectricBallVolt));//普通电球概率降低
-            entries.Add((ZacurrentDragon.AIStates.PointerBall, ZacurrentDirector.WeightPointerBall));
+            entries.Add((ZacurrentDragon.AIStates.ElectricBall, 0.5f));//普通电球概率降低
+            entries.Add((ZacurrentDragon.AIStates.PointerBall, 1f));
 
             float farawayPercent = FarAwayWeight(ctx);
             entries.Add((ZacurrentDragon.AIStates.DashDischarging, farawayPercent));
@@ -132,13 +135,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             //防止复读短冲
             if (ctx.Boss.State != ZacurrentDragon.AIStates.SmallDashVolt)
             {
-                entries.Add((ZacurrentDragon.AIStates.SmallDashVolt, farawayPercent + ZacurrentDirector.SmallDashExtraWeightVolt));
+                entries.Add((ZacurrentDragon.AIStates.SmallDashVolt, farawayPercent + 3f));
             }
 
             ctx.UseMoveCount++;
-            if (ctx.UseMoveCount > ZacurrentDirector.ComboUnlockMoves())
+            if (ctx.UseMoveCount > ComboUnlockMoves())
             {
-                if (ctx.ComboRecords.Count > ZacurrentDirector.VoltBigComboRequireRecords)
+                if (ctx.ComboRecords.Count > 1)
                 {
                     AddCombo(ctx, entries, ZacurrentDragon.AIStates.VoltBigCombo);
                 }
@@ -151,12 +154,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>普通状态的招池。旧 ZcurrentAI.cs:452-482</summary>
         private static void BuildNormalPool(ZacurrentDragonContext ctx, List<(ZacurrentDragon.AIStates, float)> entries)
         {
-            entries.Add((ZacurrentDragon.AIStates.ElectricBreathSmall, ZacurrentDirector.WeightBreathSmallNormal));
+            entries.Add((ZacurrentDragon.AIStates.ElectricBreathSmall, 1f));
 
             entries.Add((ZacurrentDragon.AIStates.ElectricBreathMiddle,
-                IsUpOrDown(ctx) ? ZacurrentDirector.WeightBreathMiddleUpDown : ZacurrentDirector.WeightBreathMiddleNormal));
+                IsUpOrDown(ctx) ? 0.4f : 1f));
 
-            entries.Add((ZacurrentDragon.AIStates.ElectricBall, ZacurrentDirector.WeightElectricBallNormal));
+            entries.Add((ZacurrentDragon.AIStates.ElectricBall, 1f));
 
             float farawayPercent = FarAwayWeight(ctx);
             entries.Add((ZacurrentDragon.AIStates.DashDischarging, farawayPercent));
@@ -164,11 +167,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             //防止复读短冲
             if (ctx.Boss.State != ZacurrentDragon.AIStates.SmallDash)
             {
-                entries.Add((ZacurrentDragon.AIStates.SmallDash, farawayPercent + ZacurrentDirector.SmallDashExtraWeightNormal));
+                entries.Add((ZacurrentDragon.AIStates.SmallDash, farawayPercent + 1.5f));
             }
 
             ctx.UseMoveCount++;
-            if (ctx.UseMoveCount > ZacurrentDirector.ComboUnlockMoves())
+            if (ctx.UseMoveCount > ComboUnlockMoves())
             {
                 AddCombo(ctx, entries, ZacurrentDragon.AIStates.NormalRoarCombo1);
                 AddCombo(ctx, entries, ZacurrentDragon.AIStates.NormalRoarCombo2);
@@ -179,15 +182,15 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         /// <summary>玩家在正上 / 正下方（吐息横扫打不到的死角）。旧 ZcurrentAI.cs:423-425</summary>
         private static bool IsUpOrDown(ZacurrentDragonContext ctx)
-            => MathF.Abs(ctx.Target.Center.X - ctx.Npc.Center.X) < ZacurrentDirector.UpDownCheckX
-               && MathF.Abs(ctx.Target.Center.Y - ctx.Npc.Center.Y) > ZacurrentDirector.UpDownCheckY;
+            => MathF.Abs(ctx.Target.Center.X - ctx.Npc.Center.X) < (float)(16 * 8)
+               && MathF.Abs(ctx.Target.Center.Y - ctx.Npc.Center.Y) > (float)(16 * 6);
 
         /// <summary>距离远时提升位移招权重。旧 ZcurrentAI.cs:432-435</summary>
         private static float FarAwayWeight(ZacurrentDragonContext ctx)
         {
             float distance = ctx.Npc.Distance(ctx.Target.Center);
-            return distance > ZacurrentDirector.FarAwayDistance
-                ? ZacurrentDirector.FarAwayWeightBase + ((distance - ZacurrentDirector.FarAwayDistance) / ZacurrentDirector.FarAwayWeightDiv)
+            return distance > 650f
+                ? 1.5f + ((distance - 650f) / 400f)
                 : 1f;
         }
 
@@ -207,7 +210,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>把一个还没用过的连招放进池子；攒够一批就清空重新可用。旧 ZcurrentAI.cs:497-504</summary>
         private static void AddCombo(ZacurrentDragonContext ctx, List<(ZacurrentDragon.AIStates, float)> entries, ZacurrentDragon.AIStates combo)
         {
-            if (ctx.ComboRecords.Count > ZacurrentDirector.ComboRecordCap)
+            if (ctx.ComboRecords.Count > 2)
             {
                 ctx.ComboRecords.Clear();
             }

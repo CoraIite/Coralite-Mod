@@ -26,24 +26,24 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             if (t == 0)
             {
                 ctx.GlowAlpha = 1f;
-                ctx.Npc.velocity.Y = BabyIceDragonDirector.SpawnAnimRiseSpeed;
+                ctx.Npc.velocity.Y = -0.2f;
                 ctx.DeclareDirect();
                 return;
             }
 
-            if (t < BabyIceDragonDirector.SpawnAnimDustFrames)
+            if (t < 30)
             {
                 SpawnDust(ctx);
             }
 
-            if (t < BabyIceDragonDirector.SpawnAnimFlyFrames)
+            if (t < 100)
             {
                 ctx.DeclareKeep();
                 ctx.DeclareFlyingFrame();
                 return;
             }
 
-            if (t == BabyIceDragonDirector.SpawnAnimFlyFrames)
+            if (t == 100)
             {
                 ctx.SetFrameY(BabyIceDragonDirector.SpawnFrameY);
                 ctx.Npc.velocity = Vector2.Zero;
@@ -51,16 +51,16 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            if (t < BabyIceDragonDirector.SpawnAnimRoarFrame)
+            if (t < 130)
             {
                 ctx.DeclareKeep();
                 return;
             }
 
-            if (t < BabyIceDragonDirector.SpawnAnimRoarEnd)
+            if (t < 170)
             {
                 ctx.DeclareKeep();
-                if (CueDue(BabyIceDragonDirector.SpawnAnimRoarFrame + 1))
+                if (CueDue(130 + 1))
                 {
                     RoarCue(ctx);
                 }
@@ -70,8 +70,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             }
 
             // 爬升段：X 缓慢收速，扇翅时向上加速
-            ctx.DeclareDampX(BabyIceDragonDirector.SpawnAnimDampX);
-            ctx.DeclareFlapY(BabyIceDragonDirector.SpawnAnimFlapAccel, BabyIceDragonDirector.SpawnAnimFlapDamp, BabyIceDragonDirector.SpawnAnimFlapLimit);
+            ctx.DeclareDampX(0.99f);
+            ctx.DeclareFlapY(0.3f, 0.96f, -12f);
             ctx.DeclareFlyingFrame(0, false);
         }
 
@@ -86,7 +86,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return null;
             }
 
-            if (t >= BabyIceDragonDirector.SpawnAnimEndFrame)
+            if (t >= 260)
             {
                 return EndAttack(ctx);
             }
@@ -102,10 +102,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            Dust dust = Dust.NewDustPerfect(ctx.Npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.SpawnAnimDustSpread, BabyIceDragonDirector.SpawnAnimDustSpread),
+            Dust dust = Dust.NewDustPerfect(ctx.Npc.Center + Main.rand.NextVector2Circular(72f, 72f),
                 DustID.ApprenticeStorm,
-                Vector2.UnitY * Main.rand.NextFloat(BabyIceDragonDirector.SpawnAnimDustSpeedMin, BabyIceDragonDirector.SpawnAnimDustSpeedMax),
-                Scale: Main.rand.NextFloat(BabyIceDragonDirector.SpawnAnimDustScaleMin, BabyIceDragonDirector.SpawnAnimDustScaleMax));
+                Vector2.UnitY * Main.rand.NextFloat(2f, 4f),
+                Scale: Main.rand.NextFloat(1f, 1.5f));
             dust.noGravity = true;
         }
     }

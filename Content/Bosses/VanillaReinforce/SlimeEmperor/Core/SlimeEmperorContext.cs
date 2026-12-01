@@ -69,7 +69,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         public bool RetargetRequested { get; set; }
 
         /// <summary>血量比例，钳在 0.65~1；体型、跳跃力度、绘制缩放都吃它。沿用旧值 SlimeEmperor.cs:78</summary>
-        public float LifePercentScale => Math.Clamp(Npc.life / (float)Npc.lifeMax, SlimeEmperorDirector.LifeScaleMin, 1f);
+        public float LifePercentScale => Math.Clamp(Npc.life / (float)Npc.lifeMax, 0.65f, 1f);
 
         /// <summary>手感缩放（纯表现量，但招式拍点读它作完成判据，故随热字段过线）。</summary>
         public Vector2 Scale
@@ -96,7 +96,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         public int LastPickedState { get; set; } = -1;
 
         /// <summary>最近几手的环形记录（查重记账，本轮只记不裁决）。</summary>
-        public int[] RecentPicks { get; } = new int[SlimeEmperorDirector.RecentPickWindow];
+        public int[] RecentPicks { get; } = new int[5];
         private int recentPickCursor;
 
         /// <summary>过账：写上一手 + 推环形窗口。所有出招都必须经 hub 的 Commit 到这里。</summary>
@@ -213,7 +213,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         {
             if (Dangerous(Slime1Knowledge.Dangerous.SpeedBonus2_1))
             {
-                amount *= SlimeEmperorDirector.ScaleSpeedBonusMult;
+                amount *= 3f;
             }
 
             Scale = Vector2.Lerp(Scale, new Vector2(targetX, targetY), amount);
@@ -221,7 +221,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
 
         /// <summary>缩放已复原（|Scale.X − 1| 与 |Scale.Y − 1| 任一到位即可，按各招旧判据分别调用）。</summary>
         public bool ScaleRestored(bool byY = false)
-            => Math.Abs((byY ? Scale.Y : Scale.X) - 1f) < SlimeEmperorDirector.ScaleRestoreEpsilon;
+            => Math.Abs((byY ? Scale.Y : Scale.X) - 1f) < 0.05f;
 
         /// <summary>
         /// 切王冠形态的一次性部分（两端都要跑：判定盒与碰撞标志原版不同步）。<br/>
@@ -281,8 +281,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         {
             if (Dangerous(Slime1Knowledge.Dangerous.SpeedBonus1_1))
             {
-                jumpYVelocity *= SlimeEmperorDirector.JumpSpeedBonusY;
-                jumpXVelocity *= SlimeEmperorDirector.JumpSpeedBonusX;
+                jumpYVelocity *= 2f;
+                jumpXVelocity *= 1.75f;
             }
 
             switch ((SlimeJumpStates)JumpState)
@@ -303,7 +303,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
             switch (JumpTimer)
             {
                 default:
-                    if (JumpTimer > SlimeEmperorDirector.JumpLandingTimeout)
+                    if (JumpTimer > 600)
                     {
                         //死等太久（悬空 / 被顶住），直接当已落地进蓄力，避免软锁
                         Npc.frame.Y = 0;
@@ -315,7 +315,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
 
                     JumpTimer++;
 
-                    if (Math.Abs(Npc.velocity.Y) < SlimeEmperorDirector.JumpRestSpeedY && OnGround())
+                    if (Math.Abs(Npc.velocity.Y) < 0.05f && OnGround())
                     {
                         Npc.frame.Y = 0;
                         Npc.noGravity = true;
@@ -326,8 +326,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
 
                 case -1: //刚落地的变扁
                     Npc.velocity *= 0f;
-                    Scale = Vector2.Lerp(Scale, new Vector2(SlimeEmperorDirector.JumpSquashX, SlimeEmperorDirector.JumpSquashY), SlimeEmperorDirector.JumpScaleLerp);
-                    if (Scale.X > SlimeEmperorDirector.JumpSquashDone)
+                    Scale = Vector2.Lerp(Scale, new Vector2(1.25f, 0.95f), SlimeEmperorDirector.JumpScaleLerp);
+                    if (Scale.X > 1.2f)
                     {
                         JumpTimer = -2;
                     }
@@ -335,10 +335,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
                     break;
 
                 case -2: //回弹，王冠被顶起
-                    Scale = Vector2.Lerp(Scale, new Vector2(SlimeEmperorDirector.JumpStretchX, SlimeEmperorDirector.JumpStretchY), SlimeEmperorDirector.JumpScaleLerp);
-                    if (Scale.X < SlimeEmperorDirector.JumpStretchDone)
+                    Scale = Vector2.Lerp(Scale, new Vector2(0.85f, 1.2f), SlimeEmperorDirector.JumpScaleLerp);
+                    if (Scale.X < 0.9f)
                     {
-                        Boss.CrownJumpUp(SlimeEmperorDirector.JumpCrownPopLimit, SlimeEmperorDirector.JumpCrownPopSpeed);
+                        Boss.CrownJumpUp(0.05f, 4f);
                         JumpTimer = -3;
                     }
 
@@ -363,10 +363,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         /// <summary>脚下两行内有可站立物块（比玩家高出一截时只认实心块）。沿用旧值 AI.MiniJump.cs:56-85</summary>
         private bool OnGround()
         {
-            bool solidOnly = Npc.Center.Y < Target.Center.Y - SlimeEmperorDirector.JumpPlatformMargin;
+            bool solidOnly = Npc.Center.Y < Target.Center.Y - 100f;
             for (int i = -SlimeEmperorDirector.JumpProbeStep; i < Npc.width + SlimeEmperorDirector.JumpProbeStep; i += SlimeEmperorDirector.JumpProbeStep)
             {
-                for (int j = 0; j < SlimeEmperorDirector.JumpProbeRows; j++)
+                for (int j = 0; j < 2; j++)
                 {
                     Tile tile = Framing.GetTileSafely(Npc.BottomLeft + new Vector2(i, j));
                     if (!tile.HasTile)
@@ -393,15 +393,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         private SlimeJumpEvent UpdateJumpReady()
         {
             Npc.frameCounter++;
-            if (Npc.frameCounter > SlimeEmperorDirector.JumpFrameInterval)
+            if (Npc.frameCounter > 4)
             {
                 Npc.frame.Y++;
                 Npc.frameCounter = 0;
             }
 
-            Scale = Vector2.Lerp(Scale, new Vector2(SlimeEmperorDirector.JumpReadyX, SlimeEmperorDirector.JumpReadyY), SlimeEmperorDirector.JumpScaleLerp);
+            Scale = Vector2.Lerp(Scale, new Vector2(1.25f, 0.85f), SlimeEmperorDirector.JumpScaleLerp);
 
-            if (Npc.frame.Y == SlimeEmperorDirector.JumpTakeOffFrame)
+            if (Npc.frame.Y == 3)
             {
                 Npc.noGravity = false;
                 JumpState = (int)SlimeJumpStates.Jumping;
@@ -416,14 +416,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         /// <summary>腾空：帧图推进 + 前 4 帧施加递减的起跳冲量，背身跑远时横向冲量线性收敛。</summary>
         private SlimeJumpEvent UpdateJumpAir(float jumpYVelocity, float jumpXVelocity)
         {
-            float targetScaleX = Math.Clamp(1 - (jumpYVelocity / SlimeEmperorDirector.JumpAirScaleYDiv), SlimeEmperorDirector.JumpAirScaleXMin, 1f);
-            Scale = Vector2.Lerp(Scale, new Vector2(targetScaleX, SlimeEmperorDirector.JumpAirStretchY), SlimeEmperorDirector.JumpScaleLerp);
+            float targetScaleX = Math.Clamp(1 - (jumpYVelocity / 15f), 0.75f, 1f);
+            Scale = Vector2.Lerp(Scale, new Vector2(targetScaleX, 1.2f), SlimeEmperorDirector.JumpScaleLerp);
 
             SlimeJumpEvent result = SlimeJumpEvent.None;
-            if (Npc.frame.Y < SlimeEmperorDirector.JumpAirLastFrame)
+            if (Npc.frame.Y < 5)
             {
                 Npc.frameCounter++;
-                if (Npc.frameCounter > SlimeEmperorDirector.JumpFrameInterval)
+                if (Npc.frameCounter > 4)
                 {
                     Npc.frameCounter = 0;
                     Npc.frame.Y++;
@@ -437,17 +437,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
                 result = SlimeJumpEvent.JumpFinished;
             }
 
-            if (JumpTimer < SlimeEmperorDirector.JumpImpulseFrames)
+            if (JumpTimer < 4)
             {
                 float distanceX = MathF.Abs(Npc.Center.X - Target.MountedCenter.X);
-                if (distanceX > SlimeEmperorDirector.JumpRunawayDistance && Npc.direction != MathF.Sign(Target.MountedCenter.X - Npc.Center.X))
+                if (distanceX > 400f && Npc.direction != MathF.Sign(Target.MountedCenter.X - Npc.Center.X))
                 {
-                    jumpXVelocity *= Math.Clamp(1 - ((distanceX - SlimeEmperorDirector.JumpRunawayDistance) / SlimeEmperorDirector.JumpRunawayRange), 0, 1);
+                    jumpXVelocity *= Math.Clamp(1 - ((distanceX - 400f) / 300f), 0, 1);
                 }
 
-                float decay = 1 - (2 * JumpTimer / SlimeEmperorDirector.JumpImpulseDecayDiv);
-                Npc.velocity.Y -= jumpYVelocity * decay * (SlimeEmperorDirector.JumpImpulseLifeBase - LifePercentScale);
-                Npc.velocity.X = MathHelper.Lerp(Npc.velocity.X, Npc.direction * jumpXVelocity * (SlimeEmperorDirector.JumpRunLifeBase - LifePercentScale), SlimeEmperorDirector.JumpRunLerp);
+                float decay = 1 - (2 * JumpTimer / 16f);
+                Npc.velocity.Y -= jumpYVelocity * decay * (2f - LifePercentScale);
+                Npc.velocity.X = MathHelper.Lerp(Npc.velocity.X, Npc.direction * jumpXVelocity * (1.8f - LifePercentScale), 0.2f);
             }
 
             JumpTimer++;

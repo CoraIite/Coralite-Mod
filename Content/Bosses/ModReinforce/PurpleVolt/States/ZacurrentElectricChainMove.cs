@@ -28,6 +28,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Recover = 2,
         }
 
+        /// <summary>链球伤害。沿用旧值 AI.ElectricChain.cs:58</summary>
+        private static int ChainDamage() => Helper.GetProjDamage(200, 250, 300);
+
         /// <summary>返回 true 表示整招结束。<paramref name="chainTime"/> 为每段电链的基础寿命。</summary>
         public static bool Run(ZacurrentDragonContext ctx, int chainTime)
         {
@@ -58,7 +61,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.SetSpriteDirectionFoTarget();
             boss.SetRotationNormally(ZacurrentDirector.ChargeRotRate);
 
-            if (npc.velocity.Length() < ZacurrentDirector.ChainRetreatSpeedCap)
+            if (npc.velocity.Length() < 8f)
             {
                 npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ChainRetreatAccel;
             }
@@ -80,14 +83,14 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             // 翅膀扇完 = 出手：锁死绕飞起始角，斜切进场
             ctx.SonState = (int)Beat.Roll;
             ctx.Timer = 0;
-            ctx.Recorder2 = (npc.Center - ctx.Target.Center).ToRotation() + ZacurrentDirector.ChainAnchorOffset;
+            ctx.Recorder2 = (npc.Center - ctx.Target.Center).ToRotation() + MathHelper.PiOver4;
             boss.ResetAllOldCaches();
             boss.canDrawShadows = true;
-            boss.shadowScale = ZacurrentDirector.ChainShadowScale;
+            boss.shadowScale = 1.2f;
             boss.IsDashing = true;
 
-            Vector2 dir = (ctx.Target.Center + (ctx.Recorder2.ToRotationVector2() * ZacurrentDirector.ChainDashLead) - npc.Center).SafeNormalize(Vector2.Zero);
-            npc.velocity = dir * ZacurrentDirector.ChainDashSpeed;
+            Vector2 dir = (ctx.Target.Center + (ctx.Recorder2.ToRotationVector2() * 500f) - npc.Center).SafeNormalize(Vector2.Zero);
+            npc.velocity = dir * 50f;
             npc.rotation = npc.velocity.ToRotation();
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
             ctx.NetUpdate();
@@ -96,12 +99,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             {
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, 0, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
-                ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.ChainSkyLight, ZacurrentDirector.ChainSkyFade, ZacurrentDirector.ChainSkyExchange);
-                WindCircle.Spawn(npc.Center, -dir * ZacurrentDirector.ChainWindSpeed, dir.ToRotation(), ZacurrentDragon.ZacurrentPurple,
-                    ZacurrentDirector.ChainWindScale, ZacurrentDirector.ChainWindScaleMul, ZacurrentDirector.ChainWindStretch);
+                ZacurrentDragon.SetBackgroundLight(0.4f, 25, 8);
+                WindCircle.Spawn(npc.Center, -dir * 2f, dir.ToRotation(), ZacurrentDragon.ZacurrentPurple,
+                    0.6f, 3f, ZacurrentDirector.ChainWindStretch);
             }
 
-            int first = npc.NewProjectileInAI_Server<ElectricChain>(npc.Center, Vector2.Zero, ZacurrentDirector.ChainDamage(), 0, npc.target, -1, chainTime);
+            int first = npc.NewProjectileInAI_Server<ElectricChain>(npc.Center, Vector2.Zero, ChainDamage(), 0, npc.target, -1, chainTime);
             if (!VaultUtils.isClient)
             {
                 ctx.Recorder = first;
@@ -115,31 +118,31 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             boss.UpdateAllOldCaches();
 
-            float factor = ctx.Timer / ZacurrentDirector.ChainRollFrames;
-            float currentRot = ctx.Recorder2 + (factor * MathHelper.TwoPi * ZacurrentDirector.ChainRollTurns);
-            Vector2 center = ctx.Target.Center + (currentRot.ToRotationVector2() * ZacurrentDirector.ChainOrbitRadius);
+            float factor = ctx.Timer / 60;
+            float currentRot = ctx.Recorder2 + (factor * MathHelper.TwoPi * 1.5f);
+            Vector2 center = ctx.Target.Center + (currentRot.ToRotationVector2() * 600f);
             Vector2 dir = center - npc.Center;
 
             float speed = npc.velocity.Length();
-            float aimSpeed = Math.Clamp(dir.Length() / ZacurrentDirector.ChainApproachRange, 0, 1) * ZacurrentDirector.ChainMaxSpeed;
-            npc.velocity = npc.velocity.ToRotation().AngleTowards(dir.ToRotation(), ZacurrentDirector.ChainTurnRate).ToRotationVector2()
-                * Helper.Lerp(speed, aimSpeed, ZacurrentDirector.ChainSpeedLerp);
+            float aimSpeed = Math.Clamp(dir.Length() / 300f, 0, 1) * 100f;
+            npc.velocity = npc.velocity.ToRotation().AngleTowards(dir.ToRotation(), 0.35f).ToRotationVector2()
+                * Helper.Lerp(speed, aimSpeed, 0.85f);
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            if (ctx.Timer % ZacurrentDirector.ChainSpawnInterval == 0)
+            if (ctx.Timer % 3 == 0)
             {
                 // 后留的链活得更久，绕完一圈时整张网同时在场
-                float life = chainTime + (ctx.Timer / ZacurrentDirector.ChainSpawnInterval * ZacurrentDirector.ChainLifeGain);
-                int next = npc.NewProjectileInAI_Server<ElectricChain>(npc.Center, Vector2.Zero, ZacurrentDirector.ChainDamage(), 0, npc.target, ctx.Recorder, life);
+                float life = chainTime + (ctx.Timer / 3 * 30);
+                int next = npc.NewProjectileInAI_Server<ElectricChain>(npc.Center, Vector2.Zero, ChainDamage(), 0, npc.target, ctx.Recorder, life);
                 if (!VaultUtils.isClient)
                 {
                     ctx.Recorder = next;
                 }
             }
 
-            if (ctx.Timer <= ZacurrentDirector.ChainRollFrames)
+            if (ctx.Timer <= 60)
             {
                 return;
             }
@@ -148,7 +151,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Timer = 0;
             boss.IsDashing = false;
             boss.canDrawShadows = false;
-            npc.velocity *= ZacurrentDirector.ChainRollExitDamp;
+            npc.velocity *= 0.2f;
             ctx.NetUpdate();
         }
 
@@ -162,29 +165,29 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.TurnToNoRot();
 
             float distance = npc.Center.Distance(ctx.Target.Center);
-            if (distance < ZacurrentDirector.ChainNearDistance)
+            if (distance < 400f)
             {
-                if (npc.velocity.Length() < ZacurrentDirector.ChainRecoverNearSpeedCap)
+                if (npc.velocity.Length() < 8f)
                 {
                     npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ChainRetreatAccel;
                 }
             }
-            else if (distance > ZacurrentDirector.ChainFarDistance)
+            else if (distance > 900f)
             {
-                if (npc.velocity.Length() < ZacurrentDirector.ChainRecoverFarSpeedCap)
+                if (npc.velocity.Length() < 12f)
                 {
                     npc.velocity += (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ChainRetreatAccel;
                 }
             }
             else
             {
-                npc.velocity *= ZacurrentDirector.ChainRecoverDamp;
+                npc.velocity *= 0.95f;
             }
 
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            return ctx.Timer > ZacurrentDirector.ChainRecoverFrames;
+            return ctx.Timer > 20;
         }
     }
 }

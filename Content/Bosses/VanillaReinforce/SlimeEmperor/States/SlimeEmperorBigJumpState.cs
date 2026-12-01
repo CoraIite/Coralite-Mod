@@ -2,6 +2,7 @@ using Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core;
 using InnoVault.StateMachines;
 using Terraria;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {
@@ -26,6 +27,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 1,
         }
 
+        /// <summary>大跳起跳时在原地撒 1/2/4/6 个弹力球（−Y 方向 2~5 px/f）。沿用旧值 SlimeEmperor.cs:459-466</summary>
+        private static int BigJumpBallCount() => Helper.ScaleValueForDiffMode(1, 2, 4, 6);
+
         /// <summary>本帧跳跃机抛出的事件，供 <see cref="AuthorityUpdate"/> 同帧消费。</summary>
         private SlimeJumpEvent jumpEvent;
 
@@ -37,7 +41,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            jumpEvent = ctx.UpdateJump(SlimeEmperorDirector.BigJumpSpeedY, SlimeEmperorDirector.BigJumpSpeedX);
+            jumpEvent = ctx.UpdateJump(3f, 10f);
             if (jumpEvent == SlimeJumpEvent.JumpFinished)
             {
                 EnterBeat(ctx, (int)Beat.Done);
@@ -50,13 +54,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             {
                 //FTW 专属：落地回弹结束时向上喷一圈尖刺球
                 case SlimeJumpEvent.Landed when Main.getGoodWorld:
-                    ShootUpward<SpikeGelBall>(ctx, SlimeEmperorDirector.BigJumpFtwSpikeCount, SlimeEmperorDirector.BigJumpFtwSpikeDamage,
-                        SlimeEmperorDirector.BigJumpFtwSpikeSpeed, SlimeEmperorDirector.BigJumpFtwSpikeSpread, SlimeEmperorDirector.SpikeKnockback);
+                    ShootUpward<SpikeGelBall>(ctx, 4, 20,
+                        10f, 0.3f, 4f);
                     break;
 
                 //离地瞬间在原地撒弹力球
                 case SlimeJumpEvent.JumpStarted:
-                    SpawnElasticBalls(ctx, ctx.Npc.Center, SlimeEmperorDirector.BigJumpBallCount(),
+                    SpawnElasticBalls(ctx, ctx.Npc.Center, BigJumpBallCount(),
                         () => -Vector2.UnitY * Main.rand.NextFloat(SlimeEmperorDirector.BallScatterSpeedMin, SlimeEmperorDirector.BallScatterSpeedMax));
                     break;
             }

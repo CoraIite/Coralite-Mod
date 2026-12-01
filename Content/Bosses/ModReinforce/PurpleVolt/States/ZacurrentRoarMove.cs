@@ -25,17 +25,17 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.UpdateAllOldCaches();
             npc.QuickSetDirection();
             boss.TurnToNoRot();
-            npc.velocity *= ZacurrentDirector.RoarDamp;
+            npc.velocity *= 0.9f;
             ctx.DeclareDirect();
 
             // 起拍门：翅膀没扇到位就只走帧图，不推进计时
-            if (ctx.Timer == 0 && npc.frame.Y != ZacurrentDirector.RoarStartFrameY)
+            if (ctx.Timer == 0 && npc.frame.Y != 4)
             {
                 boss.FlyingFrame();
                 return false;
             }
 
-            if (ctx.Timer == ZacurrentDirector.RoarShoutFrame)
+            if (ctx.Timer == 15)
             {
                 npc.frame.Y = 0;
                 npc.velocity *= 0;
@@ -45,29 +45,29 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 boss.OpenMouse = true;
                 boss.currentSurrounding = true;
             }
-            else if (ctx.Timer > ZacurrentDirector.RoarShoutFrame && ctx.Timer < ZacurrentDirector.RoarEffectEndFrame && !VaultUtils.isServer)
+            else if (ctx.Timer > 15 && ctx.Timer < 130 && !VaultUtils.isServer)
             {
                 Vector2 pos = boss.GetMousePos();
-                if ((int)ctx.Timer % ZacurrentDirector.RoarWaveInterval == 0)
+                if ((int)ctx.Timer % 10 == 0)
                 {
                     PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Helper.NextVec2Dir(),
-                        ZacurrentDirector.RoarShakeStrength, ZacurrentDirector.RoarShakeVibration, ZacurrentDirector.RoarShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                        8, 12f, 20, ZacurrentDirector.ShakeFalloffDistance);
                     Main.instance.CameraModifiers.Add(modifier);
 
-                    RoaringWave wave = PRTLoader.NewParticle<RoaringWave>(pos, Vector2.Zero, ZacurrentDragon.ZacurrentPurple, ZacurrentDirector.RoarWaveScale);
-                    wave.ScaleMul = ZacurrentDirector.RoarWaveScaleMul;
+                    RoaringWave wave = PRTLoader.NewParticle<RoaringWave>(pos, Vector2.Zero, ZacurrentDragon.ZacurrentPurple, 0.2f);
+                    wave.ScaleMul = 1.15f;
                 }
 
-                if ((int)ctx.Timer % ZacurrentDirector.RoarLineInterval == 0)
+                if ((int)ctx.Timer % 20 == 0)
                 {
-                    PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), ZacurrentDragon.ZacurrentPink, ZacurrentDirector.RoarWaveScale);
+                    PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), ZacurrentDragon.ZacurrentPink, 0.2f);
                 }
 
-                ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.RoarSkyLight, ZacurrentDirector.RoarSkyFade, ZacurrentDirector.RoarSkyExchange);
+                ZacurrentDragon.SetBackgroundLight(0.3f, 30, 40);
             }
 
             ctx.Timer++;
-            return ctx.Timer > ZacurrentDirector.RoarFrames;
+            return ctx.Timer > 150;
         }
     }
 }

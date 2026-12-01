@@ -20,7 +20,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             ctx.Npc.TargetClosest();
-            ctx.Npc.Center = ctx.Target.Center - new Vector2(0, ZacurrentDirector.SpawnHeightAboveTarget);
+            ctx.Npc.Center = ctx.Target.Center - new Vector2(0, 1500f);
             ctx.AttackFinished = true;
         }
 

@@ -19,7 +19,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>循环段的第一手下标（Combo 2 起，偶数指针、奇数突袭，共 3 轮到 Combo 7）。</summary>
         private const int LoopStart = 2;
 
-        private static int LoopEnd => LoopStart + (ZacurrentDirector.VoltBigComboRaidLoops * 2);
+        private static int LoopEnd => LoopStart + (3 * 2);
 
         protected override bool RunAttack(ZacurrentDragonContext ctx)
         {
@@ -33,11 +33,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             switch (combo)
             {
                 case 1:
-                    return Step(ctx, ZacurrentElectricChainMove.Run(ctx, ZacurrentDirector.ChainTimeVoltBigCombo), LoopStart);
+                    return Step(ctx, ZacurrentElectricChainMove.Run(ctx, 10), LoopStart);
                 case 8:
-                    return Step(ctx, ZacurrentGravitationThunderMove.Run(ctx, ZacurrentDirector.GravitationTimeBigCombo), 9);
+                    return Step(ctx, ZacurrentGravitationThunderMove.Run(ctx, (60 * 6)), 9);
                 case 9:
-                    if (ZacurrentElectricBreathMiddleMove.Run(ctx, ZacurrentDirector.BreathMiddleRestBigCombo))
+                    if (ZacurrentElectricBreathMiddleMove.Run(ctx, 2))
                     {
                         ctx.ResetAttackFields(false);
                         ctx.Combo = 10;
@@ -70,11 +70,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         {
             if ((combo - LoopStart) % 2 == 0)
             {
-                if (ZacurrentPointerBallMove.Run(ctx, ZacurrentDirector.PointerBallAimTime))
+                if (ZacurrentPointerBallMove.Run(ctx, 120))
                 {
                     ctx.ResetAttackFields(false);
                     ZacurrentLightningRaidNormalMove.SetStartValue(ctx);
-                    ctx.Recorder2 = ZacurrentDirector.LightningRaidLongDashesBigCombo;
+                    ctx.Recorder2 = 1;
                     ctx.Combo = combo + 1;
                     ctx.NetUpdate();
                 }

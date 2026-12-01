@@ -2,6 +2,7 @@ using Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core;
 using InnoVault.StateMachines;
 using System.Collections.Generic;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {
@@ -9,12 +10,32 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     /// 连接段 + 唯一提交口。<br/>
     /// 旧 <c>ResetState</c> / <c>RefillAIList</c> 的选招语义原样搬进来：近战、远程两张<b>可枯竭列表</b>（列表里的重复项就是权重），
     /// 按 <see cref="BloodiancieCyclingType"/> 循环表决定本手抽哪张，抽走的一项本轮不再出；一轮走完重新灌表并重掷循环方式；二阶段首手固定召唤。<br/>
-    /// 旧代码收招当帧即切下一招、零间隔，所以 <see cref="BloodiancieDirector.HubFrames"/> = 0：<see cref="EndAttack"/> 直接经 <see cref="Commit"/> 返回下一招，
+    /// 旧代码收招当帧即切下一招、零间隔，所以 <c>0</c> = 0：<see cref="EndAttack"/> 直接经 <see cref="Commit"/> 返回下一招，
     /// 本状态只在 Commit 建不出状态时驻留一帧兜底（绝不锁空）。
     /// </summary>
     [VaultState((int)BloodiancieStateId.hub, typeof(BloodiancieContext))]
     internal sealed class BloodiancieHubState : BloodiancieStateBase
     {
+        /// <summary>一轮循环里近战 / 远程各几手。旧 <c>GetAICycling</c>，AI.cs:914-932</summary>
+        private static void GetCycling(BloodiancieCyclingType cyclingType, out int meleeCount, out int shootCount)
+        {
+            switch (cyclingType)
+            {
+                case BloodiancieCyclingType.two_one:
+                    meleeCount = 2;
+                    shootCount = 1;
+                    break;
+                case BloodiancieCyclingType.two_two:
+                    meleeCount = 2;
+                    shootCount = 2;
+                    break;
+                default:
+                    meleeCount = 1;
+                    shootCount = 1;
+                    break;
+            }
+        }
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.hub;
 
         //==================== 选招表：重复项 = 旧权重，抽走即本轮不再出 ====================
@@ -70,7 +91,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
         protected override IVaultState<BloodiancieContext> AuthorityUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            if (Timer < BloodiancieDirector.HubFrames)
+            if (Timer < 0)
             {
                 return null;
             }
@@ -93,7 +114,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
         /// </summary>
         public static IVaultState<BloodiancieContext> Commit(BloodiancieContext ctx)
         {
-            BloodiancieDirector.GetCycling(ctx.MoveCyclingType, out int meleeCount, out int shootCount);
+            GetCycling(ctx.MoveCyclingType, out int meleeCount, out int shootCount);
             bool useMelee = ctx.MoveCount < meleeCount;
 
             BloodiancieStateId? pick = null;
@@ -115,7 +136,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
             {
                 ctx.MoveCount = 0;
                 RefillLists(ctx, ctx.Phase);
-                ctx.MoveCyclingType = (BloodiancieCyclingType)Main.rand.Next(BloodiancieDirector.CyclingTypeCount);
+                ctx.MoveCyclingType = (BloodiancieCyclingType)Main.rand.Next(3);
             }
 
             ctx.Npc.TargetClosest();

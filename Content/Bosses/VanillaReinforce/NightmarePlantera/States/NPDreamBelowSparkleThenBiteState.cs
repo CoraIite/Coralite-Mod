@@ -44,7 +44,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
 
             bool done = FadeTickP2(ctx,
-                () => ctx.TargetCenter + new Vector2(0, NightmarePlanteraDirector.P2BelowTeleportDown),
+                () => ctx.TargetCenter + new Vector2(0, 350f),
                 onTeleport: () => npc.rotation = boss.NextAttackFloat(MathHelper.TwoPi));
 
             boss.NormallySetTentacle();
@@ -59,12 +59,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void SpinBeat(NightmarePlanteraContext ctx)
         {
             NPC npc = ctx.Npc;
-            int rolling = NightmarePlanteraDirector.P2RollingFrames;
+            int rolling = 360;
 
             SpinFog(ctx);
 
             float rotFactor = Math.Clamp(Timer / (rolling / 3f), 0, 1);
-            npc.rotation += rotFactor * NightmarePlanteraDirector.P2RollingSpinStep;
+            npc.rotation += rotFactor * 0.35f;
 
             Vector2 center = npc.Center;
             int damage = NightmarePlanteraDirector.P2SparkleDamage();
@@ -72,12 +72,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (Timer < rolling)
             {
                 Vector2 anchor = ctx.TargetCenter + new Vector2(
-                    NightmarePlanteraDirector.P2BelowSwayWidth * MathF.Sin(NightmarePlanteraDirector.P2BelowSwayFrequency * Timer / rolling),
-                    NightmarePlanteraDirector.P2BelowSwayHeight);
-                ctx.DeclareApproach(anchor, NightmarePlanteraDirector.P2BelowFollowTurn, NightmarePlanteraDirector.P2BelowFollowMaxSpeed,
-                    NightmarePlanteraDirector.P2BelowFollowBlend, NightmarePlanteraDirector.P2BelowFollowSpeedRange);
+                    620f * MathF.Sin(24f * Timer / rolling),
+                    460f);
+                ctx.DeclareApproach(anchor, 0.52f, 66f,
+                    0.85f, 200f);
 
-                if (Timer % NightmarePlanteraDirector.P2BelowUpSparkleInterval == 0)
+                if (Timer % 20 == 0)
                 {
                     npc.NewProjectileInAI_Server<NightmareSparkle_Normal>(center, -Vector2.UnitY, damage, 0);
                     ctx.NetUpdate();
@@ -85,15 +85,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
             else
             {
-                ctx.DeclareDamp(NightmarePlanteraDirector.P2BelowHoldDamp);
+                ctx.DeclareDamp(0.95f);
             }
 
-            int delay = NightmarePlanteraDirector.P2BelowDelayBase - (int)(rotFactor * NightmarePlanteraDirector.P2RollingDelayCut);
+            int delay = 35 - (int)(rotFactor * 20);
             if (Timer % delay == 0)
             {
-                for (int i = 0; i < NightmarePlanteraDirector.P2BelowSparkleCount; i++)
+                for (int i = 0; i < 3; i++)
                 {
-                    Vector2 dir = (npc.rotation + (i * MathHelper.TwoPi / NightmarePlanteraDirector.P2BelowSparkleCount)).ToRotationVector2();
+                    Vector2 dir = (npc.rotation + (i * MathHelper.TwoPi / 3)).ToRotationVector2();
                     npc.NewProjectileInAI_Server<NightmareSparkle_Normal>(center, dir, damage, 0);
                 }
 
@@ -124,11 +124,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             int direction = ctx.Target?.direction ?? 1;
             npc.Center = ctx.TargetCenter + new Vector2(
-                direction * boss.AttackRandom.Next(NightmarePlanteraDirector.P2BelowBiteSideMin, NightmarePlanteraDirector.P2BelowBiteSideMax),
-                NightmarePlanteraDirector.P2BelowBiteHeight);
+                direction * boss.AttackRandom.Next(800, 1000),
+                200f);
             npc.velocity = (direction == 1
-                ? NightmarePlanteraDirector.P2BelowBiteAngleRight
-                : NightmarePlanteraDirector.P2BelowBiteAngleLeft).ToRotationVector2() * NightmarePlanteraDirector.P2RollingBiteSpeed;
+                ? (-0.785f * 3)
+                : -0.785f).ToRotationVector2() * 48f;
             npc.rotation = npc.velocity.ToRotation();
 
             SnapTentacles(ctx);

@@ -24,7 +24,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case 3:
                     return Finish(ctx, ZacurrentGatherCurrentMove.Run(ctx));
                 default:
-                    return Step(ctx, ZacurrentElectricChainMove.Run(ctx, ZacurrentDirector.ChainTimeChainCombo), 1);
+                    return Step(ctx, ZacurrentElectricChainMove.Run(ctx, 60), 1);
             }
         }
     }

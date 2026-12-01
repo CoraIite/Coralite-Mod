@@ -30,6 +30,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Breath = 3,
         }
 
+        /// <summary>中吐息伤害与落点延伸（比小吐息更远）。沿用旧值 AI.ElectricBreathMiddle.cs:154,156</summary>
+        private static int BreathMiddleDamage() => Helper.GetProjDamage(180, 200, 240);
+
+        private static int BreathMiddleRestFrames() => Helper.ScaleValueForDiffMode(40, 35, 30, 20);
+
         /// <summary>返回 true 表示整招结束。<paramref name="restTime"/> 为空时按难度取默认后摇。</summary>
         public static bool Run(ZacurrentDragonContext ctx, int? restTime = null)
         {
@@ -44,7 +49,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case Beat.Breath:
                     return UpdateBreath(ctx, restTime);
                 default:
-                    return ZacurrentBreathShared.FlyToSide(ctx, ZacurrentDirector.BreathMiddleFlyFrames, ZacurrentDirector.BreathMiddleHoverY, false);
+                    return ZacurrentBreathShared.FlyToSide(ctx, (60 * 7), -250f, false);
             }
         }
 
@@ -61,7 +66,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 boss.canDrawShadows = true;
                 npc.direction = ctx.Target.Center.X > npc.Center.X ? 1 : -1;
                 npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero)
-                    .RotatedBy(-npc.direction * MathHelper.PiOver2) * ZacurrentDirector.BreathMiddleRollSpeed;
+                    .RotatedBy(-npc.direction * MathHelper.PiOver2) * 28f;
                 ctx.NetUpdate();
 
                 if (!VaultUtils.isServer)
@@ -71,17 +76,17 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             ctx.Timer++;
-            if (ctx.Timer < ZacurrentDirector.BreathMiddleRollFrames)
+            if (ctx.Timer < 45)
             {
                 boss.UpdateAllOldCaches();
-                npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / ZacurrentDirector.BreathMiddleRollDivisor);
+                npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / 50f);
                 npc.rotation = npc.velocity.ToRotation();
                 ctx.DeclareDirect();
                 return;
             }
 
             npc.frame.Y = 0;
-            npc.velocity *= ZacurrentDirector.BreathMiddleRollExitDamp;
+            npc.velocity *= 0.25f;
             ctx.DeclareDirect();
             ctx.SonState = (int)Beat.Charge;
             ctx.Timer = 0;
@@ -100,35 +105,35 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             NPC npc = ctx.Npc;
 
             Vector2 holdPos = ctx.Target.Center
-                + new Vector2(ctx.Recorder2 > 0 ? -ZacurrentDirector.BreathSideOffset : ZacurrentDirector.BreathSideOffset, ZacurrentDirector.BreathMiddleHoverY);
+                + new Vector2(ctx.Recorder2 > 0 ? -ZacurrentDirector.BreathSideOffset : ZacurrentDirector.BreathSideOffset, -250f);
             boss.GetLengthToTargetPos(holdPos, out float xLength, out float yLength);
 
             npc.direction = holdPos.X > npc.Center.X ? 1 : -1;
             npc.directionY = holdPos.Y > npc.Center.Y ? 1 : -1;
 
-            if (xLength > ZacurrentDirector.BreathMiddleHoldFarX)
+            if (xLength > 100f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, ZacurrentDirector.BreathMiddleHoldSpeedX,
-                    ZacurrentDirector.BreathMiddleHoldAccelX, ZacurrentDirector.BreathMiddleHoldTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, 15f,
+                    0.4f, 0.6f, ZacurrentDirector.BallChaseDamp);
             }
-            else if (xLength < ZacurrentDirector.BreathMiddleHoldNearX)
+            else if (xLength < 20f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, -npc.direction, ZacurrentDirector.BreathMiddleHoldSpeedX,
-                    ZacurrentDirector.BreathMiddleHoldAccelX, ZacurrentDirector.BreathMiddleHoldTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, -npc.direction, 15f,
+                    0.4f, 0.6f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
-                npc.velocity.X *= ZacurrentDirector.BreathFlyDampX;
+                npc.velocity.X *= 0.92f;
             }
 
-            if (yLength > ZacurrentDirector.BreathFlyDeadZoneY)
+            if (yLength > 50f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, ZacurrentDirector.BreathMiddleHoldSpeedY,
-                    ZacurrentDirector.BreathMiddleHoldAccelY, ZacurrentDirector.BreathMiddleHoldTurnY, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, 6f,
+                    0.25f, 1f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
-                npc.velocity.Y *= ZacurrentDirector.BreathFlyDampY;
+                npc.velocity.Y *= 0.9f;
             }
 
             ctx.DeclareDirect();
@@ -140,22 +145,22 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             // 落点每帧朝玩家推 13 px，转速随蓄力衰减到 0：越到后面越锁死
             Vector2 mouth = boss.GetMousePos();
             Vector2 currentEnd = mouth + (ctx.Recorder.ToRotationVector2() * (ctx.Target.Center - npc.Center).Length());
-            float aimRot = (currentEnd.MoveTowards(ctx.Target.Center, ZacurrentDirector.BreathMiddleAimStep) - mouth).ToRotation();
-            ctx.Recorder = ctx.Recorder.AngleTowards(aimRot, ZacurrentDirector.BreathMiddleAimRate * (1 - (ctx.Timer / ZacurrentDirector.BreathMiddleChargeFrames)));
+            float aimRot = (currentEnd.MoveTowards(ctx.Target.Center, 13f) - mouth).ToRotation();
+            ctx.Recorder = ctx.Recorder.AngleTowards(aimRot, 0.03f * (1 - (ctx.Timer / 35)));
 
             ctx.Timer++;
-            if (ctx.Timer % ZacurrentDirector.BreathMiddleSparkInterval == 0)
+            if (ctx.Timer % 3 == 0)
             {
                 ChargeSparks(ctx);
 
                 // 抬头帧图，抬到第 4 帧为止
-                if (npc.frame.Y < ZacurrentDirector.BreathMiddleAimFrameY)
+                if (npc.frame.Y < 4)
                 {
                     npc.frame.Y++;
                 }
             }
 
-            if (ctx.Timer <= ZacurrentDirector.BreathMiddleChargeFrames)
+            if (ctx.Timer <= 35)
             {
                 return;
             }
@@ -176,22 +181,22 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             PurpleThunderParticle.Spawn(boss.GetMousePos,
                 (ctx.Recorder + Main.rand.NextFloat(-ZacurrentDirector.BreathSparkSpread, ZacurrentDirector.BreathSparkSpread)).ToRotationVector2()
-                    * Main.rand.NextFloat(ZacurrentDirector.BreathMiddleSparkSpeedMin, ZacurrentDirector.BreathMiddleSparkSpeedMax),
-                ZacurrentDirector.BreathMiddleSparkMaxTime, ZacurrentDirector.BreathMiddleSparkFadeTime,
-                ZacurrentDirector.BreathMiddleSparkPointCount, ZacurrentDirector.BreathMiddleSparkWidth,
+                    * Main.rand.NextFloat(25f, 35f),
+                6, 10,
+                7, 50f,
                 Main.rand.NextFromList(ZacurrentDragon.ZacurrentPurple, ZacurrentDragon.ZacurrentPink));
 
-            if (!Main.rand.NextBool(ZacurrentDirector.BreathMiddleGroundBoltChance))
+            if (!Main.rand.NextBool(3))
             {
                 return;
             }
 
-            float speed = Main.rand.NextFloat(ZacurrentDirector.BreathMiddleGroundBoltSpeedMin, ZacurrentDirector.BreathMiddleGroundBoltSpeedMax);
-            Vector2 dir = Vector2.UnitY.RotateByRandom(-ZacurrentDirector.BreathMiddleGroundBoltSpread, ZacurrentDirector.BreathMiddleGroundBoltSpread);
-            Vector2 offset = -dir * speed * ZacurrentDirector.BreathMiddleGroundBoltDistance;
+            float speed = Main.rand.NextFloat(45f, 60f);
+            Vector2 dir = Vector2.UnitY.RotateByRandom(-0.5f, 0.5f);
+            Vector2 offset = -dir * speed * 12f;
             PurpleThunderParticle.Spawn(() => ctx.Npc.Center + offset, dir * speed,
-                ZacurrentDirector.BreathMiddleGroundBoltMaxTime, ZacurrentDirector.BreathMiddleGroundBoltFadeTime,
-                ZacurrentDirector.BreathMiddleGroundBoltPointCount, ZacurrentDirector.BreathMiddleGroundBoltWidth,
+                12, 5,
+                25, 70f,
                 Main.rand.NextFromList(ZacurrentDragon.ZacurrentPurple, ZacurrentDragon.ZacurrentPink));
         }
 
@@ -209,24 +214,24 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             if (!VaultUtils.isServer)
             {
                 PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, dir,
-                    ZacurrentDirector.BreathMiddleShakeStrength, ZacurrentDirector.BreathMiddleShakeVibration, ZacurrentDirector.RaidShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                    75, 25f, 20, ZacurrentDirector.ShakeFalloffDistance);
                 Main.instance.CameraModifiers.Add(modifier);
-                ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.BallSkyLight, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
+                ZacurrentDragon.SetBackgroundLight(0.4f, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
             }
 
             if (!VaultUtils.isClient)
             {
                 Vector2 mouth = boss.GetMousePos();
-                Vector2 end = mouth + (dir * ((ctx.Target.Center - mouth).Length() + ZacurrentDirector.BreathMiddleLeadDistance));
-                int damage = ZacurrentDirector.BreathMiddleDamage();
+                Vector2 end = mouth + (dir * ((ctx.Target.Center - mouth).Length() + 350f));
+                int damage = BreathMiddleDamage();
 
                 npc.NewProjectileDirectInAI<PurpleElectricBreath>(end, mouth, damage, 0, npc.target
-                    , ZacurrentDirector.BreathMiddleTime, npc.whoAmI, ZacurrentDirector.BreathProjAi2);
+                    , 60, npc.whoAmI, 70);
                 npc.NewProjectileDirectInAI<PurpleElectricBall>(end, mouth, damage, 0, npc.target
-                    , npc.whoAmI, Main.rand.NextFloat(MathHelper.TwoPi), ZacurrentDirector.BreathMiddleBallAi2);
+                    , npc.whoAmI, Main.rand.NextFloat(MathHelper.TwoPi), 35);
             }
 
-            npc.velocity = -dir * ZacurrentDirector.BreathRecoilSpeed;
+            npc.velocity = -dir * 8f;
             ctx.DeclareDirect();
         }
 
@@ -234,13 +239,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         {
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
-            int rest = restTime ?? ZacurrentDirector.BreathMiddleRestFrames();
-            int tail = ZacurrentDirector.BreathMiddleTime + ZacurrentDirector.BreathMiddleTailFrames;
+            int rest = restTime ?? BreathMiddleRestFrames();
+            int tail = 60 + 10;
 
             ctx.Timer++;
             if (ctx.Timer < tail)
             {
-                npc.velocity *= ZacurrentDirector.BreathSmallHoldDamp;
+                npc.velocity *= 0.95f;
                 ctx.DeclareDirect();
                 boss.UpdateAllOldCaches();
                 boss.TurnToNoRot();

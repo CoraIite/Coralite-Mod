@@ -167,7 +167,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         };
 
                     ctx.Shoot2State++;
-                    if (ctx.Shoot2State > SlimeEmperorDirector.Shoot2CycleCount - 1)
+                    if (ctx.Shoot2State > 3 - 1)
                     {
                         ctx.Shoot2State = 0;
                     }
@@ -190,7 +190,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         };
 
                     ctx.Melee2State++;
-                    if (ctx.Melee2State > SlimeEmperorDirector.Melee2CycleCount - 1)
+                    if (ctx.Melee2State > 3 - 1)
                     {
                         ctx.Melee2State = 0;
                     }
@@ -199,7 +199,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             }
 
             ctx.MovePhase++;
-            if (ctx.MovePhase > SlimeEmperorDirector.NormalPhaseCount - 1)
+            if (ctx.MovePhase > 6 - 1)
             {
                 ctx.MovePhase = 0;
             }
@@ -248,7 +248,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         };
 
                     ctx.Shoot2State++;
-                    if (ctx.Shoot2State > SlimeEmperorDirector.Shoot2CycleCount - 1)
+                    if (ctx.Shoot2State > 3 - 1)
                     {
                         ctx.Shoot2State = 0;
                     }
@@ -265,7 +265,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         : AIStates.Split;
 
                     ctx.Melee2State++;
-                    if (ctx.Melee2State > SlimeEmperorDirector.Melee2CycleCountShort - 1)
+                    if (ctx.Melee2State > 2 - 1)
                     {
                         ctx.Melee2State = 0;
                     }
@@ -274,7 +274,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             }
 
             ctx.MovePhase++;
-            if (ctx.MovePhase > SlimeEmperorDirector.FtwPhaseCount - 1)
+            if (ctx.MovePhase > 5 - 1)
             {
                 ctx.MovePhase = 0;
             }
@@ -324,7 +324,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     };
 
                     ctx.Shoot2State++;
-                    if (ctx.Shoot2State > SlimeEmperorDirector.Shoot2CycleCount - 1)
+                    if (ctx.Shoot2State > 3 - 1)
                     {
                         ctx.Shoot2State = 0;
                     }
@@ -341,7 +341,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         : AIStates.TransportSplit;
 
                     ctx.Melee2State++;
-                    if (ctx.Melee2State > SlimeEmperorDirector.Melee2CycleCountShort - 1)
+                    if (ctx.Melee2State > 2 - 1)
                     {
                         ctx.Melee2State = 0;
                     }
@@ -363,13 +363,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             => Collision.CanHitLine(ctx.Npc.Center, 1, 1, ctx.Target.MountedCenter, 1, 1);
 
         /// <summary>
-        /// 从池里掷一次。<see cref="SlimeEmperorDirector.ForbidImmediateRepeat"/> 打开时与上一手相同就再掷一次避开
-        /// （池只有一种招时放行，绝不锁空）；本 boss 的轮换表允许同招相邻，默认关闭。
+        /// 从池里掷一次。本 boss 的轮换表允许同招相邻，防止连续重复的重掷逻辑当前关闭。
         /// </summary>
         private static AIStates Roll(SlimeEmperorContext ctx, AIStates[] pool)
         {
             AIStates pick = pool[Main.rand.Next(pool.Length)];
-            if (SlimeEmperorDirector.ForbidImmediateRepeat && (int)pick == ctx.LastPickedState && HasOtherMember(pool, pick))
+            if (false && (int)pick == ctx.LastPickedState && HasOtherMember(pool, pick))
             {
                 AIStates retry = pool[Main.rand.Next(pool.Length)];
                 if ((int)retry != ctx.LastPickedState)

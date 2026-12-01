@@ -30,7 +30,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.exchange_P2_P3;
 
-        protected override int TimeoutFrames => NightmarePlanteraDirector.CinematicTimeoutFrames;
+        protected override int TimeoutFrames => (60 * 60);
 
         /// <summary>保留二阶段的触手配色，让它随天空一起过渡到红色。</summary>
         protected override bool ResetPresentationOnEnter => false;
@@ -60,7 +60,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 sky.color = Color.Lerp(sky.color, NightmarePlantera.nightmareRed, 0.02f);
             }
 
-            if (!FadeTickP3(ctx, () => ctx.TargetCenter + new Vector2(0, -NightmarePlanteraDirector.P3ExchangeRiseHeight),
+            if (!FadeTickP3(ctx, () => ctx.TargetCenter + new Vector2(0, -250f),
                 onTeleport: () => boss.canDrawWarp = true,
                 postTeleport: () => OnLanded(ctx)))
             {
@@ -90,23 +90,23 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.rotation += NightmarePlanteraDirector.P3ExchangeRotStep;
-            ctx.DeclareDamp(NightmarePlanteraDirector.P3ExchangeDamp);
+            npc.rotation += 0.3f;
+            ctx.DeclareDamp(0.9f);
 
-            boss.warpScale += NightmarePlanteraDirector.P3ExchangeWarpStep;
-            if (boss.warpScale > NightmarePlanteraDirector.ExchangeWarpMax)
+            boss.warpScale += 0.3f;
+            if (boss.warpScale > 10f)
             {
                 boss.canDrawWarp = false;
                 boss.warpScale = 0;
             }
 
-            if (Timer % NightmarePlanteraDirector.P3ExchangeHealInterval == 0)
+            if (Timer % 10 == 0)
             {
                 Shake(ctx, Helper.NextVec2Dir(), 20, 12, 10);
                 Heal(ctx);
             }
 
-            if (!Main.dedServ && Timer % NightmarePlanteraDirector.P3ExchangeSoundInterval == 0)
+            if (!Main.dedServ && Timer % 8 == 0)
             {
                 Helper.PlayPitched(CoraliteSoundID.FireBallExplosion_Item74, npc.Center, pitchAdjust: -0.2f, volumeAdjust: -0.2f);
             }
@@ -118,7 +118,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 dir * boss.NextAttackFloat(2f, 4f), Scale: boss.NextAttackFloat(1f, 2f));
             dust.noGravity = true;
 
-            if (Timer % NightmarePlanteraDirector.ExchangeDustInterval == 0)
+            if (Timer % 3 == 0)
             {
                 dir = Helper.NextVec2Dir();
                 dust = Dust.NewDustPerfect(npc.Center + (dir * boss.NextAttackFloat(64f)), DustType<NightmareStar>(),
@@ -130,7 +130,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     dir * boss.NextAttackFloat(4f, 10f), newColor: NightmarePlantera.nightmareRed, Scale: boss.NextAttackFloat(1f, 1.3f));
             }
 
-            for (int i = 0; i < NightmarePlanteraDirector.P3ExchangeFogPerFrame; i++)
+            for (int i = 0; i < 3; i++)
             {
                 Color color = boss.AttackRandom.Next(0, 2) switch
                 {
@@ -152,14 +152,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             NPC npc = ctx.Npc;
-            int heal = (int)(npc.lifeMax * NightmarePlanteraDirector.P3ExchangeHealRatio);
+            int heal = (int)(npc.lifeMax * 0.016f);
             npc.life = Math.Min(npc.life + heal, npc.lifeMax);
             npc.HealEffect(heal);
             ctx.NetUpdate();
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Burst && Timer > NightmarePlanteraDirector.P3ExchangeFrames
+            => CurrentBeat == Beat.Burst && Timer > 80
                 ? NPNightmareP3State.Commit(ctx)
                 : null;
     }

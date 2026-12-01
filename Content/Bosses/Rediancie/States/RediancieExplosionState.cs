@@ -2,6 +2,7 @@ using Coralite.Content.Bosses.Rediancie.Core;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -13,23 +14,25 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.explosion, typeof(RediancieContext))]
     internal sealed class RediancieExplosionState : RediancieStateBase
     {
+        private static int ExplosionDamage() => Helper.GetProjDamage(20, 25, 40);
+
         public override RediancieStateId StateIndex => RediancieStateId.explosion;
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
-            ctx.DeclareChaseX(RediancieDirector.ExplosionSpeedX, RediancieDirector.ExplosionAccelX, RediancieDirector.ExplosionTurnX, RediancieDirector.ExplosionDamp);
-            ctx.DeclareChaseYWithDeadZone(RediancieDirector.ExplosionSpeedY, RediancieDirector.ExplosionAccelY, RediancieDirector.ExplosionTurnY, RediancieDirector.ExplosionDamp);
+            ctx.DeclareChaseX(6.5f, 0.12f, 0.22f, 0.97f);
+            ctx.DeclareChaseYWithDeadZone(4.5f, 0.06f, 0.06f, 0.97f);
             ctx.DeclareRotation(RediancieRotationMode.Normal);
 
-            if (Timer % RediancieDirector.ExplosionDustInterval == 0)
+            if (Timer % 3 == 0)
             {
-                ChargeDust(ctx, Timer % RediancieDirector.ExplosionInterval / RediancieDirector.ExplosionDustDivisor, RediancieDirector.ExplosionDustScaleGain);
+                ChargeDust(ctx, Timer % 80 / 10, 0.1f);
             }
 
             // 每 80 帧获得 1 发弹药（两端同算，数量随包纠正）
-            if (Timer % RediancieDirector.ExplosionInterval == 0)
+            if (Timer % 80 == 0)
             {
-                ctx.SpawnFollowers(RediancieDirector.ExplosionGainFollowers);
+                ctx.SpawnFollowers(1);
             }
 
             ctx.UpdateFollowersIdle(Timer);
@@ -38,18 +41,18 @@ namespace Coralite.Content.Bosses.Rediancie.States
         protected override IVaultState<RediancieContext> AuthorityUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
             if (Main.masterMode && Array.IndexOf(RediancieDirector.ExplosionSlamCheckFrames, Timer) >= 0
-                && AboveTarget(ctx) && Main.rand.NextBool(RediancieDirector.ExplosionSlamChance))
+                && AboveTarget(ctx) && Main.rand.NextBool(2))
             {
                 return Create(RediancieStateId.slamDown);
             }
 
-            if (Timer % RediancieDirector.ExplosionInterval == 0)
+            if (Timer % 80 == 0)
             {
                 Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), Ahead(ctx), Vector2.Zero,
-                    ModContent.ProjectileType<Rediancie_Explosion>(), RediancieDirector.ExplosionDamage(), RediancieDirector.ExplosionKnockback);
+                    ModContent.ProjectileType<Rediancie_Explosion>(), ExplosionDamage(), 5f);
             }
 
-            if (Timer > RediancieDirector.ExplosionEndFrame)
+            if (Timer > 250)
             {
                 return EndAttack(ctx);
             }

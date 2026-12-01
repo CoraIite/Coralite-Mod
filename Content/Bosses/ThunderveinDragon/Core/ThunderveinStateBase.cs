@@ -30,7 +30,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
         protected int T => Timer - 1;
 
         /// <summary>超时兜底帧数；演出态可覆盖为更大值。</summary>
-        protected virtual int TimeoutFrames => ThunderveinDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 1800;
 
         public override void OnEnter(VaultStateMachine<ThunderveinDragonContext> machine, ThunderveinDragonContext ctx)
         {
@@ -43,7 +43,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
             // 旧 ResetStates / OnEnter：换招那一帧若贴图翻了面，给 rotation 补半圈（两端本地朝向数学）。
             if (ctx.Npc.spriteDirection != ctx.Boss.oldSpriteDirection)
             {
-                ctx.Npc.rotation += ThunderveinDirector.FlipRotation;
+                ctx.Npc.rotation += 3.141f;
             }
 
             // 残影包络回默认。旧壳 OnEnter 只在权威端清，客户端会带着上一招的 shadowScale / shadowAlpha 继续画；
@@ -113,7 +113,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
         protected static IVaultState<ThunderveinDragonContext> Create(ThunderveinDragon.AIStates id)
             => VaultStateRegistry<ThunderveinDragonContext>.Create((int)id);
 
-        /// <summary>收招：经 hub 的唯一提交口选下一招（<see cref="ThunderveinDirector.HubFrames"/> = 0 时不多占一帧）。</summary>
+        /// <summary>收招：经 hub 的唯一提交口选下一招（<c>0</c> = 0 时不多占一帧）。</summary>
         protected static IVaultState<ThunderveinDragonContext> EndAttack(ThunderveinDragonContext ctx)
             => ThunderveinHubState.EndAttack(ctx);
 
@@ -128,7 +128,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
                 return;
             }
 
-            Main.instance.CameraModifiers.Add(new PunchCameraModifier(ctx.Npc.Center, direction, strength, vibration, frames, ThunderveinDirector.ShakeFalloffDistance));
+            Main.instance.CameraModifiers.Add(new PunchCameraModifier(ctx.Npc.Center, direction, strength, vibration, frames, 1000f));
         }
 
         /// <summary>吼叫声波 / 声线（纯本地）：每 10 帧一圈、每 20 帧一道，出生点在嘴前 60×scale。按 <see cref="T"/> 取模。</summary>
@@ -139,15 +139,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
                 return;
             }
 
-            Vector2 pos = ctx.Npc.Center + (ctx.Npc.rotation.ToRotationVector2() * ThunderveinDirector.MouthForward * ctx.Npc.scale);
-            if (T % ThunderveinDirector.RoarWaveInterval == 0)
+            Vector2 pos = ctx.Npc.Center + (ctx.Npc.rotation.ToRotationVector2() * 60f * ctx.Npc.scale);
+            if (T % 10 == 0)
             {
-                PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringWave>(), Coralite.ThunderveinYellow, ThunderveinDirector.RoarFxScale);
+                PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringWave>(), Coralite.ThunderveinYellow, 0.2f);
             }
 
-            if (T % ThunderveinDirector.RoarLineInterval == 0)
+            if (T % 20 == 0)
             {
-                PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, ThunderveinDirector.RoarFxScale);
+                PRTLoader.NewParticle(pos, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, 0.2f);
             }
         }
 
@@ -160,13 +160,13 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
             }
 
             NPC npc = ctx.Npc;
-            Vector2 pos2 = npc.Center + ((npc.rotation - (npc.direction * ThunderveinDirector.AimDustRotOffset)).ToRotationVector2() * ThunderveinDirector.MouthForward);
+            Vector2 pos2 = npc.Center + ((npc.rotation - (npc.direction * 0.25f)).ToRotationVector2() * 60f);
             Vector2 dir2 = aimAngle.ToRotationVector2();
-            for (int i = 0; i < ThunderveinDirector.AimDustCount; i++)
+            for (int i = 0; i < 3; i++)
             {
-                Dust d = Dust.NewDustPerfect(pos2 + (dir2 * Main.rand.NextFloat(ThunderveinDirector.AimDustMinDistance, ThunderveinDirector.AimDustMaxDistance)), DustID.PortalBoltTrail,
-                    dir2.RotateByRandom(-ThunderveinDirector.AimDustSpread, ThunderveinDirector.AimDustSpread) * Main.rand.NextFloat(ThunderveinDirector.AimDustSpeedMin, ThunderveinDirector.AimDustSpeedMax),
-                    newColor: Coralite.ThunderveinYellow, Scale: Main.rand.NextFloat(ThunderveinDirector.AimDustScaleMin, ThunderveinDirector.AimDustScaleMax));
+                Dust d = Dust.NewDustPerfect(pos2 + (dir2 * Main.rand.NextFloat(20f, 1220f)), DustID.PortalBoltTrail,
+                    dir2.RotateByRandom(-0.3f, 0.3f) * Main.rand.NextFloat(2f, 6f),
+                    newColor: Coralite.ThunderveinYellow, Scale: Main.rand.NextFloat(1f, 1.5f));
                 d.noGravity = true;
             }
         }
@@ -196,7 +196,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
             }
 
             NPC npc = ctx.Npc;
-            for (int i = 0; i < ThunderveinDirector.DischargeDustPerFrame; i++)
+            for (int i = 0; i < 4; i++)
             {
                 Vector2 pos = npc.Center + Main.rand.NextVector2CircularEdge(edge, edge);
                 Dust d = Dust.NewDustPerfect(pos, DustID.PortalBoltTrail,
@@ -220,7 +220,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
             }
 
             npc.frame.X = 1;
-            if (++npc.frameCounter > ThunderveinDirector.BurstMouthFrameTicks)
+            if (++npc.frameCounter > 1)
             {
                 npc.frameCounter = 0;
                 if (++npc.frame.Y > 7)
@@ -251,7 +251,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
         }
 
         /// <summary>水平朝向（旧 <c>rotation = direction &gt; 0 ? 0 : 3.141f</c>）。</summary>
-        protected static float LevelRotation(NPC npc) => npc.direction > 0 ? 0f : ThunderveinDirector.FlipRotation;
+        protected static float LevelRotation(NPC npc) => npc.direction > 0 ? 0f : 3.141f;
 
         #endregion
     }

@@ -9,6 +9,7 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.Graphics.CameraModifiers;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {
@@ -29,6 +30,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             /// <summary>砸下。</summary>
             Fall,
         }
+
+        private static int ThornsDamage() => Helper.GetProjDamage(40, 45, 60);
 
         /// <summary>本地已判定落地（两端各自从物块推导，只用于一次性演出与权威端出手）。</summary>
         private bool landed;
@@ -54,7 +57,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             if ((Beat)BeatIndex == Beat.Approach)
             {
-                return Timer > BabyIceDragonDirector.SmashApproachTimeout ? EndAttack(ctx) : null;
+                return Timer > 300 ? EndAttack(ctx) : null;
             }
 
             if (landed)
@@ -63,7 +66,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return EnterRest(ctx, BabyIceDragonDirector.RestFrames);
             }
 
-            if (Timer > BabyIceDragonDirector.SmashTimeoutFrame)
+            if (Timer > 200)
             {
                 return EnterRest(ctx, BabyIceDragonDirector.RestFrames);
             }
@@ -75,10 +78,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private void UpdateApproach(BabyIceDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            bool lowerThanTarget = npc.Center.Y > ctx.Target.Center.Y - BabyIceDragonDirector.SmashClimbHeight;
+            bool lowerThanTarget = npc.Center.Y > ctx.Target.Center.Y - 430f;
             float xLength = Math.Abs(npc.Center.X - ctx.Target.Center.X);
 
-            if (lowerThanTarget || xLength > BabyIceDragonDirector.SmashAlignX)
+            if (lowerThanTarget || xLength > 250f)
             {
                 ctx.FaceTarget();
                 if (lowerThanTarget)
@@ -87,19 +90,19 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 }
                 else
                 {
-                    ctx.DeclareDampY(BabyIceDragonDirector.ClimbHoverDampY);
+                    ctx.DeclareDampY(0.9f);
                     ctx.DeclareFlyingFrame();
                 }
 
-                ctx.DeclareApproachX(BabyIceDragonDirector.SmashApproachDeadZoneX, BabyIceDragonDirector.SmashApproachSpeedX,
-                    BabyIceDragonDirector.SmashApproachAccelX, BabyIceDragonDirector.SmashApproachTurnX,
-                    BabyIceDragonDirector.SmashApproachDamp, BabyIceDragonDirector.SmashApproachDamp);
+                ctx.DeclareApproachX(150f, 14f,
+                    0.3f, 0.6f,
+                    0.96f, 0.96f);
                 return;
             }
 
             // 起手：张嘴定格、横速砍到四成、纵速归零、闪光提示
             ctx.SetFrame(1, 1);
-            npc.velocity.X *= BabyIceDragonDirector.SmashStartDampX;
+            npc.velocity.X *= 0.4f;
             npc.velocity.Y = 0f;
             ctx.DeclareDirect();
             ctx.FaceTarget();
@@ -107,7 +110,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             if (!Main.dedServ)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.IceMagic_Item28, npc.Center);
-                PRTLoader.NewParticle(npc.Center, Vector2.Zero, CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.IcicleCyan, BabyIceDragonDirector.SmashCueSparkScale);
+                PRTLoader.NewParticle(npc.Center, Vector2.Zero, CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.IcicleCyan, 0.8f);
             }
 
             ChangeBeat(ctx, (int)Beat.Fall);
@@ -119,7 +122,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             NPC npc = ctx.Npc;
 
             // 砸空兜底：停住等权威端收招（两端同做，避免只有权威端刹住）
-            if (Timer > BabyIceDragonDirector.SmashTimeoutFrame)
+            if (Timer > 200)
             {
                 ctx.FaceTarget();
                 npc.rotation = 0f;
@@ -130,27 +133,27 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity, BabyIceDragonDirector.SmashFallRotationStep);
-            ctx.DeclareAccelY(BabyIceDragonDirector.SmashFallAccelY, BabyIceDragonDirector.SmashFallMaxY);
+            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity, 0.6f);
+            ctx.DeclareAccelY(0.9f, 24f);
 
-            if (Timer < BabyIceDragonDirector.SmashChaseFrames)
+            if (Timer < 40)
             {
-                ctx.DeclareChaseX(BabyIceDragonDirector.SmashChaseSpeedX, BabyIceDragonDirector.SmashChaseAccelX,
-                    BabyIceDragonDirector.SmashChaseTurnX, BabyIceDragonDirector.SmashChaseDamp);
+                ctx.DeclareChaseX(5f, 0.4f,
+                    0.3f, 0.96f);
             }
             else
             {
-                ctx.DeclareDampX(BabyIceDragonDirector.SmashChaseDamp);
+                ctx.DeclareDampX(0.96f);
             }
 
             FallDust(ctx);
 
             // 已经低于目标头顶就提前恢复物块碰撞（旧代码把 Timer 直接跳到 61）
-            if (Timer < BabyIceDragonDirector.SmashCollideFrame)
+            if (Timer < 60)
             {
-                if (npc.Center.Y > ctx.Target.Top.Y - BabyIceDragonDirector.SmashPassOffsetY)
+                if (npc.Center.Y > ctx.Target.Top.Y - 32f)
                 {
-                    Timer = BabyIceDragonDirector.SmashCollideFrame + 1;
+                    Timer = 60 + 1;
                     ctx.TileCollide = true;
                     ctx.NetUpdate();
                 }
@@ -176,22 +179,22 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// <summary>下落尘：每 2 帧 1 粒霜 + 2 粒风暴（纯本地）。旧 AI.SmashDown.cs:70-79</summary>
         private void FallDust(BabyIceDragonContext ctx)
         {
-            if (Main.dedServ || Timer % BabyIceDragonDirector.SmashDustInterval != 0)
+            if (Main.dedServ || Timer % 2 != 0)
             {
                 return;
             }
 
             NPC npc = ctx.Npc;
-            Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.SmashFrostDustSpread, BabyIceDragonDirector.SmashFrostDustSpread),
-                DustID.FrostStaff, -npc.velocity * BabyIceDragonDirector.SmashFrostDustBack,
-                Scale: Main.rand.NextFloat(BabyIceDragonDirector.SmashFrostDustScaleMin, BabyIceDragonDirector.SmashFrostDustScaleMax));
+            Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(32f, 32f),
+                DustID.FrostStaff, -npc.velocity * 0.5f,
+                Scale: Main.rand.NextFloat(1.8f, 2f));
             dust.noGravity = true;
 
-            for (int i = 0; i < BabyIceDragonDirector.SmashStormDustCount; i++)
+            for (int i = 0; i < 2; i++)
             {
-                Dust dust2 = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.SmashStormDustSpread, BabyIceDragonDirector.SmashStormDustSpread),
-                    DustID.ApprenticeStorm, -npc.velocity * BabyIceDragonDirector.SmashStormDustBack,
-                    Scale: Main.rand.NextFloat(BabyIceDragonDirector.SmashStormDustScaleMin, BabyIceDragonDirector.SmashStormDustScaleMax));
+                Dust dust2 = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(48f, 48f),
+                    DustID.ApprenticeStorm, -npc.velocity * 0.3f,
+                    Scale: Main.rand.NextFloat(1f, 1.5f));
                 dust2.noGravity = true;
             }
         }
@@ -204,7 +207,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             int count = (npc.width / 16) + 1;
             for (int i = 0; i < count; i++)
             {
-                for (int j = 0; j < BabyIceDragonDirector.SmashGroundCheckRows; j++)
+                for (int j = 0; j < 2; j++)
                 {
                     if (WorldGen.ActiveAndWalkableTile((int)position.X + i, (int)position.Y + j))
                     {
@@ -224,9 +227,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            PunchCameraModifier modifier = new(ctx.Npc.Center, new Vector2(0f, 1f), BabyIceDragonDirector.ThornsShakeStrength,
-                BabyIceDragonDirector.ThornsShakeVibration, BabyIceDragonDirector.ThornsShakeFrames,
-                BabyIceDragonDirector.ShakeFalloffDistance, "BabyIceDragon");
+            PunchCameraModifier modifier = new(ctx.Npc.Center, new Vector2(0f, 1f), 20f,
+                6f, 30,
+                1000f, "BabyIceDragon");
             Main.instance.CameraModifiers.Add(modifier);
         }
 
@@ -234,16 +237,16 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         public static void SpawnThorns(BabyIceDragonContext ctx,int tileStep=2)
         {
             Point sourceTileCoords = ctx.Npc.Bottom.ToTileCoordinates();
-            for (int i = 0; i < BabyIceDragonDirector.ThornsPerSide; i++)
+            for (int i = 0; i < 4; i++)
             {
-                TryMakingSpike(ctx, ref sourceTileCoords, 1, i * BabyIceDragonDirector.ThornsAngleIndexStep, i * BabyIceDragonDirector.ThornsScaleStep);
+                TryMakingSpike(ctx, ref sourceTileCoords, 1, i * 6, i * 0.2f);
                 sourceTileCoords.X += tileStep;
             }
 
             sourceTileCoords = ctx.Npc.Bottom.ToTileCoordinates();
-            for (int i = 0; i < BabyIceDragonDirector.ThornsPerSide; i++)
+            for (int i = 0; i < 4; i++)
             {
-                TryMakingSpike(ctx, ref sourceTileCoords, -1, i * BabyIceDragonDirector.ThornsAngleIndexStep, i * BabyIceDragonDirector.ThornsScaleStep);
+                TryMakingSpike(ctx, ref sourceTileCoords, -1, i * 6, i * 0.2f);
                 sourceTileCoords.X -= tileStep;
             }
 
@@ -257,7 +260,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private static void TryMakingSpike(BabyIceDragonContext ctx, ref Point sourceTileCoords, int dir, int whichOne, float scaleOffset)
         {
             const int xOffset = 1;
-            int howMany = BabyIceDragonDirector.ThornsAngleSteps;
+            int howMany = 20;
             int positionX = sourceTileCoords.X + (xOffset * dir);
             int positionY = FindBestY(ctx, ref sourceTileCoords, positionX);
             if (!WorldGen.ActiveAndWalkableTile(positionX, positionY))
@@ -266,10 +269,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             }
 
             Vector2 position = new((positionX * 16) + 8, (positionY * 16) - 8);
-            Vector2 velocity = new Vector2(0f, -1f).RotatedBy(whichOne * dir * BabyIceDragonDirector.ThornsAngleFactor * (MathHelper.PiOver4 / howMany));
-            float scale = BabyIceDragonDirector.ThornsBaseScale + scaleOffset + (xOffset * BabyIceDragonDirector.ThornsScaleXFactor / howMany);
+            Vector2 velocity = new Vector2(0f, -1f).RotatedBy(whichOne * dir * 0.7f * (MathHelper.PiOver4 / howMany));
+            float scale = 0.4f + scaleOffset + (xOffset * 1.1f / howMany);
             ctx.SpawnHostile(ctx.Npc.GetSource_FromAI(), position, velocity, ProjectileID.DeerclopsIceSpike,
-                BabyIceDragonDirector.ThornsDamage(), 0f, ctx.Npc.target, 0f, scale);
+                ThornsDamage(), 0f, ctx.Npc.target, 0f, scale);
         }
 
         /// <summary>沿目标脚下方向找最近的可站立格，再上探 / 下探修正。旧 BabyIceDragon.cs:775-828</summary>
@@ -283,7 +286,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 Vector2 footPoint = new(hitbox.Center.X, hitbox.Bottom);
                 int targetRow = (int)(footPoint.Y / 16f);
                 int step = Math.Sign(targetRow - positionY);
-                int stopRow = targetRow + (step * BabyIceDragonDirector.ThornsSearchRows);
+                int stopRow = targetRow + (step * 15);
                 int? best = null;
                 float bestDistance = float.PositiveInfinity;
                 for (int i = positionY; i != stopRow; i += step)
@@ -307,9 +310,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 }
             }
 
-            for (int j = 0; j < BabyIceDragonDirector.ThornsProbeRows; j++)
+            for (int j = 0; j < 8; j++)
             {
-                if (positionY < BabyIceDragonDirector.ThornsWorldMargin || !WorldGen.SolidTile(x, positionY))
+                if (positionY < 10 || !WorldGen.SolidTile(x, positionY))
                 {
                     break;
                 }
@@ -317,9 +320,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 positionY--;
             }
 
-            for (int k = 0; k < BabyIceDragonDirector.ThornsProbeRows; k++)
+            for (int k = 0; k < 8; k++)
             {
-                if (positionY > Main.maxTilesY - BabyIceDragonDirector.ThornsWorldMargin || WorldGen.ActiveAndWalkableTile(x, positionY))
+                if (positionY > Main.maxTilesY - 10 || WorldGen.ActiveAndWalkableTile(x, positionY))
                 {
                     break;
                 }

@@ -5,6 +5,7 @@ using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -15,9 +16,11 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.summon, typeof(RediancieContext))]
     internal sealed class RediancieSummonState : RediancieStateBase
     {
+        private static int SummonMinionCap() => Helper.ScaleValueForDiffMode(2, 3, 3, 4);
+
         public override RediancieStateId StateIndex => RediancieStateId.summon;
 
-        private bool SummonBeat => Timer % RediancieDirector.SummonInterval == 0;
+        private bool SummonBeat => Timer % 40 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
@@ -36,13 +39,13 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 return;
             }
 
-            if (Timer % RediancieDirector.SummonDustInterval == 0)
+            if (Timer % 10 == 0)
             {
                 Vector2 anchor = ctx.Followers[^1].center;
-                for (int i = 0; i < RediancieDirector.SummonDustCount; i++)
+                for (int i = 0; i < 6; i++)
                 {
-                    Dust dust = Dust.NewDustPerfect(anchor + Main.rand.NextVector2Circular(RediancieDirector.SummonDustSpread, RediancieDirector.SummonDustSpread),
-                        DustID.GemRuby, Vector2.Zero, 0, default, RediancieDirector.SummonDustScale);
+                    Dust dust = Dust.NewDustPerfect(anchor + Main.rand.NextVector2Circular(20f, 20f),
+                        DustID.GemRuby, Vector2.Zero, 0, default, 1.3f);
                     dust.noGravity = true;
                 }
             }
@@ -58,7 +61,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
         private static bool MinionCapReached()
         {
             int minionType = ModContent.NPCType<RediancieMinion>();
-            return Main.npc.Count((n) => n.active && n.type == minionType) >= RediancieDirector.SummonMinionCap();
+            return Main.npc.Count((n) => n.active && n.type == minionType) >= SummonMinionCap();
         }
 
         protected override IVaultState<RediancieContext> AuthorityUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
@@ -89,7 +92,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 }
             }
 
-            if (Timer > RediancieDirector.SummonEndFrame)
+            if (Timer > 200)
             {
                 return EndAttack(ctx);
             }

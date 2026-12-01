@@ -8,7 +8,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 {
     /// <summary>
     /// 短冲（身位调整）：每一次都是"起手锁向一帧 → 冲 N 帧 → 硬刹"，靠 <see cref="ZacurrentDragonContext.Recorder"/> 记剩余次数。<br/>
-    /// 公平阀：距离小于 700 px 时故意冲偏（<see cref="ZacurrentDirector.SmallDashOffsetMin"/>~Max 弧度），贴脸不会被直接撞；
+    /// 公平阀：距离小于 700 px 时故意冲偏（<c>0.7f</c>~Max 弧度），贴脸不会被直接撞；
     /// 冲刺中段只在 500 px 内做小幅修正，起手方向即承诺。<br/>
     /// 旧 <c>ZacurrentDragon.SmallDash&lt;T&gt;</c>（AI.SmallDash.cs:13-81）。
     /// </summary>
@@ -24,15 +24,15 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             {
                 // 冲刺残影弹幕（内部自带权威端守卫），随后确定性地定下本次冲刺方向
                 npc.NewProjectileInAI_Server<TProj>(npc.Center, Vector2.Zero, ZacurrentDirector.SmallDashDamage(), 0
-                    , npc.target, dashTime - 1, npc.whoAmI, ZacurrentDirector.SmallDashProjAi2);
+                    , npc.target, dashTime - 1, npc.whoAmI, 10);
 
                 boss.ElectricSound();
                 float targetRot = (ctx.Target.Center - npc.Center).ToRotation();
 
                 // 距离太近就不朝玩家冲，给逃生空间
-                if (Vector2.Distance(npc.Center, ctx.Target.Center) < ZacurrentDirector.SmallDashNoAimDistance)
+                if (Vector2.Distance(npc.Center, ctx.Target.Center) < 700f)
                 {
-                    targetRot += ctx.AttackRandSign() * ctx.AttackRandFloat(ZacurrentDirector.SmallDashOffsetMin, ZacurrentDirector.SmallDashOffsetMax);
+                    targetRot += ctx.AttackRandSign() * ctx.AttackRandFloat(0.7f, 1.2f);
                 }
 
                 npc.velocity = targetRot.ToRotationVector2() * dashSpeed;
@@ -40,15 +40,15 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
                 boss.IsDashing = true;
             }
-            else if (ctx.Timer > dashTime / ZacurrentDirector.SmallDashHomingStartDiv && ctx.Timer < dashTime)
+            else if (ctx.Timer > dashTime / 4 && ctx.Timer < dashTime)
             {
                 // 途中小幅修正：越近修正越强，速度越高转得越快
                 float distance = npc.Center.Distance(ctx.Target.Center);
-                if (distance < ZacurrentDirector.SmallDashHomingDistance)
+                if (distance < 500f)
                 {
-                    float factor = 1 - Math.Clamp(distance / ZacurrentDirector.SmallDashHomingRange, 0.01f, 1);
+                    float factor = 1 - Math.Clamp(distance / 600f, 0.01f, 1);
                     float targetDir = (ctx.Target.Center - npc.Center).ToRotation() + MathHelper.Pi;
-                    float turn = (ZacurrentDirector.SmallDashTurnBase + ((dashSpeed - ZacurrentDirector.SmallDashTurnSpeedRef) / ZacurrentDirector.SmallDashTurnSpeedDiv)) * factor;
+                    float turn = (0.2f + ((dashSpeed - 45f) / 200f)) * factor;
                     float velocityDir = npc.velocity.ToRotation().AngleTowards(targetDir, turn);
                     npc.velocity = velocityDir.ToRotationVector2() * dashSpeed;
                     npc.rotation = velocityDir;
@@ -80,7 +80,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// </summary>
         public static void SetStartValue(ZacurrentDragonContext ctx)
         {
-            ctx.Recorder = ctx.AttackRandom.Next(ZacurrentDirector.SmallDashRepeatMin, ZacurrentDirector.SmallDashRepeatMax);
+            ctx.Recorder = ctx.AttackRandom.Next(1, 4);
 
             float distance = Vector2.Distance(ctx.Npc.Center, ctx.Target.Center);
             if (distance > ZacurrentDirector.SmallDashExtraDistance1)
@@ -88,7 +88,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ctx.Recorder++;
             }
 
-            if (distance > ZacurrentDirector.SmallDashExtraDistance2)
+            if (distance > 1000f)
             {
                 ctx.Recorder++;
             }
@@ -107,7 +107,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         protected override void OnStateEnter(ZacurrentDragonContext ctx) => ZacurrentSmallDashMove.SetStartValue(ctx);
 
         protected override bool RunAttack(ZacurrentDragonContext ctx)
-            => ZacurrentSmallDashMove.Run<PurpleDash>(ctx, ZacurrentDirector.SmallDashFrames, ZacurrentDirector.SmallDashSpeed);
+            => ZacurrentSmallDashMove.Run<PurpleDash>(ctx, 10, 45);
     }
 
     /// <summary>
@@ -120,6 +120,6 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         public override ZacurrentDragon.AIStates StateIndex => ZacurrentDragon.AIStates.SmallDashVolt;
 
         protected override bool RunAttack(ZacurrentDragonContext ctx)
-            => ZacurrentSmallDashMove.Run<RedDash>(ctx, ZacurrentDirector.SmallDashVoltFrames, ZacurrentDirector.SmallDashVoltSpeed);
+            => ZacurrentSmallDashMove.Run<RedDash>(ctx, 8, 60);
     }
 }

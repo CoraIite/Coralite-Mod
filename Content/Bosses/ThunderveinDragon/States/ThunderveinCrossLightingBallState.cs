@@ -32,6 +32,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             Recover = 3,
         }
 
+        /// <summary>十字雷球伤害 80/100/160、初速 8；出手天空亮 0.25 持续 20、过渡 6。沿用旧值 AI.CrossLightingBall.cs:84-96</summary>
+        private static int CrossDamage() => Helper.GetProjDamage(80, 100, 160);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         private bool fireThisFrame;
@@ -61,15 +64,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         private void UpdateCharge(ThunderveinDragonContext ctx)
         {
             // 吸入尘半径沿用电球的 140→80，只是速度与缩放更急
-            float edge = ThunderveinDirector.BallDustEdgeFrom
-                - (ThunderveinDirector.BallDustEdgeShrink * Math.Clamp(T / (float)ThunderveinDirector.CrossReadyFrames, 0f, 1f));
-            MouthDust(ctx, edge / 2f, ThunderveinDirector.CrossDustSpeedMin, ThunderveinDirector.CrossDustSpeedMax, ThunderveinDirector.CrossDustScaleMax);
+            float edge = 140f
+                - (60f * Math.Clamp(T / (float)45, 0f, 1f));
+            MouthDust(ctx, edge / 2f, 4f, 6f, 1.8f);
 
             ctx.Npc.QuickSetDirection();
             ctx.DeclareChase(ctx.Target.Center, ThunderveinDirector.CrossChase);
             ctx.DeclareRotationNormal();
 
-            if (ctx.Npc.frame.Y == 0 && Timer > ThunderveinDirector.CrossReadyFrames)
+            if (ctx.Npc.frame.Y == 0 && Timer > 45)
             {
                 SwitchBeat(ctx, (int)Beat.Swing);
             }
@@ -109,7 +112,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.CrossSkyLight, ThunderveinDirector.CrossSkyFrames, ThunderveinDirector.CrossSkyExchange);
+            ThunderveinDragon.SetBackgroundLight(0.25f, 20, 6);
             SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, ctx.Npc.Center);
         }
 
@@ -118,10 +121,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareKeep();
             ctx.DrawShadows = true;
             ctx.Boss.UpdateAllOldCaches();
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.CrossBurstFrames, ThunderveinDirector.SmallBurstShadowScaleTo);
+            BurstShadowEnvelope(ctx, T / (float)25, 1.5f);
             BurstMouthFrame(ctx.Npc);
 
-            if (Timer > ThunderveinDirector.CrossBurstFrames)
+            if (Timer > 25)
             {
                 SwitchBeat(ctx, (int)Beat.Recover);
             }
@@ -145,11 +148,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
                 NPC npc = ctx.Npc;
                 Vector2 mouth = ctx.Boss.GetMousePos();
-                Vector2 velocity = (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * ThunderveinDirector.CrossBallSpeed;
+                Vector2 velocity = (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * 8f;
                 int type = ctx.Phase == 1
                     ? ModContent.ProjectileType<CrossLightingBallChasable>()
                     : ModContent.ProjectileType<StrongerCrossLightingBallChasable>();
-                npc.NewProjectileInAI_Server(mouth, velocity, type, ThunderveinDirector.CrossDamage(), 0, npc.target, npc.whoAmI);
+                npc.NewProjectileInAI_Server(mouth, velocity, type, CrossDamage(), 0, npc.target, npc.whoAmI);
             }
 
             if (CurrentBeat == Beat.Recover && Timer > ThunderveinDirector.RecoverFrames)

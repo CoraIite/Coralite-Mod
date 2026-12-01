@@ -23,10 +23,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             NPC npc = ctx.Npc;
-            npc.velocity.Y -= NightmarePlanteraDirector.RampageRiseAccel;
-            if (npc.velocity.Y < NightmarePlanteraDirector.RampageMaxRiseSpeed)
+            npc.velocity.Y -= 0.25f;
+            if (npc.velocity.Y < -32f)
             {
-                npc.velocity.Y = NightmarePlanteraDirector.RampageMaxRiseSpeed;
+                npc.velocity.Y = -32f;
             }
         }
 

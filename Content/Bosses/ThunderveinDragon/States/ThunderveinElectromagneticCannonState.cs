@@ -33,6 +33,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             Recover = 4,
         }
 
+        /// <summary>电磁炮伤害 100/130/150，起点在瞄准线 1800 px；音效音调 0.3；天空亮 0.6 持续 3/4 burst、过渡 14。沿用旧值 AI.ElectromagneticCannon.cs:127-142</summary>
+        private static int CannonDamage() => Helper.GetProjDamage(100, 130, 150);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         /// <summary>锁定的瞄准角（热字段 A）；弹幕经本体 <c>Recorder</c> 读它跟随。</summary>
@@ -70,15 +73,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         private void UpdateChase(ThunderveinDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            Vector2 targetPos = ctx.Target.Center + new Vector2(0, ThunderveinDirector.BreathChaseOffsetY);
+            Vector2 targetPos = ctx.Target.Center + new Vector2(0, -300f);
             npc.direction = npc.spriteDirection = targetPos.X > npc.Center.X ? 1 : -1;
             npc.directionY = targetPos.Y > npc.Center.Y ? 1 : -1;
             ctx.DeclareRotationNormal();
             ctx.DeclareChase(targetPos, ThunderveinDirector.CannonChase);
 
             ctx.Boss.GetLengthToTargetPos(targetPos, out float xLength, out float yLength);
-            bool close = xLength < ThunderveinDirector.BreathChaseExitX && yLength < ThunderveinDirector.BreathChaseExitY;
-            if (Timer <= ThunderveinDirector.CannonChaseFrames && !close)
+            bool close = xLength < 400f && yLength < 100f;
+            if (Timer <= 240 && !close)
             {
                 return;
             }
@@ -86,7 +89,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.DashFrame();
             ctx.Boss.ResetAllOldCaches();
             npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero)
-                .RotatedBy(-npc.direction * MathHelper.PiOver2) * ThunderveinDirector.RollSpeed;
+                .RotatedBy(-npc.direction * MathHelper.PiOver2) * 20f;
             ctx.DeclareDirect();
             SwitchBeat(ctx, (int)Beat.Roll);
         }
@@ -98,11 +101,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.ShadowScale = ThunderveinDirector.DashShadowScale;
             ctx.Boss.UpdateAllOldCaches();
 
-            npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / ThunderveinDirector.RollTurnDivisor);
+            npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / 60f);
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
-            if (Timer > ThunderveinDirector.BreathRollFrames)
+            if (Timer > 45)
             {
                 ctx.DeclareNoRot();
                 SwitchBeat(ctx, (int)Beat.Aim);
@@ -114,9 +117,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             NPC npc = ctx.Npc;
             ctx.DrawShadows = true;
             ctx.CurrentSurrounding = true;
-            ctx.DeclareDamp(ThunderveinDirector.AimDamp);
+            ctx.DeclareDamp(0.9f);
 
-            if (T < ThunderveinDirector.CannonAimLockFrames)
+            if (T < 10)
             {
                 npc.QuickSetDirection();
                 ctx.DeclareNoRot();
@@ -133,7 +136,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            if (Timer <= ThunderveinDirector.CannonAimFrames)
+            if (Timer <= 35)
             {
                 return;
             }
@@ -154,11 +157,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104, ctx.Npc.Center, pitch: ThunderveinDirector.CannonSoundPitch);
-            Shake(ctx, aimAngle.ToRotationVector2() * ThunderveinDirector.CannonShakeDirScale, ThunderveinDirector.CannonShakeStrength,
-                ThunderveinDirector.BreathShakeVibration, ThunderveinDirector.BreathShakeFrames);
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.CannonSkyLight,
-                ThunderveinDirector.CannonBurstFrames * 3 / 4, ThunderveinDirector.CannonSkyExchange);
+            Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104, ctx.Npc.Center, pitch: 0.3f);
+            Shake(ctx, aimAngle.ToRotationVector2() * 2f, 24,
+                20f, 20);
+            ThunderveinDragon.SetBackgroundLight(0.6f,
+                ThunderveinDirector.CannonBurstFrames * 3 / 4, 14);
         }
 
         private void UpdateBurst(ThunderveinDragonContext ctx)
@@ -170,21 +173,21 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.UpdateAllOldCaches();
 
             ctx.Boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out _);
-            if (xLength > ThunderveinDirector.CannonTrackFaceX)
+            if (xLength > 50f)
             {
                 npc.QuickSetDirection();
             }
 
             ctx.DeclareNoRot(1f);
-            aimAngle = aimAngle.AngleTowards((ctx.Target.Center - ctx.Boss.GetMousePos()).ToRotation(), ThunderveinDirector.CannonTrackRate);
+            aimAngle = aimAngle.AngleTowards((ctx.Target.Center - ctx.Boss.GetMousePos()).ToRotation(), 0.014f);
             ctx.AimAngle = aimAngle;
             ctx.Boss.FlyingFrame(true);
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.CannonBurstFrames, ThunderveinDirector.BreathShadowScaleTo);
+            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.CannonBurstFrames, 2f);
 
-            if (!Main.dedServ && Timer % ThunderveinDirector.CannonShakeInterval == 0)
+            if (!Main.dedServ && Timer % 20 == 0)
             {
-                Shake(ctx, Helper.NextVec2Dir(), ThunderveinDirector.BurstShakeStrength,
-                    ThunderveinDirector.BurstShakeVibration, ThunderveinDirector.CannonBurstShakeFrames);
+                Shake(ctx, Helper.NextVec2Dir(), 7,
+                    12f, 20);
             }
 
             if (Timer <= ThunderveinDirector.CannonBurstFrames)
@@ -216,9 +219,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 NPC npc = ctx.Npc;
                 Vector2 mouth = ctx.Boss.GetMousePos();
                 npc.NewProjectileDirectInAI<ElectromagneticCannon>(
-                    mouth + (aimAngle.ToRotationVector2() * ThunderveinDirector.CannonSpawnDistance), mouth,
-                    ThunderveinDirector.CannonDamage(), 0, npc.target,
-                    ThunderveinDirector.CannonBurstFrames, npc.whoAmI, ThunderveinDirector.BreathProjAi2);
+                    mouth + (aimAngle.ToRotationVector2() * 1800f), mouth,
+                    CannonDamage(), 0, npc.target,
+                    ThunderveinDirector.CannonBurstFrames, npc.whoAmI, 85f);
             }
 
             if (CurrentBeat == Beat.Recover && Timer > ThunderveinDirector.RecoverFrames)

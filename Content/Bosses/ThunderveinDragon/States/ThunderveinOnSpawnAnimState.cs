@@ -78,7 +78,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 }
             }
 
-            npc.Center = anchor + new Vector2(0, -ThunderveinDirector.SpawnHeightAboveAnchor);
+            npc.Center = anchor + new Vector2(0, -400f);
             ctx.SelfAlpha = 0f;
             SwitchBeat(ctx, (int)Beat.FadeIn);
         }
@@ -89,9 +89,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareKeep();
             ctx.Boss.FlyingFrame();
             // 用 T 直接算而不是累加：客户端收养 Timer 之后也能得到同一个值
-            ctx.SelfAlpha = MathHelper.Clamp((T + 1) / (float)ThunderveinDirector.SpawnFadeInFrames, 0f, 1f);
+            ctx.SelfAlpha = MathHelper.Clamp((T + 1) / (float)80, 0f, 1f);
 
-            if (Timer > ThunderveinDirector.SpawnFadeInFrames)
+            if (Timer > 80)
             {
                 SwitchBeat(ctx, (int)Beat.Appear);
                 nameplateThisFrame = true;
@@ -105,7 +105,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.FlyingFrame();
             ctx.SelfAlpha = 1f;
 
-            if (Timer > ThunderveinDirector.SpawnAppearFrames)
+            if (Timer > 30)
             {
                 SwitchBeat(ctx, (int)Beat.Roar);
             }
@@ -118,7 +118,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.UpdateAllOldCaches();
             npc.QuickSetDirection();
             ctx.DeclareNoRot();
-            ctx.DeclareDamp(ThunderveinDirector.SpawnRoarDamp);
+            ctx.DeclareDamp(0.9f);
 
             // 旧代码等翅膀帧回到 4 才起拍，期间不计时
             if (T == 0 && npc.frame.Y != 4)
@@ -128,7 +128,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            if (T == ThunderveinDirector.SpawnRoarCueFrame)
+            if (T == 15)
             {
                 npc.frame.Y = 0;
                 npc.frame.X = 1;
@@ -136,13 +136,13 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 ctx.DeclareDirect();
                 PlayRoarSound(ctx);
             }
-            else if (T > ThunderveinDirector.SpawnRoarCueFrame && T < ThunderveinDirector.SpawnRoarFxEnd)
+            else if (T > 15 && T < 130)
             {
                 RoarFx(ctx);
-                if (T % ThunderveinDirector.RoarWaveInterval == 0)
+                if (T % 10 == 0)
                 {
-                    Shake(ctx, Helper.NextVec2Dir(), ThunderveinDirector.SpawnRoarShakeStrength,
-                        ThunderveinDirector.SpawnRoarShakeVibration, ThunderveinDirector.SpawnRoarShakeFrames);
+                    Shake(ctx, Helper.NextVec2Dir(), 8,
+                        12f, 20);
                 }
             }
         }
@@ -154,7 +154,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, ctx.Npc.Center, pitch: ThunderveinDirector.RoarPitch);
+            Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, ctx.Npc.Center, pitch: 0.4f);
             SoundEngine.PlaySound(CoraliteSoundID.Roar, ctx.Npc.Center);
         }
 
@@ -166,7 +166,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 ctx.Npc.NewProjectileDirectInAI<ThunderveinDragon_OnSpawnAnim>(ctx.Npc.Center, Vector2.Zero, 1, 0, ctx.Npc.target);
             }
 
-            if (CurrentBeat == Beat.Roar && Timer > ThunderveinDirector.SpawnRoarFrames)
+            if (CurrentBeat == Beat.Roar && Timer > 150)
             {
                 return EndAttack(ctx);
             }

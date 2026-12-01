@@ -7,6 +7,7 @@ using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -32,6 +33,12 @@ namespace Coralite.Content.Bosses.Rediancie.States
             Land = 2,
         }
 
+        private static int SlamBoomDamage() => Helper.GetProjDamage(30, 50, 70);
+
+        private static int SlamStrikeCount() => Helper.ScaleValueForDiffMode(3, 4, 6, 9);
+
+        private static int SlamStrikeDamage() => Helper.GetProjDamage(20, 35, 45);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         /// <summary>本帧刚触地（SharedUpdate 置位，AuthorityUpdate 同帧消费后清零）。</summary>
@@ -47,7 +54,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
                     UpdateFall(ctx);
                     break;
                 case Beat.Land:
-                    ctx.DeclareDamp(RediancieDirector.SlamLandDamp);
+                    ctx.DeclareDamp(0.95f);
                     ctx.DeclareRotation(RediancieRotationMode.Normal);
                     break;
                 default:
@@ -61,26 +68,26 @@ namespace Coralite.Content.Bosses.Rediancie.States
         private void UpdateRise(RediancieContext ctx)
         {
             float targetX = ctx.Target.Center.X - ctx.Npc.Center.X;
-            float xSpeed = MathHelper.Lerp(RediancieDirector.SlamRiseSpeedXFrom, RediancieDirector.SlamRiseSpeedXTo, Timer / RediancieDirector.SlamRiseSpeedXRamp);
-            ctx.DeclareChaseX(xSpeed, RediancieDirector.SlamRiseAccelX, RediancieDirector.SlamRiseTurnX, RediancieDirector.SlamRiseDampX, Math.Sign(targetX));
+            float xSpeed = MathHelper.Lerp(10f, 0.5f, Timer / 50f);
+            ctx.DeclareChaseX(xSpeed, 0.2f, 0.4f, 0.95f, Math.Sign(targetX));
 
             // Y 轴由状态自管：宿主 Chase 只动 X（未声明 ChaseY）
-            if (Timer < RediancieDirector.SlamRiseAccelFrames)
+            if (Timer < 40)
             {
                 if (ctx.Npc.velocity.Y > 0)
                 {
                     ctx.Npc.velocity.Y = 0;
                 }
 
-                ctx.Npc.velocity.Y -= RediancieDirector.SlamRiseAccelY;
-                if (ctx.Npc.velocity.Y < RediancieDirector.SlamRiseLimitY)
+                ctx.Npc.velocity.Y -= 0.3f;
+                if (ctx.Npc.velocity.Y < -6f)
                 {
-                    ctx.Npc.velocity.Y = RediancieDirector.SlamRiseLimitY;
+                    ctx.Npc.velocity.Y = -6f;
                 }
             }
             else
             {
-                ctx.Npc.velocity.Y *= RediancieDirector.SlamRiseSettleDampY;
+                ctx.Npc.velocity.Y *= 0.95f;
             }
 
             if (Timer == 1 && !Main.dedServ)
@@ -89,16 +96,16 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 p.bottomWidth = ctx.Npc.width / 3;
                 p.StartTopWidth = ctx.Npc.width * 2;
 
-                p.targetLength = RediancieDirector.SlamTelegraphLength;
-                p.aimBottomWidth = ctx.Npc.width / RediancieDirector.SlamTelegraphAimWidthDiv;
-                p.aimTopWidth = ctx.Npc.width / RediancieDirector.SlamTelegraphAimWidthDiv;
+                p.targetLength = 100;
+                p.aimBottomWidth = ctx.Npc.width / 4;
+                p.aimTopWidth = ctx.Npc.width / 4;
                 p.followNPCIndex = ctx.Npc.whoAmI;
-                p.spawnTime = RediancieDirector.SlamTelegraphSpawnTime;
-                p.contiundTime = RediancieDirector.SlamTelegraphHoldTime;
+                p.spawnTime = 20;
+                p.contiundTime = 15;
                 p.Rotation = MathHelper.PiOver2;
             }
 
-            if (Timer > RediancieDirector.SlamRiseFrames)
+            if (Timer > 50)
             {
                 SwitchBeat(ctx, (int)Beat.Fall);
                 ctx.Npc.velocity.Y = 0;
@@ -108,23 +115,23 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 }
             }
 
-            ctx.DeclareRotation(RediancieRotationMode.LerpToZero, RediancieDirector.RotationLerpSlam);
+            ctx.DeclareRotation(RediancieRotationMode.LerpToZero, 0.1f);
         }
 
         private void UpdateFall(RediancieContext ctx)
         {
-            ctx.Npc.velocity.Y += RediancieDirector.SlamFallAccelY;
-            if (ctx.Npc.velocity.Y > RediancieDirector.SlamFallMaxY)
+            ctx.Npc.velocity.Y += 1.2f;
+            if (ctx.Npc.velocity.Y > 22f)
             {
-                ctx.Npc.velocity.Y = RediancieDirector.SlamFallMaxY;
+                ctx.Npc.velocity.Y = 22f;
             }
 
-            ctx.Npc.velocity.X *= RediancieDirector.SlamFallDampX;
+            ctx.Npc.velocity.X *= 0.98f;
             ctx.DeclareDirect();
-            ctx.DeclareRotation(RediancieRotationMode.LerpToZero, RediancieDirector.RotationLerpSlam);
+            ctx.DeclareRotation(RediancieRotationMode.LerpToZero, 0.1f);
 
             // 低于玩家太多视为砸空
-            if (ctx.Npc.Center.Y - ctx.Target.Center.Y > RediancieDirector.SlamMissDistance)
+            if (ctx.Npc.Center.Y - ctx.Target.Center.Y > 500f)
             {
                 SwitchBeat(ctx, (int)Beat.Land);
                 ctx.Npc.velocity = Vector2.Zero;
@@ -132,22 +139,22 @@ namespace Coralite.Content.Bosses.Rediancie.States
             }
 
             // 只在不低于玩家 100 px 时检测脚下物块
-            if (ctx.Npc.Center.Y < ctx.Target.Center.Y - RediancieDirector.SlamGroundCheckMargin || !TouchingGround(ctx.Npc))
+            if (ctx.Npc.Center.Y < ctx.Target.Center.Y - 100f || !TouchingGround(ctx.Npc))
             {
                 return;
             }
 
             SwitchBeat(ctx, (int)Beat.Land);
             landedThisFrame = true;
-            ctx.Npc.velocity = new Vector2(0, RediancieDirector.SlamLandBounceY);
+            ctx.Npc.velocity = new Vector2(0, -3f);
             ctx.Npc.rotation = 0;
             ctx.DeclareRotation(RediancieRotationMode.Keep);
-            ctx.SpawnFollowers(RediancieDirector.SlamGainFollowers);
+            ctx.SpawnFollowers(5);
 
             if (!Main.dedServ)
             {
                 Collision.HitTiles(ctx.Npc.BottomLeft, -Vector2.UnitY * 16, ctx.Npc.width, 16);
-                Shake(ctx, RediancieDirector.LandShakeStrength, RediancieDirector.LandShakeVibration, RediancieDirector.LandShakeFrames);
+                Shake(ctx, 8, 5f, 15);
                 SoundEngine.PlaySound(CoraliteSoundID.Hit_Item10, ctx.Npc.Center);
             }
         }
@@ -159,7 +166,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
             int width = npc.width / 16;
             for (int i = 0; i < width; i++)
             {
-                for (int j = 0; j < RediancieDirector.SlamGroundCheckRows; j++)
+                for (int j = 0; j < 3; j++)
                 {
                     if (WorldGen.ActiveAndWalkableTile(position.X + i, position.Y + j))
                     {
@@ -176,20 +183,20 @@ namespace Coralite.Content.Bosses.Rediancie.States
             if (landedThisFrame)
             {
                 landedThisFrame = false;
-                SpawnBigBoom(ctx, ctx.Npc.Center, RediancieDirector.SlamBoomDamage(), RediancieDirector.SlamBoomKnockback);
+                SpawnBigBoom(ctx, ctx.Npc.Center, SlamBoomDamage(), 8f);
 
-                int damage = RediancieDirector.SlamStrikeDamage();
-                int shootCount = RediancieDirector.SlamStrikeCount();
+                int damage = SlamStrikeDamage();
+                int shootCount = SlamStrikeCount();
                 for (int k = 0; k < shootCount; k++)
                 {
-                    float angle = -MathHelper.PiOver2 + Main.rand.NextFloat(-RediancieDirector.SlamStrikeSpread, RediancieDirector.SlamStrikeSpread);
-                    Vector2 velocity = angle.ToRotationVector2() * Main.rand.NextFloat(RediancieDirector.SlamStrikeSpeedMin, RediancieDirector.SlamStrikeSpeedMax);
+                    float angle = -MathHelper.PiOver2 + Main.rand.NextFloat(-0.4f, 0.4f);
+                    Vector2 velocity = angle.ToRotationVector2() * Main.rand.NextFloat(8f, 12f);
                     Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), ctx.Npc.Center, velocity,
-                        ModContent.ProjectileType<Rediancie_Strike>(), damage, RediancieDirector.SlamStrikeKnockback);
+                        ModContent.ProjectileType<Rediancie_Strike>(), damage, 5f);
                 }
             }
 
-            if (CurrentBeat == Beat.Land && Timer > RediancieDirector.SlamLandFrames)
+            if (CurrentBeat == Beat.Land && Timer > 20)
             {
                 return EndAttack(ctx);
             }

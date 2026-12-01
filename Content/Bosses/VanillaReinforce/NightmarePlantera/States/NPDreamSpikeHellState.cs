@@ -32,6 +32,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Roll,
         }
 
+        private static int P2HellRingDamage() => Helper.ScaleValueForDiffMode(35, 20, 5, 5);
+
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.spikeHell;
 
         private Beat CurrentBeat => (Beat)BeatIndex;
@@ -98,32 +100,32 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             // 旧分派器与招式体里各摆了一次触手，两次 0.2 的插值叠起来才是既有观感，保留。
             boss.NormallySetTentacle();
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2BatsOrbitDistance, NightmarePlanteraDirector.P2BatsOrbitSpeed,
-                NightmarePlanteraDirector.P2BatsOrbitAccel, NightmarePlanteraDirector.P2BatsOrbitRolling,
-                NightmarePlanteraDirector.P2BatsOrbitAngle, ctx.ShootCount);
+            CircleMovement(ctx, Timer, 650f, 56f,
+                0.7f, 550f,
+                0.34f, ctx.ShootCount);
             boss.DoRotation(0.3f);
 
-            int start = NightmarePlanteraDirector.P2HellRingStartFrame;
-            int interval = NightmarePlanteraDirector.P2HellRingInterval;
-            int lastFrame = (interval * NightmarePlanteraDirector.P2HellRingCount) + start;
+            int start = 10;
+            int interval = 30;
+            int lastFrame = (interval * 7) + start;
 
             if (Timer > start - 1 && Timer < lastFrame && (Timer - start) % interval == 0)
             {
-                float startAngle = (Timer - start) / interval * NightmarePlanteraDirector.P2HellRingStep;
-                int damage = NightmarePlanteraDirector.P2HellRingDamage();
+                float startAngle = (Timer - start) / interval * (MathHelper.TwoPi / 15f);
+                int damage = P2HellRingDamage();
 
-                for (int i = 0; i < NightmarePlanteraDirector.P2HellRingHoles; i++)
+                for (int i = 0; i < 5; i++)
                 {
-                    Vector2 center = ctx.TargetCenter + (startAngle.ToRotationVector2() * NightmarePlanteraDirector.P2HellRingRadius);
+                    Vector2 center = ctx.TargetCenter + (startAngle.ToRotationVector2() * 450f);
                     npc.NewProjectileInAI_Server<ConfusionHole>(center, (ctx.TargetCenter - center).SafeNormalize(Vector2.One), damage, 0,
-                        ai0: NightmarePlanteraDirector.P2HellRingHoleTime, ai1: boss.ZenithProjSeed(), ai2: NightmarePlanteraDirector.P2HellRingHoleLen);
-                    startAngle += MathHelper.TwoPi / NightmarePlanteraDirector.P2HellRingHoles;
+                        ai0: 60f, ai1: boss.ZenithProjSeed(), ai2: 440f);
+                    startAngle += MathHelper.TwoPi / 5;
                 }
 
                 ctx.NetUpdate();
             }
 
-            if (Timer > (interval * NightmarePlanteraDirector.P2HellRingCount) + NightmarePlanteraDirector.P2HellRingTail)
+            if (Timer > (interval * 7) + 55)
             {
                 SwitchBeat(ctx, (int)Beat.Reposition);
             }
@@ -138,7 +140,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             // 落点角度读的是 OnTeleport 里自增之后的 son（旧 Phase2Fade 就是先 OnTeleport 再求落点）。
             if (!FadeTickP2(ctx,
                 () => ctx.TargetCenter + ((son % 2 * MathHelper.Pi).ToRotationVector2()
-                    * boss.NextAttackFloat(NightmarePlanteraDirector.P2HellTeleportMin, NightmarePlanteraDirector.P2HellTeleportMax)),
+                    * boss.NextAttackFloat(700, 800)),
                 onTeleport: () =>
                 {
                     son++;
@@ -158,21 +160,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
             NightmarePlantera boss = ctx.Boss;
-            int rolling = NightmarePlanteraDirector.P2HellRollingFrames;
+            int rolling = 120;
 
             if (Timer < rolling)
             {
                 float currentRot = (son % 2 * MathHelper.Pi) + (ctx.ShootCount * Timer / rolling * MathHelper.TwoPi);
-                ctx.DeclareApproach(ctx.TargetCenter + (currentRot.ToRotationVector2() * NightmarePlanteraDirector.P2HellRollingRadius),
-                    NightmarePlanteraDirector.P2HellRollingTurn, NightmarePlanteraDirector.P2HellRollingMaxSpeed,
-                    NightmarePlanteraDirector.P2HellRollingBlend, NightmarePlanteraDirector.P2HellRollingSpeedRange);
+                ctx.DeclareApproach(ctx.TargetCenter + (currentRot.ToRotationVector2() * 800f),
+                    0.08f, 56f,
+                    0.85f, 300f);
                 ctx.DeclareRotationTowardsVelocity(0.3f);
 
-                if (Timer % NightmarePlanteraDirector.P2HellRollingHoleInterval == 0)
+                if (Timer % 5 == 0)
                 {
                     npc.NewProjectileInAI_Server<ConfusionHole>(npc.Center, (ctx.TargetCenter - npc.Center).SafeNormalize(Vector2.Zero),
                         NightmarePlanteraDirector.P2SparkleDamage(), 0, npc.target,
-                        NightmarePlanteraDirector.P2HellRollingHoleTime, boss.ZenithProjSeed(), NightmarePlanteraDirector.P2HellRollingHoleLen);
+                        45f, boss.ZenithProjSeed(), 1300f);
                     ctx.NetUpdate();
                 }
 
@@ -181,7 +183,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             RollFadeOut(ctx, rolling);
 
-            if (Timer <= rolling + NightmarePlanteraDirector.P2HellFadeFrames)
+            if (Timer <= rolling + 30f)
             {
                 return;
             }
@@ -193,7 +195,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             ctx.ShootCount = son % 2 == 0 ? -1 : 1;
             float angle = son % 2 * MathHelper.Pi;
             npc.Center = ctx.TargetCenter + (angle.ToRotationVector2()
-                * boss.NextAttackFloat(NightmarePlanteraDirector.P2HellTeleportMin, NightmarePlanteraDirector.P2HellTeleportMax));
+                * boss.NextAttackFloat(700, 800));
             npc.rotation = angle + (ctx.ShootCount * MathHelper.PiOver2);
             npc.velocity = npc.rotation.ToRotationVector2();
 
@@ -205,7 +207,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void RollFadeOut(NightmarePlanteraContext ctx, int rolling)
         {
             NightmarePlantera boss = ctx.Boss;
-            float fadeTime = NightmarePlanteraDirector.P2HellFadeFrames;
+            float fadeTime = 30f;
 
             if (Timer == rolling && !Main.dedServ)
             {
@@ -213,7 +215,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             boss.DoRotation(0.3f);
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2HellFadeDamp);
+            ctx.DeclareDamp(0.93f);
 
             if (boss.alpha > 0)
             {
@@ -249,7 +251,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => son > NightmarePlanteraDirector.P2HellRounds + 2
+            => son > 3 + 2
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

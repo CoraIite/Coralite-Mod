@@ -38,6 +38,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 7,
         }
 
+        /// <summary>原地留下 1/1/2/2 个分身，落点撒 1/2/4/6 个弹力球。沿用旧值 AI.TransportSplit.cs:85,110</summary>
+        private static int TransportSplitAvatarCount() => Helper.ScaleValueForDiffMode(1, 1, 2, 2);
+
+        private static int TransportSplitBallCount() => Helper.ScaleValueForDiffMode(1, 2, 4, 6);
+
         /// <summary>瞬移前的旧位置（分身留在这里），<see cref="AuthorityUpdate"/> 同帧消费。</summary>
         private Vector2 teleportFrom;
         private bool teleportedThisFrame;
@@ -65,8 +70,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 
                 case Beat.Restore:
                     CrownShrinkStep(ctx);
-                    if (ScaleBeat(ctx, 1f, 1f, SlimeEmperorDirector.CrownStrikeRestoreLerp,
-                        ctx.Scale.X > SlimeEmperorDirector.CrownStrikeRestoreDone, (int)Beat.Done))
+                    if (ScaleBeat(ctx, 1f, 1f, 0.15f,
+                        ctx.Scale.X > 0.97f, (int)Beat.Done))
                     {
                         ctx.Scale = Vector2.One;
                     }
@@ -100,7 +105,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             //落点：自身与玩家的中点横坐标、玩家上方 200 px
             npc.Center = new Vector2(
                 MathHelper.Lerp(ctx.Target.Center.X, teleportFrom.X, 0.5f),
-                ctx.Target.Center.Y + SlimeEmperorDirector.TransportSplitHeight);
+                ctx.Target.Center.Y + -200f);
 
             PlaySound(CoraliteSoundID.SlimeMount_Item81, ctx);
             SpawnTeleportDust(ctx, teleportFrom);
@@ -113,13 +118,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         private void UpdateCircle(SlimeEmperorContext ctx)
         {
             int frames = ctx.Dangerous(Slime1Knowledge.Dangerous.SpeedBonus3_1)
-                ? SlimeEmperorDirector.TransportSplitCircleFramesFast
-                : SlimeEmperorDirector.TransportSplitCircleFrames;
+                ? 20
+                : 40;
 
             if (Timer < frames)
             {
-                KeepDistance(ctx, ctx.Target.Center, SlimeEmperorDirector.TransportSplitKeepRadius,
-                    SlimeEmperorDirector.TransportSplitAccel, SlimeEmperorDirector.TransportSplitMaxSpeed);
+                KeepDistance(ctx, ctx.Target.Center, 400f,
+                    0.5f, 8f);
                 return;
             }
 
@@ -136,14 +141,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 teleportedThisFrame = false;
 
                 //分身留在旧位置，弹力球撒在落点
-                int avatars = SlimeEmperorDirector.TransportSplitAvatarCount();
+                int avatars = TransportSplitAvatarCount();
                 for (int i = 0; i < avatars; i++)
                 {
                     NPC.NewNPC(ctx.Npc.GetSource_FromAI(), (int)teleportFrom.X, (int)teleportFrom.Y,
                         ModContent.NPCType<SlimeAvatar>(), Target: ctx.Npc.target, ai1: ctx.Npc.whoAmI);
                 }
 
-                SpawnElasticBalls(ctx, ctx.Npc.Center, SlimeEmperorDirector.TransportSplitBallCount(),
+                SpawnElasticBalls(ctx, ctx.Npc.Center, TransportSplitBallCount(),
                     () => Helper.NextVec2Dir(SlimeEmperorDirector.BallScatterSpeedMin, SlimeEmperorDirector.BallScatterSpeedMax));
             }
 

@@ -45,7 +45,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     SpurtBeat(ctx);
                     break;
                 default:
-                    Orbit(ctx, NightmarePlanteraDirector.VineRecoverRadius);
+                    Orbit(ctx, 550f);
                     break;
             }
         }
@@ -67,8 +67,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             int direction = ctx.Target?.direction ?? 1;
 
             return ctx.TargetCenter + (new Vector2(direction, 0)
-                .RotatedBy(boss.NextAttackFromList(NightmarePlanteraDirector.VineTeleportAngleA, NightmarePlanteraDirector.VineTeleportAngleB))
-                * boss.NextAttackFloat(NightmarePlanteraDirector.VineTeleportMin, NightmarePlanteraDirector.VineTeleportMax));
+                .RotatedBy(boss.NextAttackFromList(-0.75f, 0.57f))
+                * boss.NextAttackFloat(350, 450));
         }
 
         /// <summary>落地：锚定摆动基准角、抽本招时长，并甩出第一根刺。</summary>
@@ -79,21 +79,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             npc.rotation = (ctx.TargetCenter - npc.Center).ToRotation();
             ctx.ShootCount = (npc.Center - ctx.TargetCenter).ToRotation();
-            spurtFrames = (boss.AttackRandom.Next(NightmarePlanteraDirector.VineDurationMin, NightmarePlanteraDirector.VineDurationMax + 1)
-                * NightmarePlanteraDirector.VineDurationStep) + NightmarePlanteraDirector.VineDurationBase;
+            spurtFrames = (boss.AttackRandom.Next(4, 6 + 1)
+                * 25) + 40;
 
-            ThrowSpike(ctx, -1, NightmarePlanteraDirector.VineSpikeFirstTime);
+            ThrowSpike(ctx, -1, 65);
         }
 
         /// <summary>摆动甩单刺：左右交替，到点收束成四连扇形。</summary>
         private void SpurtBeat(NightmarePlanteraContext ctx)
         {
-            Orbit(ctx, NightmarePlanteraDirector.VineOrbitRadius);
+            Orbit(ctx, 400f);
 
-            if (Timer % NightmarePlanteraDirector.VineSpikeInterval == 0)
+            if (Timer % 25 == 0)
             {
-                int side = Timer % (NightmarePlanteraDirector.VineSpikeInterval * 2) == 0 ? -1 : 1;
-                ThrowSpike(ctx, side, NightmarePlanteraDirector.VineSpikeFirstTime);
+                int side = Timer % (25 * 2) == 0 ? -1 : 1;
+                ThrowSpike(ctx, side, 65);
             }
 
             if (Timer <= spurtFrames)
@@ -115,13 +115,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             ctx.ShootCount = (npc.Center - ctx.TargetCenter).ToRotation();
 
             int damage = NightmarePlanteraDirector.P3BiteDamage();
-            float rot = (npc.Center - ctx.TargetCenter).ToRotation() + NightmarePlanteraDirector.VineFinaleBaseOffset;
+            float rot = (npc.Center - ctx.TargetCenter).ToRotation() + -1f;
 
-            for (int i = 0; i < NightmarePlanteraDirector.VineFinaleCount; i++)
+            for (int i = 0; i < 4; i++)
             {
                 npc.NewProjectileInAI_Server<VineSpike>(npc.Center, rot.ToRotationVector2(), damage, 8, npc.target,
-                    boss.ZenithProjSeed(), rot, NightmarePlanteraDirector.VineFinaleTime);
-                rot += NightmarePlanteraDirector.VineFinaleSpread / NightmarePlanteraDirector.VineFinaleCount;
+                    boss.ZenithProjSeed(), rot, 110);
+                rot += 2f / 4;
             }
 
             ctx.NetUpdate();
@@ -132,7 +132,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            float rot = (npc.Center - ctx.TargetCenter).ToRotation() + (side * NightmarePlanteraDirector.VineSpikeAngle);
+            float rot = (npc.Center - ctx.TargetCenter).ToRotation() + (side * 0.9f);
             npc.NewProjectileInAI_Server<VineSpike>(npc.Center, rot.ToRotationVector2(),
                 NightmarePlanteraDirector.P3BiteDamage(), 8, npc.target, boss.ZenithProjSeed(), rot, shootTime);
             ctx.NetUpdate();
@@ -144,14 +144,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             ctx.Boss.DoRotation(0.3f);
 
             float angle = ctx.ShootCount
-                + (MathHelper.PiOver4 / 4 * MathF.Sin(Timer * NightmarePlanteraDirector.VineOrbitWave));
+                + (MathHelper.PiOver4 / 4 * MathF.Sin(Timer * 0.0314f));
             ctx.DeclareApproach(ctx.TargetCenter + (angle.ToRotationVector2() * radius),
-                NightmarePlanteraDirector.VineOrbitTurn, NightmarePlanteraDirector.VineOrbitMaxSpeed,
-                NightmarePlanteraDirector.VineOrbitBlend, NightmarePlanteraDirector.VineOrbitSpeedRange);
+                0.3f, 56f,
+                0.45f, 300f);
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.VineRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 120
                 ? NPNightmareP3State.Commit(ctx)
                 : null;
 

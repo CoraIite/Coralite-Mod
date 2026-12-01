@@ -35,6 +35,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Detonate,
         }
 
+        /// <summary>横穿冲刺那一下的咬击与裂隙伤害档位（比常规咬击低，因为路径固定、躲得掉）。沿用旧值 Phase3_Nightemare.cs:964-966</summary>
+        private static int FlowerDanceBiteDamage() => Helper.ScaleValueForDiffMode(20, 10, 5, 5);
+
+        private static int FlowerSlitDamage() => Helper.ScaleValueForDiffMode(45, 30, 25, 20);
+
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.flowerDance;
 
         /// <summary>蓄力段自己摆触手（甩成花），外壳不要插手。</summary>
@@ -71,7 +76,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             if (!FadeTickP3(ctx,
                 () => boss.PickTargetTeleportOffset(NightmarePlanteraDirector.P3BiteTeleportMin, NightmarePlanteraDirector.P3BiteTeleportMax),
-                NightmarePlanteraDirector.FlowerFadeFrames,
+                60,
                 onTeleport: () => boss.canDrawWarp = true,
                 postTeleport: () => OnLanded(ctx)))
             {
@@ -105,37 +110,37 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            SpinTentacles(ctx, Timer / (float)NightmarePlanteraDirector.FlowerChargeFrames,
-                NightmarePlanteraDirector.FlowerTentacleRadius, NightmarePlanteraDirector.FlowerTentacleSpinTurns);
+            SpinTentacles(ctx, Timer / (float)120,
+                170f, 10f);
 
-            if (Timer % NightmarePlanteraDirector.FlowerCameraInterval == 0)
+            if (Timer % 10 == 0)
             {
-                Shake(ctx, Helper.NextVec2Dir(), NightmarePlanteraDirector.FlowerShakeLevel, 8, 10);
+                Shake(ctx, Helper.NextVec2Dir(), 5f, 8, 10);
             }
 
-            boss.warpScale += NightmarePlanteraDirector.FlowerWarpStep;
-            if (boss.warpScale > NightmarePlanteraDirector.ExchangeWarpMax)
+            boss.warpScale += 0.3f;
+            if (boss.warpScale > 10f)
             {
                 boss.canDrawWarp = false;
                 boss.warpScale = 0;
             }
 
-            npc.rotation += NightmarePlanteraDirector.FlowerRotStep;
-            ctx.DeclareDamp(NightmarePlanteraDirector.FlowerDamp);
+            npc.rotation += 0.3f;
+            ctx.DeclareDamp(0.5f);
 
             ChargeDust(ctx);
 
-            if (!Main.dedServ && Timer % NightmarePlanteraDirector.FlowerSoundInterval == 0)
+            if (!Main.dedServ && Timer % 8 == 0)
             {
                 Helper.PlayPitched(CoraliteSoundID.NoUse_BlowgunPlus_Item65, npc.Center, pitchAdjust: -0.2f, volumeAdjust: -0.2f);
             }
 
-            if (Timer % NightmarePlanteraDirector.FlowerLeafInterval == 0)
+            if (Timer % 6 == 0)
             {
                 LeafRing(ctx);
             }
 
-            if (Timer > NightmarePlanteraDirector.FlowerChargeFrames)
+            if (Timer > 120)
             {
                 LaunchDash(ctx);
                 SwitchBeat(ctx, (int)Beat.Dash);
@@ -147,21 +152,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
             int color = 0;
-            bool firstHalf = Timer < NightmarePlanteraDirector.FlowerChargeHalfFrames;
+            bool firstHalf = Timer < 60;
 
-            if (ctx.ShootCount % NightmarePlanteraDirector.FlowerLeafColorEvery < 1)
+            if (ctx.ShootCount % 9 < 1)
             {
                 color = 1;
-                ctx.ShootCount += firstHalf ? NightmarePlanteraDirector.FlowerLeafColorStep : -NightmarePlanteraDirector.FlowerLeafColorStep;
+                ctx.ShootCount += firstHalf ? 3 : -3;
             }
 
-            for (int i = 0; i < NightmarePlanteraDirector.FlowerLeafPerRing; i++)
+            for (int i = 0; i < 7; i++)
             {
                 float angle = ctx.Boss.EXai1
-                    + (ctx.ShootCount * NightmarePlanteraDirector.FlowerLeafSpread)
-                    + (i * MathHelper.TwoPi / NightmarePlanteraDirector.FlowerLeafPerRing);
+                    + (ctx.ShootCount * 0.14f)
+                    + (i * MathHelper.TwoPi / 7);
                 npc.NewProjectileInAI_Server<DarkLeaf>(npc.Center,
-                    angle.ToRotationVector2() * NightmarePlanteraDirector.FlowerLeafSpeed,
+                    angle.ToRotationVector2() * 12f,
                     NightmarePlanteraDirector.P3BiteDamage(), 0, ai0: color);
             }
 
@@ -176,21 +181,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
 
             Vector2 toTarget = (ctx.TargetCenter - npc.Center).SafeNormalize(Vector2.Zero);
-            npc.velocity = toTarget.RotatedBy(MathHelper.PiOver2) * NightmarePlanteraDirector.FlowerDashSpeed;
+            npc.velocity = toTarget.RotatedBy(MathHelper.PiOver2) * 48f;
             boss.alpha = 1;
             boss.canDrawWarp = false;
 
             npc.Center = ctx.TargetCenter
-                + (toTarget * NightmarePlanteraDirector.FlowerDashBack)
-                + (toTarget.RotatedBy(-MathHelper.PiOver2) * NightmarePlanteraDirector.FlowerDashSide);
+                + (toTarget * 450f)
+                + (toTarget.RotatedBy(-MathHelper.PiOver2) * 700f);
             npc.rotation = npc.velocity.ToRotation();
             boss.ResetTentaclesTo(npc.Center, npc.rotation);
 
             npc.NewProjectileInAI_Server<NightmareBite>(npc.Center, Vector2.Zero,
-                NightmarePlanteraDirector.FlowerDanceBiteDamage(), 4, ai0: 0,
-                ai1: NightmarePlanteraDirector.FlowerDashBiteAi1, ai2: boss.ZenithProjSeed());
+                FlowerDanceBiteDamage(), 4, ai0: 0,
+                ai1: 10f, ai2: boss.ZenithProjSeed());
             npc.NewProjectileInAI_Server<NightmareSlit>(npc.Center, Vector2.Zero,
-                NightmarePlanteraDirector.FlowerSlitDamage(), 4);
+                FlowerSlitDamage(), 4);
             ctx.NetUpdate();
         }
 
@@ -199,7 +204,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             ctx.Boss.NormallySetTentacle();
 
-            if (Timer < NightmarePlanteraDirector.FlowerDashFrames)
+            if (Timer < 20)
             {
                 return;
             }
@@ -210,10 +215,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void BrakeBeat(NightmarePlanteraContext ctx)
         {
             ctx.Boss.NormallySetTentacle();
-            ctx.DeclareDamp(NightmarePlanteraDirector.FlowerDashDamp);
+            ctx.DeclareDamp(0.9f);
             ctx.Boss.DoRotation(0.04f);
 
-            if (Timer < NightmarePlanteraDirector.FlowerDashTail)
+            if (Timer < 15)
             {
                 return;
             }
@@ -226,10 +231,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void DetonateBeat(NightmarePlanteraContext ctx)
         {
             ctx.Boss.DoRotation(0.3f);
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.FlowerCircleDistance, NightmarePlanteraDirector.FlowerCircleSpeed,
-                NightmarePlanteraDirector.FlowerCircleAccel, NightmarePlanteraDirector.FlowerCircleRolling);
+            CircleMovement(ctx, Timer, 340f, 16f,
+                0.25f, 180f);
 
-            if (Timer == NightmarePlanteraDirector.FlowerExplodeFrame)
+            if (Timer == 35)
             {
                 NightmareSlit.Exposion();
             }
@@ -268,7 +273,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 dir * boss.NextAttackFloat(2f, 4f), Scale: boss.NextAttackFloat(1f, 2f));
             dust.noGravity = true;
 
-            if (Timer % NightmarePlanteraDirector.FlowerDustInterval == 0)
+            if (Timer % 4 == 0)
             {
                 dir = Helper.NextVec2Dir();
                 dust = Dust.NewDustPerfect(npc.Center + (dir * boss.NextAttackFloat(64f)), DustType<NightmareStar>(),
@@ -280,7 +285,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     dir * boss.NextAttackFloat(4f, 10f), newColor: NightmarePlantera.nightmareRed, Scale: boss.NextAttackFloat(1f, 1.3f));
             }
 
-            for (int i = 0; i < NightmarePlanteraDirector.FlowerFogPerFrame; i++)
+            for (int i = 0; i < 2; i++)
             {
                 Color color = boss.AttackRandom.Next(0, 2) switch
                 {
@@ -295,7 +300,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
         {
-            if (CurrentBeat != Beat.Detonate || Timer <= NightmarePlanteraDirector.FlowerEndFrames)
+            if (CurrentBeat != Beat.Detonate || Timer <= (9 * 3 + 65))
             {
                 return null;
             }

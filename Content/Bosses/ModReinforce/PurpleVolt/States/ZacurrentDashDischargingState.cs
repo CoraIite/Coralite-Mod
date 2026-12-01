@@ -36,6 +36,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Recover = 4,
         }
 
+        /// <summary>起爆伤害与镜头冲击（32 强度、震 26、25 帧，是全 boss 第二重的一下）。沿用旧值 AI.DashDischarging.cs:130,143</summary>
+        private static int DischargeBurstDamage() => Helper.GetProjDamage(180, 200, 245);
+
+        private static int DischargeArmDamage() => Helper.GetProjDamage(160, 180, 200);
+
         /// <summary>返回 true 表示整招结束。</summary>
         public static bool Run(ZacurrentDragonContext ctx)
         {
@@ -53,7 +58,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case Beat.Recover:
                     ctx.Boss.FlyingFrame();
                     ctx.Timer++;
-                    return ctx.Timer > ZacurrentDirector.DischargeRecoverFrames;
+                    return ctx.Timer > 25;
                 default:
                     UpdateRetreat(ctx);
                     return false;
@@ -74,7 +79,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.SetSpriteDirectionFoTarget();
             boss.SetRotationNormally(ZacurrentDirector.ChargeRotRate);
 
-            if (npc.velocity.Length() < ZacurrentDirector.ChainRetreatSpeedCap)
+            if (npc.velocity.Length() < 8f)
             {
                 npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ChainRetreatAccel;
             }
@@ -97,12 +102,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Timer = 0;
             boss.ResetAllOldCaches();
             boss.canDrawShadows = true;
-            boss.shadowScale = ZacurrentDirector.ChainShadowScale;
+            boss.shadowScale = 1.2f;
             boss.IsDashing = true;
             ctx.NetUpdate();
 
             Vector2 dir = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero);
-            npc.velocity = dir * ZacurrentDirector.ChainDashSpeed;
+            npc.velocity = dir * 50f;
             npc.rotation = npc.velocity.ToRotation();
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
 
@@ -110,8 +115,8 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             {
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, 0, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
-                WindCircle.Spawn(npc.Center, -dir * ZacurrentDirector.ChainWindSpeed, dir.ToRotation(), ZacurrentDragon.ZacurrentPurple,
-                    ZacurrentDirector.ChainWindScale, ZacurrentDirector.ChainWindScaleMul, ZacurrentDirector.ChainWindStretch);
+                WindCircle.Spawn(npc.Center, -dir * 2f, dir.ToRotation(), ZacurrentDragon.ZacurrentPurple,
+                    0.6f, 3f, ZacurrentDirector.ChainWindStretch);
             }
         }
 
@@ -122,26 +127,26 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             boss.UpdateAllOldCaches();
             boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out _);
-            if (xLength > ZacurrentDirector.DischargeFaceDeadZoneX)
+            if (xLength > 100f)
             {
                 npc.QuickSetDirection();
             }
 
             // 全程直追，所以它是"躲不掉的接近"，代价是后面的充电很长
-            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ChainDashSpeed;
+            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 50f;
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.DischargeDashFrames
-                && Vector2.Distance(ctx.Target.Center, npc.Center) >= ZacurrentDirector.DischargeArriveDistance)
+            if (ctx.Timer <= 60
+                && Vector2.Distance(ctx.Target.Center, npc.Center) >= 200f)
             {
                 return;
             }
 
             ctx.SonState = (int)Beat.Charge;
             ctx.Timer = 0;
-            npc.velocity *= ZacurrentDirector.DischargeArriveDamp;
+            npc.velocity *= 0.1f;
             npc.frame.Y = 0;
             npc.frameCounter = 0;
             boss.IsDashing = false;
@@ -163,10 +168,10 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.QuickSetDirection();
             boss.TurnToNoRot(ZacurrentDirector.ChargeRotRate);
 
-            if (xLength > ZacurrentDirector.DischargeFaceDeadZoneX)
+            if (xLength > 100f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, ZacurrentDirector.DischargeHoldSpeedX,
-                    ZacurrentDirector.DischargeHoldAccelX, ZacurrentDirector.DischargeHoldTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, 7.3f,
+                    0.28f, 0.6f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
@@ -175,8 +180,8 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (yLength > ZacurrentDirector.BallChaseDeadZoneY)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, ZacurrentDirector.DischargeHoldSpeedY,
-                    ZacurrentDirector.DischargeHoldAccelY, ZacurrentDirector.DischargeHoldTurnY, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, 5f,
+                    0.3f, 0.5f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
@@ -186,9 +191,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            float edge = (ZacurrentDirector.DischargeRingMin
-                + ((ZacurrentDirector.DischargeRingMax - ZacurrentDirector.DischargeRingMin) * Math.Clamp(ctx.Timer / ZacurrentDirector.DischargeChargeFrames, 0, 1))) / 2;
-            for (int i = 0; i < ZacurrentDirector.DischargeDustPerFrame; i++)
+            float edge = (150f
+                + ((540f - 150f) * Math.Clamp(ctx.Timer / ((7 * 4) + 20), 0, 1))) / 2;
+            for (int i = 0; i < 4; i++)
             {
                 SpawnChargeDust(ctx, edge);
             }
@@ -196,7 +201,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             // 抬头到位才开始数出手帧
             if (npc.frame.Y != ZacurrentDirector.BallSwingFrameY)
             {
-                if (++npc.frameCounter > ZacurrentDirector.DischargeWingFrameTime)
+                if (++npc.frameCounter > 7)
                 {
                     npc.frameCounter = 0;
                     npc.frame.Y++;
@@ -205,7 +210,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 return;
             }
 
-            if (ctx.Timer <= ZacurrentDirector.DischargeChargeFrames)
+            if (ctx.Timer <= ((7 * 4) + 20))
             {
                 return;
             }
@@ -218,7 +223,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (!VaultUtils.isClient)
             {
-                npc.NewProjectileDirectInAI<PurpleDischargingBurst>(npc.Center, Vector2.Zero, ZacurrentDirector.DischargeBurstDamage(), 0, npc.target
+                npc.NewProjectileDirectInAI<PurpleDischargingBurst>(npc.Center, Vector2.Zero, DischargeBurstDamage(), 0, npc.target
                     , ZacurrentDirector.DischargeBurstFrames, npc.whoAmI);
             }
 
@@ -227,11 +232,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_Electric_Item93, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.BigBOOM_Item62, npc.Center);
 
-                PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Vector2.UnitY * ZacurrentDirector.DischargePunchY,
-                    ZacurrentDirector.DischargeShakeStrength, ZacurrentDirector.DischargeShakeVibration, ZacurrentDirector.DischargeShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Vector2.UnitY * 1.4f,
+                    32, 26f, 25, ZacurrentDirector.ShakeFalloffDistance);
                 Main.instance.CameraModifiers.Add(modifier);
 
-                ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.DischargeSkyLight, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
+                ZacurrentDragon.SetBackgroundLight(0.5f, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
             }
 
             boss.OpenMouse = true;
@@ -249,13 +254,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.TurnToNoRot(ZacurrentDirector.ChargeRotRate);
 
             float factor = Helper.SqrtEase(ctx.Timer / ZacurrentDirector.DischargeBurstFrames);
-            boss.shadowScale = Helper.Lerp(1f, ZacurrentDirector.DischargeShadowScaleMax, factor * ZacurrentDirector.DischargeShadowCycles % 1);
+            boss.shadowScale = Helper.Lerp(1f, 2.5f, factor * 3f % 1);
             boss.shadowAlpha = Helper.Lerp(1f, 0f, factor);
 
-            npc.velocity *= ZacurrentDirector.DischargeBurstDamp;
+            npc.velocity *= 0.985f;
             ctx.DeclareDirect();
 
-            if (npc.frame.Y != 0 && ++npc.frameCounter > ZacurrentDirector.DischargeBurstWingFrameTime)
+            if (npc.frame.Y != 0 && ++npc.frameCounter > 1)
             {
                 npc.frameCounter = 0;
                 if (++npc.frame.Y > ZacurrentDirector.WingFrameMax)
@@ -265,9 +270,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             // 前 2/3 还能慢慢转，之后角度锁死 = 预警臂指哪打哪
-            if (ctx.Timer < ZacurrentDirector.DischargeBurstFrames * ZacurrentDirector.DischargeTrackNumerator / ZacurrentDirector.DischargeTrackDenominator)
+            if (ctx.Timer < ZacurrentDirector.DischargeBurstFrames * 2 / 3)
             {
-                ctx.Recorder = ctx.Recorder.AngleTowards((ctx.Target.Center - npc.Center).ToRotation(), ZacurrentDirector.DischargeTrackRate);
+                ctx.Recorder = ctx.Recorder.AngleTowards((ctx.Target.Center - npc.Center).ToRotation(), 0.01f);
             }
 
             SpawnArmDust(ctx, ctx.Timer / ZacurrentDirector.DischargeBurstFrames);
@@ -285,13 +290,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (!VaultUtils.isClient)
             {
-                int damage = ZacurrentDirector.DischargeArmDamage();
+                int damage = DischargeArmDamage();
                 for (int i = 0; i < ZacurrentDirector.DischargeArmCount; i++)
                 {
                     Vector2 dir = (ctx.Recorder + (i * MathHelper.TwoPi / ZacurrentDirector.DischargeArmCount)).ToRotationVector2();
-                    Vector2 pos = npc.Center + (dir * ZacurrentDirector.DischargeArmRoot);
-                    npc.NewProjectileInAI<PurpleElectricBallThunder>(pos + (dir * ZacurrentDirector.DischargeArmReach), pos, damage, 0, npc.target
-                        , ZacurrentDirector.DischargeArmProjAi0, npc.whoAmI, ZacurrentDirector.DischargeArmProjAi2);
+                    Vector2 pos = npc.Center + (dir * 300f);
+                    npc.NewProjectileInAI<PurpleElectricBallThunder>(pos + (dir * 600f), pos, damage, 0, npc.target
+                        , 15, npc.whoAmI, 70);
                 }
             }
 
@@ -313,14 +318,14 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             NPC npc = ctx.Npc;
             Vector2 pos = npc.Center + Main.rand.NextVector2CircularEdge(edge, edge);
             Dust dust = Dust.NewDustPerfect(pos, DustID.PortalBoltTrail
-                , (pos - npc.Center).SafeNormalize(Vector2.Zero).RotatedBy(npc.direction * MathHelper.PiOver2) * Main.rand.NextFloat(ZacurrentDirector.DischargeDustSpeedMin, ZacurrentDirector.DischargeDustSpeedMax)
+                , (pos - npc.Center).SafeNormalize(Vector2.Zero).RotatedBy(npc.direction * MathHelper.PiOver2) * Main.rand.NextFloat(4f, 8f)
                 , newColor: ZacurrentDragon.ZacurrentDustPurple
                 , Scale: Main.rand.NextFloat(ZacurrentDirector.GravitationDustScaleMin, ZacurrentDirector.GravitationDustScaleMax));
             dust.noGravity = true;
 
             pos = npc.Center + Main.rand.NextVector2Circular(edge, edge);
             dust = Dust.NewDustPerfect(pos, DustID.PortalBoltTrail
-                , (pos - npc.Center).SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(ZacurrentDirector.DischargeDustSpeedMin, ZacurrentDirector.DischargeDustSpeedMax)
+                , (pos - npc.Center).SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(4f, 8f)
                 , newColor: ZacurrentDragon.ZacurrentPink);
             dust.noGravity = true;
         }
@@ -334,13 +339,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             NPC npc = ctx.Npc;
-            float length = Helper.Lerp(ZacurrentDirector.DischargeArmLength, ZacurrentDirector.DischargeArmLength + ZacurrentDirector.DischargeArmGrow, factor);
+            float length = Helper.Lerp(530f, 530f + 600f, factor);
 
             for (int i = 0; i < ZacurrentDirector.DischargeArmCount; i++)
             {
                 Vector2 dir = (ctx.Recorder + (i * MathHelper.TwoPi / ZacurrentDirector.DischargeArmCount)).ToRotationVector2();
                 Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(6, 6) + (dir * Main.rand.NextFloat(20, length)), DustID.PortalBoltTrail
-                    , dir.RotateByRandom(-ZacurrentDirector.CannonDustJitter, ZacurrentDirector.CannonDustJitter) * Main.rand.NextFloat(ZacurrentDirector.GravitationDustSpeedMin, ZacurrentDirector.CannonDustSpeedMax)
+                    , dir.RotateByRandom(-ZacurrentDirector.CannonDustJitter, ZacurrentDirector.CannonDustJitter) * Main.rand.NextFloat(2f, ZacurrentDirector.CannonDustSpeedMax)
                     , newColor: ZacurrentDragon.ZacurrentDustPurple
                     , Scale: Main.rand.NextFloat(ZacurrentDirector.GravitationDustScaleMin, ZacurrentDirector.GravitationDustScaleMax));
                 dust.noGravity = true;

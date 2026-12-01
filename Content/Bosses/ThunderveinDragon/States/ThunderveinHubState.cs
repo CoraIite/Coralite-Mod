@@ -10,7 +10,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
     /// 旧 <c>ResetStates</c>（ThunderveinDragon.cs:645-739）的选招语义原样搬进 <see cref="Commit"/>：
     /// 一张每手现搭的加权列表（同一个 id 重复入列就是旧代码的权重），按“玩家在背后 / 上一手不是短冲 / 距离档位 / 阶段 / 累计手数”
     /// 追加权重，再剔掉上一手（上一手是短冲时连上上手一起剔），最后 <c>Main.rand.NextFromList</c> 一次掷出。<br/>
-    /// 旧代码收招当帧即 <c>ResetStates</c> 切下一招、零间隔（后摇已含在各招尾段），所以 <see cref="ThunderveinDirector.HubFrames"/> = 0：
+    /// 旧代码收招当帧即 <c>ResetStates</c> 切下一招、零间隔（后摇已含在各招尾段），所以 <c>0</c> = 0：
     /// <see cref="EndAttack"/> 直接经 Commit 返回下一招，本状态只在 Commit 建不出状态时驻留一帧兜底（绝不锁空）。<br/>
     /// 引力雷球的固定接招（旧 <c>ResetToSelectedState</c>）走 <see cref="CommitFixed"/>，同样过账。
     /// </summary>
@@ -28,7 +28,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
         protected override IVaultState<ThunderveinDragonContext> AuthorityUpdate(VaultStateMachine<ThunderveinDragonContext> machine, ThunderveinDragonContext ctx)
         {
-            if (Timer < ThunderveinDirector.HubFrames)
+            if (Timer < 0)
             {
                 return null;
             }
@@ -38,7 +38,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
         /// <summary>
         /// 所有招式的收招出口（<see cref="ThunderveinStateBase.EndAttack"/> 转发到这里，同名是刻意的）。
-        /// <see cref="ThunderveinDirector.HubFrames"/> = 0，收招当帧直接提交下一招、不多占一帧（保持旧节奏）；
+        /// <c>0</c> = 0，收招当帧直接提交下一招、不多占一帧（保持旧节奏）；
         /// Commit 建不出状态（注册表缺 id）时退到 hub 驻留一帧再试，绝不让状态机停在收招那一帧。
         /// 若把 HubFrames 改成正数，这里要改回先 <c>Create(Hub)</c> 进喘息段。
         /// </summary>
@@ -71,43 +71,43 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             // 玩家在背后时大概率使用闪电突袭
             if (dir != ctx.Npc.spriteDirection)
             {
-                Repeat(moves, ThunderveinDragon.AIStates.LightningRaid, ThunderveinDirector.BehindRaidWeight);
+                Repeat(moves, ThunderveinDragon.AIStates.LightningRaid, 5);
             }
 
             // 上一手不是短冲就小冲一下
             if (oldState != (int)ThunderveinDragon.AIStates.SmallDash)
             {
-                Repeat(moves, ThunderveinDragon.AIStates.SmallDash, ThunderveinDirector.SmallDashWeight);
+                Repeat(moves, ThunderveinDragon.AIStates.SmallDash, 7);
             }
 
             // 距离较近时大概率放电
-            if (distance < ThunderveinDirector.DischargeDistance)
+            if (distance < 420f)
             {
-                Repeat(moves, ThunderveinDragon.AIStates.Discharging, ThunderveinDirector.DischargeWeight);
+                Repeat(moves, ThunderveinDragon.AIStates.Discharging, 4);
             }
 
             if (phase == 1)
             {
-                if (distance > ThunderveinDirector.FarDistance)
+                if (distance > 800f)
                 {
-                    Repeat(moves, distance > ThunderveinDirector.VeryFarDistance
+                    Repeat(moves, distance > 1400f
                         ? ThunderveinDragon.AIStates.FallingThunder
-                        : ThunderveinDragon.AIStates.LightningRaid, ThunderveinDirector.FarWeight);
+                        : ThunderveinDragon.AIStates.LightningRaid, 7);
                 }
             }
             else
             {
                 moves.Add((int)ThunderveinDragon.AIStates.DashDischarging);
 
-                if (distance > ThunderveinDirector.FarDistance)
+                if (distance > 800f)
                 {
-                    Repeat(moves, distance > ThunderveinDirector.VeryFarDistance
+                    Repeat(moves, distance > 1400f
                         ? ThunderveinDragon.AIStates.FallingThunder
-                        : ThunderveinDragon.AIStates.DashDischarging, ThunderveinDirector.FarWeight);
+                        : ThunderveinDragon.AIStates.DashDischarging, 7);
                 }
 
                 // 二阶段累计出招超过门槛后，引力雷球按累计手数加权
-                if (ctx.UseMoveCount > ThunderveinDirector.GravitationUnlockCount)
+                if (ctx.UseMoveCount > 7)
                 {
                     Repeat(moves, ThunderveinDragon.AIStates.GravitationThunder, ctx.UseMoveCount);
                 }

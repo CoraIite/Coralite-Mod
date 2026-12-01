@@ -49,7 +49,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public override int StateId => (int)StateIndex;
 
         /// <summary>超时兜底帧数；演出态可覆盖为更大值。</summary>
-        protected virtual int TimeoutFrames => RediancieDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 600;
 
         protected sealed override IVaultState<RediancieContext> ServerUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
@@ -84,11 +84,11 @@ namespace Coralite.Content.Bosses.Rediancie.Core
 
         /// <summary>是否比玩家高出下砸门槛。</summary>
         protected static bool AboveTarget(RediancieContext ctx)
-            => ctx.Npc.Center.Y < ctx.Target.Center.Y - RediancieDirector.SlamHeightMargin;
+            => ctx.Npc.Center.Y < ctx.Target.Center.Y - 20f;
 
         /// <summary>本体前方 9 帧位移处（爆炸出生点）。</summary>
         protected static Vector2 Ahead(RediancieContext ctx)
-            => ctx.Npc.Center + (ctx.Npc.velocity * RediancieDirector.AheadFrames);
+            => ctx.Npc.Center + (ctx.Npc.velocity * 9f);
 
         /// <summary>震屏（纯本地）。</summary>
         protected static void Shake(RediancieContext ctx, int strength, float vibration, int frames)
@@ -99,7 +99,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
             }
 
             PunchCameraModifier modifier = new PunchCameraModifier(ctx.Npc.Center, Main.rand.NextVector2CircularEdge(1, 1),
-                strength, vibration, frames, RediancieDirector.ShakeFalloffDistance);
+                strength, vibration, frames, 1000f);
             Main.instance.CameraModifiers.Add(modifier);
         }
 
@@ -111,7 +111,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
                 return;
             }
 
-            float spread = count * RediancieDirector.ChargeDustSpreadPerCount;
+            float spread = count * 3f;
             for (int i = 0; i < count; i++)
             {
                 Dust dust = Dust.NewDustPerfect(ctx.Npc.Center + new Vector2(0, -16) + Main.rand.NextVector2Circular(spread, spread),

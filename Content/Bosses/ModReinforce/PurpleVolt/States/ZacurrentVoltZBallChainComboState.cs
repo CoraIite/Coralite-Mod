@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case 2:
                     return Step(ctx, ZacurrentVoltBreakMove.Run(ctx), 3);
                 case 3:
-                    return Step(ctx, ZacurrentPointerBallMove.Run(ctx, ZacurrentDirector.PointerAimTimeZBallCombo), 4);
+                    return Step(ctx, ZacurrentPointerBallMove.Run(ctx, 180), 4);
                 case 4:
                     return Finish(ctx, ZacurrentFallingThunderMove.Run(ctx));
                 default:
@@ -40,7 +40,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     {
                         ctx.ResetAttackFields(false);
                         ZacurrentLightningRaidNormalMove.SetStartValue(ctx);
-                        ctx.Recorder2 = ZacurrentDirector.LightningRaidLongDashesCombo;
+                        ctx.Recorder2 = 3;
                         ctx.Combo = 1;
                         ctx.NetUpdate();
                     }

@@ -30,8 +30,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Recover = 3,
         }
 
+        /// <summary>引力雷球伤害。沿用旧值 AI.GravitationThunder.cs:80</summary>
+        private static int GravitationBallDamage() => Helper.GetProjDamage(150, 200, 250);
+
         /// <summary>返回 true 表示整招结束。<paramref name="maxTime"/> 为引力雷球的持续时长。</summary>
-        public static bool Run(ZacurrentDragonContext ctx, int maxTime = ZacurrentDirector.GravitationDefaultTime)
+        public static bool Run(ZacurrentDragonContext ctx, int maxTime = (60 * 5))
         {
             switch ((Beat)(int)ctx.SonState)
             {
@@ -44,7 +47,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case Beat.Recover:
                     ctx.Boss.FlyingFrame();
                     ctx.Timer++;
-                    return ctx.Timer > ZacurrentDirector.GravitationRecoverFrames;
+                    return ctx.Timer > 30;
                 default:
                     UpdateChase(ctx);
                     return false;
@@ -60,11 +63,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             if (!VaultUtils.isServer)
             {
                 // 嘴前的汇聚尘：散布半径随蓄力收束，收完即出手
-                float edge = (ZacurrentDirector.GravitationGatherEdgeMax
-                    - (ZacurrentDirector.GravitationGatherEdgeShrink * Math.Clamp(ctx.Timer / ZacurrentDirector.GravitationReadyFrames, 0, 1))) / 2;
+                float edge = (240f
+                    - (140f * Math.Clamp(ctx.Timer / 45, 0, 1))) / 2;
                 Vector2 center = pos + Helper.NextVec2Dir(edge - 1, edge);
                 Dust dust = Dust.NewDustPerfect(pos, DustID.PortalBoltTrail,
-                    (pos - center).SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(ZacurrentDirector.GravitationDustSpeedMin, ZacurrentDirector.GravitationDustSpeedMax),
+                    (pos - center).SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(2f, 4f),
                     newColor: ZacurrentDragon.ZacurrentDustPurple,
                     Scale: Main.rand.NextFloat(ZacurrentDirector.GravitationDustScaleMin, ZacurrentDirector.GravitationDustScaleMax));
                 dust.noGravity = true;
@@ -73,29 +76,29 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.QuickSetDirection();
             boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out float yLength);
 
-            if (xLength > ZacurrentDirector.GravitationChaseDeadZoneX)
+            if (xLength > 50f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, ZacurrentDirector.GravitationChaseSpeedX,
-                    ZacurrentDirector.GravitationChaseAccelX, ZacurrentDirector.GravitationChaseTurnX, ZacurrentDirector.GravitationChaseDampX);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, 8f,
+                    0.3f, 0.6f, 0.95f);
             }
             else
             {
-                npc.velocity.X *= ZacurrentDirector.GravitationChaseDampX;
+                npc.velocity.X *= 0.95f;
             }
 
             if (npc.directionY < 0)
             {
-                boss.FlyingUp(ZacurrentDirector.GravitationRiseAccel, ZacurrentDirector.GravitationRiseMax, ZacurrentDirector.GravitationRiseDamp);
+                boss.FlyingUp(0.35f, 15f, ZacurrentDirector.GravitationRiseDamp);
             }
-            else if (yLength > ZacurrentDirector.GravitationChaseDeadZoneY)
+            else if (yLength > 70f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, ZacurrentDirector.GravitationChaseSpeedY,
-                    ZacurrentDirector.GravitationChaseAccelY, ZacurrentDirector.GravitationChaseTurnY, ZacurrentDirector.GravitationChaseDampY);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, 5f,
+                    0.3f, 0.5f, 0.95f);
                 boss.FlyingFrame();
             }
             else
             {
-                npc.velocity.Y *= ZacurrentDirector.GravitationChaseDampY;
+                npc.velocity.Y *= 0.95f;
                 boss.FlyingFrame();
             }
 
@@ -103,7 +106,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            if (npc.frame.Y == 0 && ctx.Timer > ZacurrentDirector.GravitationReadyFrames)
+            if (npc.frame.Y == 0 && ctx.Timer > 45)
             {
                 ctx.SonState = (int)Beat.Shoot;
                 ctx.Timer = 0;
@@ -116,20 +119,20 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity *= ZacurrentDirector.GravitationShootDamp;
+            npc.velocity *= 0.96f;
             ctx.DeclareDirect();
             npc.QuickSetDirection();
             boss.TurnToNoRot();
 
             // 抬头到位才开始数出手帧
-            if (npc.frame.Y != ZacurrentDirector.GravitationShootFrameY)
+            if (npc.frame.Y != 4)
             {
                 boss.FlyingFrame();
                 return;
             }
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.GravitationShootDelay)
+            if (ctx.Timer <= 10)
             {
                 return;
             }
@@ -142,8 +145,8 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             if (!VaultUtils.isClient)
             {
                 npc.NewProjectileDirectInAI<PurpleGravitationThunderBall>(mouth,
-                    (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * ZacurrentDirector.GravitationBallSpeed,
-                    ZacurrentDirector.GravitationBallDamage(), 0, npc.target, maxTime);
+                    (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * 2f,
+                    GravitationBallDamage(), 0, npc.target, maxTime);
             }
 
             if (!VaultUtils.isServer)
@@ -162,12 +165,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             boss.UpdateAllOldCaches();
 
-            float factor = Helper.SqrtEase(ctx.Timer / ZacurrentDirector.GravitationBurstFrames);
-            boss.shadowScale = Helper.Lerp(1f, ZacurrentDirector.GravitationBurstShadowScale, factor);
+            float factor = Helper.SqrtEase(ctx.Timer / 40);
+            boss.shadowScale = Helper.Lerp(1f, 1.5f, factor);
             boss.shadowAlpha = Helper.Lerp(1f, 0f, factor);
 
             // 帧图快速走完回到 0（吐完球抖一下）
-            if (npc.frame.Y != 0 && ++npc.frameCounter > ZacurrentDirector.GravitationBurstWingFrameTime)
+            if (npc.frame.Y != 0 && ++npc.frameCounter > 1)
             {
                 npc.frameCounter = 0;
                 if (++npc.frame.Y > ZacurrentDirector.WingFrameMax)
@@ -177,7 +180,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.GravitationBurstFrames)
+            if (ctx.Timer <= 40)
             {
                 return;
             }

@@ -38,15 +38,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 case Beat.Lunge:
                     ctx.MeleeDamage = true;
                     LungeToSparkleOrTarget(ctx);
-                    if (Timer > NightmarePlanteraDirector.P2FantasyHelpLungeFrames)
+                    if (Timer > 116)
                     {
                         SwitchBeat(ctx, (int)Beat.Recover);
                     }
 
                     break;
                 default:
-                    ctx.DeclareDamp(NightmarePlanteraDirector.P2BiteRecoverDamp);
-                    if (Timer > NightmarePlanteraDirector.P2BiteRecoverRotFrame)
+                    ctx.DeclareDamp(0.9f);
+                    if (Timer > 10)
                     {
                         ctx.DeclareRotationTowardsTarget(0.04f);
                     }
@@ -62,9 +62,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (!FadeTickP2(ctx, () => AimPos(ctx, NightmarePlanteraDirector.P2BiteTeleportMin, NightmarePlanteraDirector.P2BiteTeleportMax),
                 onTeleport: () =>
                 {
-                    NPDreamNightmareBiteState.Bite(ctx, NightmarePlanteraDirector.P2FantasyHelpAi1);
+                    NPDreamNightmareBiteState.Bite(ctx, 125f);
                     npc.NewNpcInAI_Server<FantasySparkle>(ctx.TargetCenter, npc.whoAmI,
-                        NightmarePlanteraDirector.P2FantasyHelpSparkleAi0, target: npc.target);
+                        3f, target: npc.target);
                 },
                 postTeleport: () => npc.rotation = (TargetOrSparkle(ctx) - npc.Center).ToRotation()))
             {
@@ -75,7 +75,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P2BiteRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 20
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

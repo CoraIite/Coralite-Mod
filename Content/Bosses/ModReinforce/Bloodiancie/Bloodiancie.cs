@@ -218,12 +218,12 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
             if (!spwan)
             {
                 // 首帧自带 6 发弹药（数量随 WriteFacts 纠正）；瞬移到最近玩家头顶是一次决策，只在权威端做并发包。旧 AI.cs:26-38
-                AiContext.SpawnFollowers(BloodiancieDirector.SpawnFollowerCount);
+                AiContext.SpawnFollowers(6);
 
                 NPC.TargetClosest(false);
                 if (!VaultUtils.isClient && NPC.target != -1)
                 {
-                    NPC.Center = AiContext.Target.Center - new Vector2(0, BloodiancieDirector.SpawnHeightAboveTarget);
+                    NPC.Center = AiContext.Target.Center - new Vector2(0, 600f);
                     NPC.netUpdate = true;
                 }
 
@@ -236,9 +236,9 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
             if (!FindTarget())
             {
                 // 脱战：没有玩家存活时缓缓离开（两端同算的运动数学，不经状态机）
-                NPC.velocity.X *= BloodiancieDirector.DespawnDampX;
-                NPC.velocity.Y += BloodiancieDirector.DespawnGravity;
-                NPC.EncourageDespawn(BloodiancieDirector.DespawnEncourageFrames);
+                NPC.velocity.X *= 0.97f;
+                NPC.velocity.Y += 0.04f;
+                NPC.EncourageDespawn(10);
 
                 // 天空是纯表现，每个有画面的端各自关
                 if (!Main.dedServ)
@@ -273,12 +273,12 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
         private bool FindTarget()
         {
             Player target = AiContext.Target;
-            if (NPC.target < 0 || NPC.target == 255 || target.dead || !target.active || target.Distance(NPC.Center) > BloodiancieDirector.DespawnDistance)
+            if (NPC.target < 0 || NPC.target == 255 || target.dead || !target.active || target.Distance(NPC.Center) > 3000f)
             {
                 NPC.TargetClosest();
                 target = AiContext.Target;
 
-                if (target.dead || !target.active || target.Distance(NPC.Center) > BloodiancieDirector.DespawnDistance)
+                if (target.dead || !target.active || target.Distance(NPC.Center) > 3000f)
                     return false;
             }
 
@@ -340,7 +340,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                     }
                     break;
                 default:
-                    NPC.velocity *= BloodiancieDirector.HoldDamp;
+                    NPC.velocity *= 0.9f;
                     break;
             }
 
@@ -353,11 +353,11 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
 
         private void ApplyRotation(BloodiancieRotationMode mode, float lerp)
         {
-            float speedRot = NPC.velocity.Length() * BloodiancieDirector.RotationPerSpeed * NPC.direction;
+            float speedRot = NPC.velocity.Length() * 0.04f * NPC.direction;
             switch (mode)
             {
                 case BloodiancieRotationMode.Normal:
-                    NPC.rotation = NPC.rotation.AngleTowards(speedRot, BloodiancieDirector.RotationTowardsStep);
+                    NPC.rotation = NPC.rotation.AngleTowards(speedRot, 0.01f);
                     break;
                 case BloodiancieRotationMode.LerpToSpeed:
                     NPC.rotation = NPC.rotation.AngleLerp(speedRot, lerp);

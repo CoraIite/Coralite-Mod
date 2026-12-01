@@ -32,23 +32,23 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             NPC npc = ctx.Npc;
             float distance = npc.Center.Distance(ctx.Target.Center);
 
-            if (distance < ZacurrentDirector.RaidHoldNearDistance)
+            if (distance < 800f)
             {
-                if (npc.velocity.Length() < ZacurrentDirector.RaidHoldSpeedCap)
+                if (npc.velocity.Length() < 8f)
                 {
                     npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.BallFlyAccel;
                 }
             }
-            else if (distance > ZacurrentDirector.RaidHoldFarDistance)
+            else if (distance > 1000f)
             {
-                if (npc.velocity.Length() < ZacurrentDirector.RaidHoldSpeedCap)
+                if (npc.velocity.Length() < 8f)
                 {
                     npc.velocity += (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.BallFlyAccel;
                 }
             }
             else
             {
-                npc.velocity *= ZacurrentDirector.RaidHoldDamp;
+                npc.velocity *= 0.9f;
             }
 
             ctx.DeclareDirect();
@@ -62,14 +62,14 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 return;
             }
 
-            ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.RaidSkyLight, dashFrames - ZacurrentDirector.RaidSkyFadeLead, ZacurrentDirector.RaidSkyExchange);
+            ZacurrentDragon.SetBackgroundLight(0.4f, dashFrames - 3, 8);
 
-            PunchCameraModifier modifier = new PunchCameraModifier(ctx.Npc.Center, dir * ZacurrentDirector.RaidPunchDirScale,
-                ZacurrentDirector.RaidShakeStrength, ZacurrentDirector.RaidShakeVibration, ZacurrentDirector.RaidShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+            PunchCameraModifier modifier = new PunchCameraModifier(ctx.Npc.Center, dir * 2.3f,
+                16, 5f, 20, ZacurrentDirector.ShakeFalloffDistance);
             Main.instance.CameraModifiers.Add(modifier);
 
-            WindCircle.Spawn(ctx.Npc.Center, -dir * ZacurrentDirector.ChainWindSpeed, dir.ToRotation(), ZacurrentDragon.ZacurrentPurple,
-                ZacurrentDirector.ChainWindScale, ZacurrentDirector.ChainWindScaleMul, ZacurrentDirector.ChainWindStretch);
+            WindCircle.Spawn(ctx.Npc.Center, -dir * 2f, dir.ToRotation(), ZacurrentDragon.ZacurrentPurple,
+                0.6f, 3f, ZacurrentDirector.ChainWindStretch);
         }
 
         /// <summary>大冲结束时压平身体、熄灭电流环绕。旧 AI.LightningRaidNormal.cs:184-191</summary>
@@ -80,7 +80,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             boss.IsDashing = false;
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
-            npc.rotation = npc.direction > 0 ? 0 : ZacurrentDirector.FlatRotation;
+            npc.rotation = npc.direction > 0 ? 0 : 3.141f;
             boss.currentSurrounding = false;
         }
 
@@ -90,14 +90,14 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity *= ZacurrentDirector.RaidBrakeDamp;
+            npc.velocity *= 0.8f;
             ctx.DeclareDirect();
             boss.FlyingFrame();
 
-            if (Math.Abs(npc.velocity.X) < ZacurrentDirector.RaidSettleSpeed)
+            if (Math.Abs(npc.velocity.X) < 2f)
             {
                 npc.QuickSetDirection();
-                npc.rotation = npc.direction > 0 ? 0 : ZacurrentDirector.FlatRotation;
+                npc.rotation = npc.direction > 0 ? 0 : 3.141f;
             }
         }
     }
@@ -112,6 +112,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
     /// </summary>
     internal static class ZacurrentLightningRaidNormalMove
     {
+        /// <summary>大冲伤害。沿用旧值 AI.LightningRaidNormal.cs:151</summary>
+        private static int RaidBigDashDamage() => Helper.GetProjDamage(130, 160, 200);
+
         /// <summary>返回 true 表示整招结束。</summary>
         public static bool Run(ZacurrentDragonContext ctx)
         {
@@ -132,35 +135,38 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static void UpdateSmallDash(ZacurrentDragonContext ctx)
         {
+            // 短冲单次时长 / 速度 / 残影弹幕 ai2。沿用旧值 AI.LightningRaidNormal.cs:29,38,45
+            const int RaidSmallDashFrames = 10;
+
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
             if (ctx.Timer == 0)
             {
                 npc.NewProjectileInAI_Server<PurpleDash>(npc.Center, Vector2.Zero, ZacurrentDirector.SmallDashDamage(), 0
-                    , npc.target, ZacurrentDirector.RaidSmallDashFrames - 1, npc.whoAmI, ZacurrentDirector.RaidSmallDashProjAi2);
+                    , npc.target, RaidSmallDashFrames - 1, npc.whoAmI, 10);
 
                 boss.ElectricSound();
                 float targetRot = (ctx.Target.Center - npc.Center).ToRotation();
-                if (Vector2.Distance(npc.Center, ctx.Target.Center) < ZacurrentDirector.SmallDashNoAimDistance)
+                if (Vector2.Distance(npc.Center, ctx.Target.Center) < 700f)
                 {
-                    targetRot += ctx.AttackRandSign() * ctx.AttackRandFloat(ZacurrentDirector.SmallDashOffsetMin, ZacurrentDirector.SmallDashOffsetMax);
+                    targetRot += ctx.AttackRandSign() * ctx.AttackRandFloat(0.7f, 1.2f);
                 }
 
-                npc.velocity = targetRot.ToRotationVector2() * ZacurrentDirector.RaidSmallDashSpeed;
+                npc.velocity = targetRot.ToRotationVector2() * 45;
                 npc.rotation = npc.velocity.ToRotation();
                 npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
                 boss.IsDashing = true;
             }
-            else if (ctx.Timer > ZacurrentDirector.RaidSmallDashFrames / ZacurrentDirector.SmallDashHomingStartDiv && ctx.Timer < ZacurrentDirector.RaidSmallDashFrames)
+            else if (ctx.Timer > RaidSmallDashFrames / 4 && ctx.Timer < RaidSmallDashFrames)
             {
                 float distance = npc.Center.Distance(ctx.Target.Center);
-                if (distance < ZacurrentDirector.SmallDashHomingDistance)
+                if (distance < 500f)
                 {
-                    float factor = 1 - Math.Clamp(distance / ZacurrentDirector.SmallDashHomingRange, 0.01f, 1);
+                    float factor = 1 - Math.Clamp(distance / 600f, 0.01f, 1);
                     float targetDir = (ctx.Target.Center - npc.Center).ToRotation() + MathHelper.Pi;
-                    float velocityDir = npc.velocity.ToRotation().AngleTowards(targetDir, ZacurrentDirector.RaidSmallDashTurn * factor);
-                    npc.velocity = velocityDir.ToRotationVector2() * ZacurrentDirector.RaidSmallDashSpeed;
+                    float velocityDir = npc.velocity.ToRotation().AngleTowards(targetDir, 0.2f * factor);
+                    npc.velocity = velocityDir.ToRotationVector2() * 45;
                     npc.rotation = velocityDir;
                 }
             }
@@ -169,7 +175,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.UpdateAllOldCaches();
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.RaidSmallDashFrames)
+            if (ctx.Timer <= RaidSmallDashFrames)
             {
                 return;
             }
@@ -199,7 +205,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.UpdateAllOldCaches();
 
             // 收翅：帧图从 7 倒着走回 0
-            if (++npc.frameCounter > ZacurrentDirector.RaidWingFrameTime)
+            if (++npc.frameCounter > 6)
             {
                 npc.frameCounter = 0;
                 npc.frame.Y--;
@@ -210,13 +216,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 if (ctx.Timer < ZacurrentDirector.RaidReadyFrames / 2)
                 {
                     Vector2 pos = npc.Center + Main.rand.NextVector2Circular(npc.width / 2, npc.width / 2);
-                    pos += ctx.Timer / (ZacurrentDirector.RaidReadyFrames / 2) * (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.RaidParticleForward;
+                    pos += ctx.Timer / (ZacurrentDirector.RaidReadyFrames / 2) * (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 1000f;
                     ZacurrentDragon.PurpleElectricParticle(pos);
                 }
 
                 if (Main.rand.NextBool())
                 {
-                    float radius = Helper.Lerp(ZacurrentDirector.RaidParticleRadiusMin, ZacurrentDirector.RaidParticleRadiusMax, ctx.Timer / ZacurrentDirector.RaidReadyFrames);
+                    float radius = Helper.Lerp(80f, 250f, ctx.Timer / ZacurrentDirector.RaidReadyFrames);
                     ZacurrentDragon.PurpleElectricParticle(npc.Center + Main.rand.NextVector2CircularEdge(radius, radius));
                 }
             }
@@ -232,6 +238,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static bool UpdateBigDash(ZacurrentDragonContext ctx)
         {
+            // 大冲时长 / 速度 / 残影弹幕 ai2。沿用旧值 AI.LightningRaidNormal.cs:30,145,153
+            const int RaidBigDashFrames = 25;
+
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
@@ -240,8 +249,8 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             if (ctx.Timer == 0)
             {
                 boss.IsDashing = true;
-                npc.NewProjectileInAI_Server<PurpleDash>(npc.Center, Vector2.Zero, ZacurrentDirector.RaidBigDashDamage(), 0
-                    , npc.target, ZacurrentDirector.RaidBigDashFrames, npc.whoAmI, ZacurrentDirector.RaidBigDashProjAi2);
+                npc.NewProjectileInAI_Server<PurpleDash>(npc.Center, Vector2.Zero, RaidBigDashDamage(), 0
+                    , npc.target, RaidBigDashFrames, npc.whoAmI, 15);
 
                 if (!VaultUtils.isServer)
                 {
@@ -249,29 +258,29 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 }
 
                 Vector2 dir = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero);
-                npc.velocity = dir * ZacurrentDirector.RaidBigDashSpeed;
+                npc.velocity = dir * 50f;
                 npc.rotation = npc.velocity.ToRotation();
                 npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
                 ctx.DeclareDirect();
                 ctx.NetUpdate();
-                ZacurrentRaidShared.DashLaunchEffects(ctx, dir, ZacurrentDirector.RaidBigDashFrames);
+                ZacurrentRaidShared.DashLaunchEffects(ctx, dir, RaidBigDashFrames);
             }
-            else if (ctx.Timer > ZacurrentDirector.RaidBigDashFrames * ZacurrentDirector.RaidHomingStart
-                && ctx.Timer < ZacurrentDirector.RaidBigDashFrames * ZacurrentDirector.RaidHomingEnd)
+            else if (ctx.Timer > RaidBigDashFrames * 0.4f
+                && ctx.Timer < RaidBigDashFrames * 0.8f)
             {
-                float factor = Math.Clamp(npc.Center.Distance(ctx.Target.Center) / ZacurrentDirector.RaidHomingRange, 0.01f, 1);
+                float factor = Math.Clamp(npc.Center.Distance(ctx.Target.Center) / 1000f, 0.01f, 1);
                 float targetDir = (ctx.Target.Center - npc.Center).ToRotation();
-                float velocityDir = npc.velocity.ToRotation().AngleTowards(targetDir, ZacurrentDirector.RaidBigDashTurn * factor);
-                npc.velocity = velocityDir.ToRotationVector2() * ZacurrentDirector.RaidBigDashSpeed;
+                float velocityDir = npc.velocity.ToRotation().AngleTowards(targetDir, 0.08f * factor);
+                npc.velocity = velocityDir.ToRotationVector2() * 50f;
                 npc.rotation = velocityDir;
                 ctx.DeclareDirect();
             }
 
-            if (ctx.Timer == ZacurrentDirector.RaidBigDashFrames)
+            if (ctx.Timer == RaidBigDashFrames)
             {
                 ZacurrentRaidShared.SettleAfterDash(ctx);
             }
-            else if (ctx.Timer > ZacurrentDirector.RaidBigDashFrames)
+            else if (ctx.Timer > RaidBigDashFrames)
             {
                 ZacurrentRaidShared.BrakeAfterDash(ctx);
             }
@@ -279,8 +288,8 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Timer++;
 
             // 还有下一轮就几乎不歇，直接再冲
-            int delay = ctx.Recorder2 > 0 ? ZacurrentDirector.RaidRestWhenChaining : ZacurrentDirector.RaidRestFrames();
-            if (ctx.Timer <= ZacurrentDirector.RaidBigDashFrames + delay)
+            int delay = ctx.Recorder2 > 0 ? 5 : ZacurrentDirector.RaidRestFrames();
+            if (ctx.Timer <= RaidBigDashFrames + delay)
             {
                 return false;
             }
@@ -293,7 +302,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             // 新一轮：重置短冲次数
-            ctx.Recorder = ZacurrentDirector.RaidNextRoundDashes;
+            ctx.Recorder = 2;
             if (Vector2.Distance(npc.Center, ctx.Target.Center) > ZacurrentDirector.SmallDashExtraDistance1)
             {
                 ctx.Recorder++;
@@ -310,7 +319,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// </summary>
         public static void SetStartValue(ZacurrentDragonContext ctx)
         {
-            ctx.Recorder = ctx.AttackRandom.Next(ZacurrentDirector.RaidStartDashMin, ZacurrentDirector.RaidStartDashMax);
+            ctx.Recorder = ctx.AttackRandom.Next(2, 4);
 
             float distance = Vector2.Distance(ctx.Npc.Center, ctx.Target.Center);
             if (distance > ZacurrentDirector.SmallDashExtraDistance1)
@@ -318,12 +327,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ctx.Recorder++;
             }
 
-            if (distance > ZacurrentDirector.SmallDashExtraDistance2)
+            if (distance > 1000f)
             {
                 ctx.Recorder++;
             }
 
-            ctx.Recorder2 = ctx.ForceRecorder2OnNextLightningRaid ? 1 : ctx.AttackRandom.Next(ZacurrentDirector.RaidRoundMax);
+            ctx.Recorder2 = ctx.ForceRecorder2OnNextLightningRaid ? 1 : ctx.AttackRandom.Next(4);
             ctx.ForceRecorder2OnNextLightningRaid = false;
 
             ctx.Boss.ResetAllOldCaches();

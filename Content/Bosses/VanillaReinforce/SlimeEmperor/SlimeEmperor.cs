@@ -61,7 +61,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
         internal int CurrentStateId => StateMachine?.CurrentState?.StateId ?? (int)NPC.ai[CoraliteBossContext.StateAiSlot];
 
         /// <summary>血量比例，钳在 0.65~1；体型、跳跃力度、绘制缩放都吃它。</summary>
-        private float LifePercentScale => Math.Clamp(NPC.life / (float)NPC.lifeMax, SlimeEmperorDirector.LifeScaleMin, 1);
+        private float LifePercentScale => Math.Clamp(NPC.life / (float)NPC.lifeMax, 0.65f, 1);
 
         /// <summary>纯属视觉效果的缩放；招式拍点拿它当完成判据，所以随热字段过线（<c>SlimeEmperorStateBase.WriteHot</c>）。</summary>
         internal Vector2 Scale;
@@ -303,9 +303,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 DangerousChallenge = true;
 
             if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.HitLimit_3))
-                Helper.StartHitLimitChallenge(SlimeEmperorDirector.HitLimitNormal, OnChallengeFail);
+                Helper.StartHitLimitChallenge(10, OnChallengeFail);
             else if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.HitLimit_S_5))
-                Helper.StartHitLimitChallenge(SlimeEmperorDirector.HitLimitStrict, OnChallengeFail);
+                Helper.StartHitLimitChallenge(1, OnChallengeFail);
 
             if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.WeaponLimit_4))
                 foreach (var p in Main.ActiveProjectiles)
@@ -314,7 +314,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
 
             crown = new CrownDatas
             {
-                Bottom = NPC.Top + new Vector2(0, SlimeEmperorDirector.CrownSpawnOffsetY)
+                Bottom = NPC.Top + new Vector2(0, -50f)
             };
             NPC.TargetClosest(false);
             //首招在 OnSpawn 里就写进 ai[0] 了，这里只是补一次同步
@@ -366,16 +366,16 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 AiContext.Net.BeginClientFrame(NPC);
 
             if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.SpeedBonus1_1))
-                NPC.GravityMultiplier *= SlimeEmperorDirector.GravityBonusMult;
+                NPC.GravityMultiplier *= 2.5f;
 
             if (!FindTarget())
             {
                 //脱战：没有玩家存活时向上飘走（两端同算的运动数学，不经状态机）
                 NPC.noGravity = true;
                 NPC.noTileCollide = true;
-                NPC.velocity.Y -= SlimeEmperorDirector.DespawnRiseAccel;
+                NPC.velocity.Y -= 0.3f;
                 AiContext.DrawShadow = true;
-                NPC.EncourageDespawn(SlimeEmperorDirector.DespawnEncourageFrames);
+                NPC.EncourageDespawn(10);
 
                 if (VaultUtils.isClient)
                     AiContext.Net.EndClientFrame(NPC);
@@ -449,12 +449,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
 
             if (ctx.CrownForm)
             {
-                int bonus = SlimeEmperorDirector.CrownDefenseBonus;
+                int bonus = 30;
                 if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.CrownBonus_1))
-                    bonus = SlimeEmperorDirector.CrownDefenseBonusChallenge;
+                    bonus = 50;
                 else if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.CrownBonus_S_2))
                 {
-                    bonus = SlimeEmperorDirector.CrownDefenseBonusInvincible;
+                    bonus = 9999;
                     superArmor = true;
                     reflects = true;
                 }
@@ -476,7 +476,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
         /// <summary>王冠形态的方形判定盒，只在尺寸变化时重算并保住中心。沿用旧值 SlimeEmperor.cs:944-946</summary>
         private void ApplyCrownHitbox()
         {
-            int size = (int)(SlimeEmperorDirector.CrownHitboxSize * NPC.scale);
+            int size = (int)(68 * NPC.scale);
             if (NPC.width == size && NPC.height == size)
                 return;
 
@@ -505,8 +505,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             //常规形态的判定盒跟着血量缩；王冠形态的方形判定盒归 ApplyCrownHitbox
             if (!(AiContext?.CrownForm ?? false))
             {
-                int newWidth = (int)(LifePercentScale * NPC.scale * SlimeEmperorDirector.BodyWidthMax);
-                int newHeight = (int)(LifePercentScale * NPC.scale * SlimeEmperorDirector.BodyHeightMax);
+                int newWidth = (int)(LifePercentScale * NPC.scale * 158);
+                int newHeight = (int)(LifePercentScale * NPC.scale * 100);
                 if (NPC.width != newWidth || NPC.height != newHeight)
                 {
                     Vector2 bottom = NPC.Bottom;
@@ -521,11 +521,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 UpdateCrown();
 
             if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.WeaponLimit_4)
-                && Helper.WeaponLimitChallenge(SlimeEmperorDirector.WeaponLimitScore, ItemRarityID.LightRed))
+                && Helper.WeaponLimitChallenge(45, ItemRarityID.LightRed))
                 OnChallengeFail();
 
             if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.ArmorLimit_4)
-                && Helper.ArmorLimitChallenge(SlimeEmperorDirector.ArmorLimitScore, ItemRarityID.Pink))
+                && Helper.ArmorLimitChallenge(9, ItemRarityID.Pink))
                 OnChallengeFail();
         }
 
@@ -534,18 +534,18 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
         {
             if (AiContext?.CrownForm ?? false)
             {
-                crown.Rotation += SlimeEmperorDirector.CrownSpinSpeed;
+                crown.Rotation += 0.3f;
                 return;
             }
 
             float groundHeight = CrownRestHeight();
-            crown.Bottom.X = MathHelper.Lerp(crown.Bottom.X, NPC.Center.X, SlimeEmperorDirector.CrownFollowLerpX);
+            crown.Bottom.X = MathHelper.Lerp(crown.Bottom.X, NPC.Center.X, 0.5f);
 
-            if (crown.Bottom.Y < groundHeight - SlimeEmperorDirector.CrownGroundEpsilon)
+            if (crown.Bottom.Y < groundHeight - 2f)
             {
-                crown.Velocity_Y += NPC.gravity * SlimeEmperorDirector.CrownGravityMult;
-                if (crown.Velocity_Y > SlimeEmperorDirector.CrownFallMax)
-                    crown.Velocity_Y = SlimeEmperorDirector.CrownFallMax;
+                crown.Velocity_Y += NPC.gravity * 1.25f;
+                if (crown.Velocity_Y > 16f)
+                    crown.Velocity_Y = 16f;
             }
 
             crown.Bottom.Y += crown.Velocity_Y;
@@ -553,17 +553,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             {
                 crown.Bottom.Y = groundHeight;
                 //落得够快就弹一下并歪一个随机角度，否则直接跟着本体停住
-                if (NPC.velocity.Y < SlimeEmperorDirector.CrownBounceBodySpeed && crown.Velocity_Y > SlimeEmperorDirector.CrownBounceSpeed)
+                if (NPC.velocity.Y < 0.5f && crown.Velocity_Y > 10f)
                 {
                     float angle = CrownTiltAngle();
                     crown.Rotation = Main.rand.NextFloat(-angle, angle);
-                    crown.Velocity_Y *= SlimeEmperorDirector.CrownBounceFactor;
+                    crown.Velocity_Y *= -0.1f;
                 }
                 else
                     crown.Velocity_Y = NPC.velocity.Y;
             }
 
-            crown.Rotation = crown.Rotation.AngleLerp(0, SlimeEmperorDirector.CrownRotationBackLerp);
+            crown.Rotation = crown.Rotation.AngleLerp(0, 0.04f);
         }
 
         /// <summary>王冠停在头顶时的世界 Y 坐标。</summary>
@@ -571,7 +571,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
 
         /// <summary>按落速换算的倾角。沿用旧值 SlimeEmperor.cs:521</summary>
         private float CrownTiltAngle()
-            => Math.Clamp(crown.Velocity_Y / SlimeEmperorDirector.CrownAngleDiv, SlimeEmperorDirector.CrownAngleMin, SlimeEmperorDirector.CrownAngleMax);
+            => Math.Clamp(crown.Velocity_Y / 40f, 0.1f, 0.55f);
 
         /// <summary>把王冠按住贴在身体上（缩进王冠的四拍每帧调）。沿用旧值 AI.CrownStrike.cs:196-201</summary>
         internal void PinCrownToBody() => crown.Bottom.Y = CrownRestHeight();

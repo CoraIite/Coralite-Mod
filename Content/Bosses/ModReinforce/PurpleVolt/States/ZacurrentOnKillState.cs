@@ -31,20 +31,20 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.canDrawShadows = false;
             boss.IsDashing = false;
 
-            npc.velocity = new Vector2(0, ZacurrentDirector.KillAnimRiseSpeed);
-            boss.shadowAlpha = Math.Clamp(ctx.Timer / ZacurrentDirector.KillAnimFadeFrames, 0, 1);
+            npc.velocity = new Vector2(0, -2f);
+            boss.shadowAlpha = Math.Clamp(ctx.Timer / 60f, 0, 1);
 
-            if (ctx.Timer % ZacurrentDirector.KillAnimThunderInterval == 0 && !VaultUtils.isServer)
+            if (ctx.Timer % 4 == 0 && !VaultUtils.isServer)
             {
-                float speed = Main.rand.NextFloat(ZacurrentDirector.KillAnimThunderSpeedMin, ZacurrentDirector.KillAnimThunderSpeedMax);
+                float speed = Main.rand.NextFloat(45f, 60f);
                 Vector2 dir = Helper.NextVec2Dir();
                 PurpleThunderParticle.Spawn(() => npc.Center, dir * speed,
-                    ZacurrentDirector.ThunderParticleMaxTime, ZacurrentDirector.ThunderParticleFadeTime,
-                    ZacurrentDirector.ThunderParticlePointCount, ZacurrentDirector.ThunderParticleWidth, ZacurrentDragon.ZacurrentRed);
+                    14, 7,
+                    7, 70f, ZacurrentDragon.ZacurrentRed);
             }
 
             ctx.Timer++;
-            if (ctx.Timer > ZacurrentDirector.KillAnimFrames && !ctx.AttackFinished)
+            if (ctx.Timer > 120 && !ctx.AttackFinished)
             {
                 ctx.AttackFinished = true;
                 Helper.PlayPitched(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);

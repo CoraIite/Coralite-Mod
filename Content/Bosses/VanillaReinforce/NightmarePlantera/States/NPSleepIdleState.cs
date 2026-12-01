@@ -27,7 +27,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPSleepingP1State.Phase1Tick(ctx);
             ctx.MeleeDamage = true;
 
-            if (progress >= NightmarePlanteraDirector.P1IdleFrames)
+            if (progress >= 180)
             {
                 return;
             }
@@ -52,7 +52,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => progress >= NightmarePlanteraDirector.P1IdleFrames ? NPSleepingP1State.PickAttack(ctx) : null;
+            => progress >= 180 ? NPSleepingP1State.PickAttack(ctx) : null;
 
         public override void WriteHot(NightmarePlanteraContext ctx)
         {

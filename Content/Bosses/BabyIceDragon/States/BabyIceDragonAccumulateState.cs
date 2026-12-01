@@ -43,20 +43,20 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
-            if (Timer < BabyIceDragonDirector.AccumulateApproachFrames)
+            if (Timer < 50)
             {
                 UpdateApproach(ctx);
                 return;
             }
 
-            if (CueDue(BabyIceDragonDirector.AccumulateChargeCueFrame))
+            if (CueDue(62))
             {
                 ChargeCue(ctx);
             }
 
-            if (Timer < BabyIceDragonDirector.AccumulateSpawnFrame)
+            if (Timer < 80)
             {
-                ctx.DeclareDamp(BabyIceDragonDirector.AccumulateBrakeDamp);
+                ctx.DeclareDamp(0.92f);
                 ctx.DeclareFlyingFrame(0, false);
                 return;
             }
@@ -66,30 +66,30 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
         protected override IVaultState<BabyIceDragonContext> AuthorityUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
-            if (Timer < BabyIceDragonDirector.AccumulateSpawnFrame)
+            if (Timer < 80)
             {
                 return null;
             }
 
             NPC npc = ctx.Npc;
-            if (Timer == BabyIceDragonDirector.AccumulateSpawnFrame)
+            if (Timer == 80)
             {
                 cubeIndex = NPC.NewNPC(npc.GetSource_FromAI(),
-                    (int)npc.Center.X + (int)(npc.direction * BabyIceDragonDirector.AccumulateCubeOffsetX),
-                    (int)npc.Center.Y + (int)BabyIceDragonDirector.AccumulateCubeOffsetY,
+                    (int)npc.Center.X + (int)(npc.direction * 170f),
+                    (int)npc.Center.Y + (int)20f,
                     ModContent.NPCType<IceCube>());
                 ctx.NetUpdate();
                 return null;
             }
 
             // 冰球没了（被打碎或被清场）就收招；旧代码每 20 帧查一次
-            if (Timer % BabyIceDragonDirector.AccumulateCubeCheckInterval == 0
+            if (Timer % 20 == 0
                 && Helper.GetNPCByType(ModContent.NPCType<IceCube>()) == -1)
             {
                 return EndAttack(ctx);
             }
 
-            if (Timer > BabyIceDragonDirector.AccumulateEndFrame)
+            if (Timer > 900)
             {
                 return EndAttack(ctx);
             }
@@ -101,11 +101,11 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private static void UpdateApproach(BabyIceDragonContext ctx)
         {
             ctx.FaceTarget();
-            ctx.DeclareHoverY(0f, 0f, BabyIceDragonDirector.AccumulateDeadZoneY, BabyIceDragonDirector.AccumulateSpeedY,
-                BabyIceDragonDirector.AccumulateAccelY, BabyIceDragonDirector.AccumulateTurnY, BabyIceDragonDirector.AccumulateChaseDamp);
-            ctx.DeclareChaseX(BabyIceDragonDirector.AccumulateSpeedX, BabyIceDragonDirector.AccumulateAccelX,
-                BabyIceDragonDirector.AccumulateTurnX, BabyIceDragonDirector.AccumulateChaseDamp);
-            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, BabyIceDragonDirector.AccumulateRotationStep);
+            ctx.DeclareHoverY(0f, 0f, 50f, 6f,
+                0.14f, 0.1f, 0.96f);
+            ctx.DeclareChaseX(3f, 0.08f,
+                0.08f, 0.96f);
+            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, 0.06f);
             ctx.DeclareFlyingFrame(0, false);
         }
 
@@ -117,15 +117,15 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             NPC cube = ResolveCube(ctx);
             if (cube == null)
             {
-                ctx.DeclareDamp(BabyIceDragonDirector.AccumulateBrakeDamp);
+                ctx.DeclareDamp(0.92f);
                 return;
             }
 
             NPC npc = ctx.Npc;
             Vector2 targetDir = (cube.Center - npc.Center).SafeNormalize(Vector2.One);
-            npc.velocity = targetDir.RotatedBy(-BabyIceDragonDirector.QuarterTurn) * BabyIceDragonDirector.AccumulateOrbitSpeed * npc.direction;
+            npc.velocity = targetDir.RotatedBy(-1.57f) * 4f * npc.direction;
             ctx.DeclareDirect();
-            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity, BabyIceDragonDirector.AccumulateOrbitRotationStep);
+            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity, 0.8f);
 
             if (Main.dedServ)
             {
@@ -133,9 +133,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             }
 
             PRTLoader.NewParticle(ctx.MouthCenter(),
-                targetDir.RotatedBy(Main.rand.NextFloat(-BabyIceDragonDirector.AccumulateFogAngle, BabyIceDragonDirector.AccumulateFogAngle)) * BabyIceDragonDirector.AccumulateFogSpeed,
+                targetDir.RotatedBy(Main.rand.NextFloat(-0.3f, 0.3f)) * 8f,
                 CoraliteContent.ParticleType<Fog>(), Color.AliceBlue,
-                Main.rand.NextFloat(BabyIceDragonDirector.AccumulateFogScaleMin, BabyIceDragonDirector.AccumulateFogScaleMax));
+                Main.rand.NextFloat(0.6f, 0.8f));
         }
 
         /// <summary>取冰球实体：先认热槽里的下标，失效就按类型搜一次（客户端在收到包之前靠这条兜底）。</summary>

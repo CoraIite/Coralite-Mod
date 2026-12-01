@@ -17,21 +17,24 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
     [VaultState((int)ZacurrentDragon.AIStates.Break, typeof(ZacurrentDragonContext))]
     public sealed class ZacurrentBreakState : ZacurrentAttackState
     {
+        /// <summary>击穿恢复期长度（难度越高越短），头顶转圈星星挂同样时长。沿用旧值 ZcurrentAI.cs:283</summary>
+        private static int BreakFrames() => Helper.ScaleValueForDiffMode(60 * 8, 60 * 6, 60 * 5, 60);
+
         public override ZacurrentDragon.AIStates StateIndex => ZacurrentDragon.AIStates.Break;
 
         protected override bool RunAttack(ZacurrentDragonContext ctx)
         {
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
-            int time = ZacurrentDirector.BreakFrames();
+            int time = BreakFrames();
 
             if (ctx.Timer == 0)
             {
                 if (!VaultUtils.isServer)
                 {
-                    Vector2 anchor() => boss.GetMousePos() + new Vector2(0, ZacurrentDirector.BreakStarAnchorUp);
-                    DizzyStar.Spawn(npc.Center, -ZacurrentDirector.BreakStarRotation, time, ZacurrentDirector.BreakStarLength, anchor);
-                    DizzyStar.Spawn(npc.Center, ZacurrentDirector.BreakStarRotation, time, ZacurrentDirector.BreakStarLength, anchor);
+                    Vector2 anchor() => boss.GetMousePos() + new Vector2(0, -50f);
+                    DizzyStar.Spawn(npc.Center, -1.57f, time, 10f, anchor);
+                    DizzyStar.Spawn(npc.Center, 1.57f, time, 10f, anchor);
 
                     Helper.PlayPitched(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
                     ZacurrentDragon.BurstRing(npc.Center);
@@ -39,7 +42,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 }
             }
 
-            npc.velocity *= ZacurrentDirector.IdleDamp;
+            npc.velocity *= 0.9f;
             ctx.DeclareDirect();
             boss.FlyingFrame();
             boss.TurnToNoRot();

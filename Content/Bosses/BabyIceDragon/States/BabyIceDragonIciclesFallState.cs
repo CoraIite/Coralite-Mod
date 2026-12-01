@@ -6,6 +6,7 @@ using InnoVault.StateMachines;
 using System;
 using Terraria;
 using Terraria.Audio;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {
@@ -28,6 +29,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             Roar,
         }
 
+        private static int IcicleDamage() => Helper.GetProjDamage(40, 65, 90);
+
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
             switch ((Beat)BeatIndex)
@@ -49,27 +52,27 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             switch ((Beat)BeatIndex)
             {
                 case Beat.Sweep:
-                    if (Timer >= BabyIceDragonDirector.IcicleSweepAimStart && Timer < BabyIceDragonDirector.IcicleSweepEnd
-                        && Timer % BabyIceDragonDirector.IcicleShootInterval == 0)
+                    if (Timer >= 20 && Timer < 100
+                        && Timer % 12 == 0)
                     {
                         ShootForward(ctx);
                     }
 
                     break;
                 case Beat.Roar:
-                    if (Timer >= BabyIceDragonDirector.IcicleRoarFrame && Timer % BabyIceDragonDirector.IcicleFallInterval == 0)
+                    if (Timer >= 20 && Timer % 6 == 0)
                     {
                         DropIcicle(ctx);
                     }
 
-                    if (Timer >= BabyIceDragonDirector.IcicleRoarEndFrame)
+                    if (Timer >= 80)
                     {
-                        return EnterRest(ctx, BabyIceDragonDirector.RestFramesAfterBreak);
+                        return EnterRest(ctx, (BabyIceDragonDirector.RestFrames + 1));
                     }
 
                     break;
                 default:
-                    if (Timer > BabyIceDragonDirector.IcicleApproachTimeout)
+                    if (Timer > 300)
                     {
                         return EndAttack(ctx);
                     }
@@ -84,10 +87,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private void UpdateApproach(BabyIceDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            bool lowerThanTarget = npc.Center.Y > ctx.Target.Center.Y - BabyIceDragonDirector.IcicleClimbHeight;
+            bool lowerThanTarget = npc.Center.Y > ctx.Target.Center.Y - 100f;
             float xLength = Math.Abs(npc.Center.X - ctx.Target.Center.X);
 
-            if (lowerThanTarget || xLength > BabyIceDragonDirector.IcicleAlignX)
+            if (lowerThanTarget || xLength > 600f)
             {
                 ctx.FaceTarget();
                 if (lowerThanTarget)
@@ -96,13 +99,13 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 }
                 else
                 {
-                    ctx.DeclareDampY(BabyIceDragonDirector.ClimbHoverDampY);
+                    ctx.DeclareDampY(0.9f);
                     ctx.DeclareFlyingFrame();
                 }
 
-                ctx.DeclareApproachX(BabyIceDragonDirector.IcicleApproachDeadZoneX, BabyIceDragonDirector.IcicleApproachSpeedX,
-                    BabyIceDragonDirector.IcicleApproachAccelX, BabyIceDragonDirector.IcicleApproachTurnX,
-                    BabyIceDragonDirector.IcicleApproachDamp, BabyIceDragonDirector.IcicleApproachDamp);
+                ctx.DeclareApproachX(300f, 14f,
+                    0.24f, 0.24f,
+                    0.96f, 0.96f);
                 return;
             }
 
@@ -120,16 +123,16 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
             ctx.DeclareFlyingFrame(1, false);
-            ctx.DeclareDamp(BabyIceDragonDirector.IcicleSweepDamp);
+            ctx.DeclareDamp(0.97f);
 
-            if (Timer < BabyIceDragonDirector.IcicleSweepAimStart)
+            if (Timer < 20)
             {
                 npc.rotation = 0f;
                 ctx.DeclareRotation(BabyIceDragonRotationMode.Direct);
                 return;
             }
 
-            if (Timer >= BabyIceDragonDirector.IcicleSweepEnd)
+            if (Timer >= 100)
             {
                 ctx.SetFrame(0, BabyIceDragonDirector.SpawnFrameY);
                 npc.velocity = Vector2.Zero;
@@ -138,8 +141,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            npc.rotation = Math.Clamp(npc.direction * (ctx.Target.Center.Y - npc.Center.Y) * BabyIceDragonDirector.IcicleAimPerHeight,
-                -BabyIceDragonDirector.IcicleAimClamp, BabyIceDragonDirector.IcicleAimClamp);
+            npc.rotation = Math.Clamp(npc.direction * (ctx.Target.Center.Y - npc.Center.Y) * 0.008f,
+                -0.45f, 0.45f);
             ctx.DeclareRotation(BabyIceDragonRotationMode.Direct);
             ctx.FaceTarget();
 
@@ -148,18 +151,18 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            if (Timer % BabyIceDragonDirector.IcicleShootInterval == 0)
+            if (Timer % 12 == 0)
             {
                 // 旧代码把这声音写在服务端守卫里，客户端听不见；表现层按 C1 补齐两端都放
                 SoundEngine.PlaySound(CoraliteSoundID.IceMagic_Item28, npc.Center);
             }
 
-            if (Timer % BabyIceDragonDirector.IcicleFogInterval == 0)
+            if (Timer % 2 == 0)
             {
                 Vector2 targetDir = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.One);
                 PRTLoader.NewParticle(ctx.MouthCenter(),
-                    targetDir.RotatedBy(Main.rand.NextFloat(-BabyIceDragonDirector.IcicleFogAngle, BabyIceDragonDirector.IcicleFogAngle)) * BabyIceDragonDirector.IcicleFogSpeed,
-                    CoraliteContent.ParticleType<Fog>(), Color.White, BabyIceDragonDirector.IcicleFogScale);
+                    targetDir.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f)) * 4f,
+                    CoraliteContent.ParticleType<Fog>(), Color.White, 0.8f);
             }
         }
 
@@ -167,19 +170,19 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private void UpdateRoar(BabyIceDragonContext ctx)
         {
             ctx.DeclareKeep();
-            ctx.DeclareRotation(BabyIceDragonRotationMode.LerpToZero, BabyIceDragonDirector.IcicleRoarRotationLerp);
+            ctx.DeclareRotation(BabyIceDragonRotationMode.LerpToZero, 0.14f);
 
-            if (Timer < BabyIceDragonDirector.IcicleRoarFrame)
+            if (Timer < 20)
             {
                 return;
             }
 
-            if (CueDue(BabyIceDragonDirector.IcicleRoarFrame))
+            if (CueDue(20))
             {
                 RoarCue(ctx);
             }
 
-            if (Timer < BabyIceDragonDirector.IcicleRoarEndFrame)
+            if (Timer < 80)
             {
                 RoarParticles(ctx);
             }
@@ -191,8 +194,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             NPC npc = ctx.Npc;
             Vector2 targetDir = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.One);
             ctx.SpawnHostile<IcicleProj_Hostile>(npc.GetSource_FromAI(), ctx.MouthCenter(),
-                targetDir.RotatedBy(Main.rand.NextFloat(-BabyIceDragonDirector.IcicleShootSpread, BabyIceDragonDirector.IcicleShootSpread)) * BabyIceDragonDirector.IcicleShootSpeed,
-                BabyIceDragonDirector.IcicleDamage(), BabyIceDragonDirector.IcicleShootKnockback);
+                targetDir.RotatedBy(Main.rand.NextFloat(-0.4f, 0.4f)) * 12f,
+                IcicleDamage(), 8f);
             ctx.NetUpdate();
         }
 
@@ -204,12 +207,12 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
             Vector2 spawn = ctx.Target.Center
-                + new Vector2(Main.rand.Next(-BabyIceDragonDirector.IcicleFallOffsetX, BabyIceDragonDirector.IcicleFallOffsetX), BabyIceDragonDirector.IcicleFallOffsetY);
-            Vector2 velocity = (ctx.Target.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.IcicleFallAimSpread, BabyIceDragonDirector.IcicleFallAimSpread) - spawn)
-                .SafeNormalize(Vector2.Zero) * BabyIceDragonDirector.IcicleFallSpeed;
+                + new Vector2(Main.rand.Next(-100, 100), -500f);
+            Vector2 velocity = (ctx.Target.Center + Main.rand.NextVector2Circular(40f, 40f) - spawn)
+                .SafeNormalize(Vector2.Zero) * 12f;
 
             ctx.SpawnHostile<IcicleFalling_Hostile>(npc.GetSource_FromAI(), spawn, velocity,
-                BabyIceDragonDirector.IcicleDamage(), BabyIceDragonDirector.IcicleFallKnockback);
+                IcicleDamage(), 8f);
             ctx.NetUpdate();
         }
     }

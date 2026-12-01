@@ -1,6 +1,7 @@
 using Coralite.Content.Bosses.Rediancie.Core;
 using InnoVault.StateMachines;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -14,6 +15,26 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.hub, typeof(RediancieContext))]
     internal sealed class RediancieHubState : RediancieStateBase
     {
+        /// <summary>一轮循环里近战 / 远程各几手（设计文档“基础循环模式”）。旧 GetAICycling，Rediancie.cs:1204-1222</summary>
+        private static void GetCycling(RediancieCyclingType cyclingType, out int meleeCount, out int shootCount)
+        {
+            switch (cyclingType)
+            {
+                case RediancieCyclingType.two_one:
+                    meleeCount = 2;
+                    shootCount = 1;
+                    break;
+                case RediancieCyclingType.two_two:
+                    meleeCount = 2;
+                    shootCount = 2;
+                    break;
+                default:
+                    meleeCount = 1;
+                    shootCount = 1;
+                    break;
+            }
+        }
+
         public override RediancieStateId StateIndex => RediancieStateId.hub;
 
         //==================== 选招池：下标即旧 switch 的掷骰结果，重复项 = 旧权重 ====================
@@ -65,7 +86,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
         /// </summary>
         public static IVaultState<RediancieContext> Commit(RediancieContext ctx)
         {
-            RediancieDirector.GetCycling(ctx.MoveCyclingType, out int meleeCount, out int shootCount);
+            GetCycling(ctx.MoveCyclingType, out int meleeCount, out int shootCount);
             bool useMelee = ctx.MoveCount < meleeCount;
             bool useShoot = ctx.MoveCount < meleeCount + shootCount;
             bool master = Main.masterMode || Main.getGoodWorld;
@@ -95,7 +116,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
             if (ctx.MoveCount >= meleeCount + shootCount)
             {
                 ctx.MoveCount = 0;
-                ctx.MoveCyclingType = (RediancieCyclingType)Main.rand.Next(RediancieDirector.CyclingTypeCount);
+                ctx.MoveCyclingType = (RediancieCyclingType)Main.rand.Next(3);
             }
 
             ctx.Npc.TargetClosest();
@@ -124,12 +145,12 @@ namespace Coralite.Content.Bosses.Rediancie.States
         }
 
         /// <summary>
-        /// 从池里掷一次。<see cref="RediancieDirector.ForbidImmediateRepeat"/> 打开时与上一手相同就再掷一次避开（池只有一种招时放行，绝不锁空）。
+        /// 从池里掷一次。防止连续重复的重掷逻辑当前关闭，允许与上一手相同的招式。
         /// </summary>
         private static RediancieStateId Roll(RediancieContext ctx, RediancieStateId[] pool)
         {
             RediancieStateId pick = pool[Main.rand.Next(pool.Length)];
-            if (RediancieDirector.ForbidImmediateRepeat && (int)pick == ctx.LastPickedState && HasOtherMember(pool, pick))
+            if (false && (int)pick == ctx.LastPickedState && HasOtherMember(pool, pick))
             {
                 RediancieStateId retry = pool[Main.rand.Next(pool.Length)];
                 if ((int)retry != ctx.LastPickedState)

@@ -34,15 +34,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         private static int Duration(NPC npc)
         {
-            int timeMax = NightmarePlanteraDirector.LeafDurationStep;
+            int timeMax = (14 * 4);
             if (npc.life < npc.lifeMax * NightmarePlanteraDirector.P1Tier1LifeRatio)
             {
-                timeMax += NightmarePlanteraDirector.LeafDurationStep;
+                timeMax += (14 * 4);
             }
 
             if (npc.life < npc.lifeMax * NightmarePlanteraDirector.P1Tier2LifeRatio)
             {
-                timeMax += NightmarePlanteraDirector.LeafDurationStep;
+                timeMax += (14 * 4);
             }
 
             return timeMax;
@@ -57,7 +57,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (Timer % ShootDelay(ctx.Npc) == 0)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_BlowgunPlus_Item65, ctx.Npc.Center);
-                ctx.Npc.velocity = -ctx.Npc.rotation.ToRotationVector2() * NightmarePlanteraDirector.LeafRecoil;
+                ctx.Npc.velocity = -ctx.Npc.rotation.ToRotationVector2() * 2f;
             }
         }
 
@@ -72,21 +72,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 Vector2 dir = npc.rotation.ToRotationVector2();
                 int damage = Helper.ScaleValueForDiffMode(40, 35, 30, 25);
 
-                if (Timer % (shootDelay * NightmarePlanteraDirector.LeafVolleyEvery) == 0)
+                if (Timer % (shootDelay * 4) == 0)
                 {
                     for (int i = -1; i < 2; i++)
                     {
                         Projectile.NewProjectile(npc.GetSource_FromAI(), pos,
-                            dir.RotatedBy(i * NightmarePlanteraDirector.LeafVolleySpread) * NightmarePlanteraDirector.LeafSpeed,
+                            dir.RotatedBy(i * 0.45f) * 13f,
                             ModContent.ProjectileType<DarkLeaf>(), damage, 4, npc.target, 1);
                     }
                 }
                 else
                 {
-                    Vector2 vel = dir * NightmarePlanteraDirector.LeafSpeed;
-                    if (Main.rand.NextBool(NightmarePlanteraDirector.LeafJitterChance))
+                    Vector2 vel = dir * 13f;
+                    if (Main.rand.NextBool(3))
                     {
-                        vel = vel.RotatedBy(Main.rand.NextFromList(-NightmarePlanteraDirector.LeafJitter, NightmarePlanteraDirector.LeafJitter));
+                        vel = vel.RotatedBy(Main.rand.NextFromList(-0.35f, 0.35f));
                     }
 
                     Projectile.NewProjectile(npc.GetSource_FromAI(), pos, vel,

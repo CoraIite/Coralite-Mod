@@ -26,7 +26,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
         public override int StateId => (int)StateIndex;
 
         /// <summary>超时兜底帧数（D2）。默认值远大于任何单招的真实时长，只在招式被卡住时救场。</summary>
-        protected virtual int TimeoutFrames => ZacurrentDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => (60 * 40);
 
         public override void OnEnter(VaultStateMachine<ZacurrentDragonContext> machine, ZacurrentDragonContext ctx)
         {
@@ -74,7 +74,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
             // 超时兜底：状态机永远不许死在一个状态里；收招不留残速。
             if (Counter++ > TimeoutFrames)
             {
-                ctx.Npc.velocity *= ZacurrentDirector.TimeoutBrake;
+                ctx.Npc.velocity *= 0.6f;
                 return EndAttack(ctx);
             }
 
@@ -127,11 +127,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
             }
 
             Vector2 pos = ctx.Boss.GetMousePos();
-            float edge = (ZacurrentDirector.BallGatherEdgeMax
-                - (ZacurrentDirector.BallGatherEdgeShrink * Math.Clamp(ctx.Timer / ramp, 0, 1))) / 2;
+            float edge = (140f
+                - (60f * Math.Clamp(ctx.Timer / ramp, 0, 1))) / 2;
             Vector2 center = pos + Helper.NextVec2Dir(edge - 1, edge);
             Dust dust = Dust.NewDustPerfect(pos, DustID.PortalBoltTrail,
-                (pos - center).SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(ZacurrentDirector.GravitationDustSpeedMin, ZacurrentDirector.GravitationDustSpeedMax),
+                (pos - center).SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(2f, 4f),
                 newColor: ZacurrentDragon.ZacurrentDustPurple,
                 Scale: Main.rand.NextFloat(ZacurrentDirector.GravitationDustScaleMin, ZacurrentDirector.GravitationDustScaleMax));
             dust.noGravity = true;
@@ -149,10 +149,10 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
             npc.QuickSetDirection();
             boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out float yLength);
 
-            if (xLength > ZacurrentDirector.BallChaseDeadZoneX)
+            if (xLength > 50f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, ZacurrentDirector.BallChaseSpeedX,
-                    ZacurrentDirector.BallChaseAccelX, ZacurrentDirector.BallChaseTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, 6f,
+                    0.15f, 0.4f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
@@ -161,12 +161,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
 
             if (npc.directionY < 0)
             {
-                boss.FlyingUp(ZacurrentDirector.GravitationRiseAccel, ZacurrentDirector.GravitationRiseMax, ZacurrentDirector.GravitationRiseDamp);
+                boss.FlyingUp(0.35f, 15f, ZacurrentDirector.GravitationRiseDamp);
             }
             else if (yLength > ZacurrentDirector.BallChaseDeadZoneY)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, ZacurrentDirector.BallChaseSpeedY,
-                    ZacurrentDirector.BallChaseAccelY, ZacurrentDirector.BallChaseTurnY, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, 4f,
+                    0.15f, 0.3f, ZacurrentDirector.BallChaseDamp);
                 boss.FlyingFrame();
             }
             else
@@ -188,16 +188,16 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
             NPC npc = ctx.Npc;
             float distance = npc.Center.Distance(ctx.Target.Center);
 
-            if (distance < ZacurrentDirector.BallFlyNearDistance)
+            if (distance < 400f)
             {
-                if (npc.velocity.Length() < ZacurrentDirector.BallFlyNearSpeedCap)
+                if (npc.velocity.Length() < 8f)
                 {
                     npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.BallFlyAccel;
                 }
             }
-            else if (distance > ZacurrentDirector.BallFlyFarDistance)
+            else if (distance > 900f)
             {
-                if (npc.velocity.Length() < ZacurrentDirector.BallFlyFarSpeedCap)
+                if (npc.velocity.Length() < 20f)
                 {
                     npc.velocity += (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.BallFlyAccel;
                 }
@@ -219,10 +219,10 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
             }
 
             PunchCameraModifier modifier = new PunchCameraModifier(ctx.Npc.Center, dir,
-                ZacurrentDirector.BallShakeStrength, ZacurrentDirector.BallShakeVibration, ZacurrentDirector.BallShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                20, 15f, 20, ZacurrentDirector.ShakeFalloffDistance);
             Main.instance.CameraModifiers.Add(modifier);
 
-            ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.BallSkyLight, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
+            ZacurrentDragon.SetBackgroundLight(0.4f, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
         }
 
         #endregion

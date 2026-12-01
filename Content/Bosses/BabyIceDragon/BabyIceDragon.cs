@@ -159,8 +159,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             if (AiContext == null || VaultUtils.isClient)
                 return;
 
-            if (NPC.life < NPC.lifeMax * BabyIceDragonDirector.DropScaleLifeRatio && hit.Crit
-                && AiContext.DropScaleCount < BabyIceDragonDirector.DropScaleMax)
+            if (NPC.life < NPC.lifeMax * 0.25f && hit.Crit
+                && AiContext.DropScaleCount < 8)
             {
                 AiContext.DropScaleCount++;
                 Item.NewItem(NPC.GetSource_DropAsItem(), NPC.getRect(), ItemType<IcicleScale>());
@@ -207,8 +207,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
         public override bool ModifyCollisionData(Rectangle victimHitbox, ref int immunityCooldownSlot, ref MultipliableFloat damageMultiplier, ref Rectangle npcHitbox)
         {
-            int width = (int)(BabyIceDragonDirector.HitboxWidth * NPC.scale);
-            int height = (int)(BabyIceDragonDirector.HitboxHeight * NPC.scale);
+            int width = (int)(86 * NPC.scale);
+            int height = (int)(58 * NPC.scale);
             npcHitbox = new Rectangle((int)(NPC.Center.X - (width / 2)), (int)(NPC.Center.Y - (height / 2)), width, height);
             return true;
         }
@@ -227,7 +227,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             if (!spwan)
             {
                 //首帧：残影缓存与初始帧图（招池 / 转阶段闸 / 招式计数由上下文构造时初始化）
-                NPC.oldPos = new Vector2[BabyIceDragonDirector.ShadowCacheLength];
+                NPC.oldPos = new Vector2[8];
                 NPC.TargetClosest(false);
                 NPC.frame.Y = BabyIceDragonDirector.SpawnFrameY;
                 NPC.netUpdate = true;
@@ -242,11 +242,11 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             {
                 //脱战：朝向回正、横速收住、扇翅飞走（两端同算的运动数学，不经状态机）
                 AiContext.BeginFrameDefaults();
-                AiContext.DeclareDampX(BabyIceDragonDirector.DespawnDampX);
+                AiContext.DeclareDampX(0.98f);
                 AiContext.DeclareFlyUp();
-                AiContext.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, BabyIceDragonDirector.DespawnRotationStep);
+                AiContext.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, 0.14f);
                 ApplyDeclaredMovement();
-                NPC.EncourageDespawn(BabyIceDragonDirector.DespawnEncourageFrames);
+                NPC.EncourageDespawn(30);
 
                 if (!Main.dedServ)
                     UpdatePresentation();
@@ -287,14 +287,14 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
             Player target = AiContext.Target;
             bool lost = NPC.target < 0 || NPC.target == 255 || target.dead || !target.active
-                || target.Distance(NPC.Center) > BabyIceDragonDirector.DespawnDistance
-                || AiContext.FlyAwayTimer > BabyIceDragonDirector.FlyAwayFrames;
+                || target.Distance(NPC.Center) > 3000f
+                || AiContext.FlyAwayTimer > (60 * 6);
             if (!lost)
                 return true;
 
             NPC.TargetClosest();
             target = AiContext.Target;
-            return !(target.dead || !target.active || target.Distance(NPC.Center) > BabyIceDragonDirector.DespawnDistance || !target.ZoneSnow);
+            return !(target.dead || !target.active || target.Distance(NPC.Center) > 3000f || !target.ZoneSnow);
         }
 
         /// <summary>
@@ -332,7 +332,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
                     ApplyAxisY(ctx);
                     break;
                 default:
-                    NPC.velocity *= BabyIceDragonDirector.HoldDamp;
+                    NPC.velocity *= 0.9f;
                     break;
             }
 
@@ -372,7 +372,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
                     break;
                 case BabyIceDragonAxisMode.Flap:
                     //扇翅的那两帧才有向上加速度，其余帧减速：一下一下往上蹿的手感来源
-                    if (NPC.frame.Y >= BabyIceDragonDirector.FlapFrameYStart && NPC.frame.Y <= BabyIceDragonDirector.FlyingFrameMaxY)
+                    if (NPC.frame.Y >= 2 && NPC.frame.Y <= 3)
                         NPC.velocity.Y -= ctx.YAccel;
                     else
                         NPC.velocity.Y *= ctx.YDamp;
@@ -397,29 +397,29 @@ namespace Coralite.Content.Bosses.BabyIceDragon
                 case BabyIceDragonFrameMode.Flying:
                     NPC.frame.X = ctx.FrameX;
                     NPC.frameCounter++;
-                    if (NPC.frameCounter > BabyIceDragonDirector.FlyingFrameTicks)
+                    if (NPC.frameCounter > 6)
                     {
                         NPC.frameCounter = 0;
                         NPC.frame.Y++;
-                        if (NPC.frame.Y > BabyIceDragonDirector.FlyingFrameMaxY)
+                        if (NPC.frame.Y > 3)
                             NPC.frame.Y = 0;
                     }
                     break;
                 case BabyIceDragonFrameMode.Dizzy:
-                    NPC.frame.X = BabyIceDragonDirector.DizzyFrameX;
-                    if (NPC.velocity.Y < BabyIceDragonDirector.DizzyGroundedSpeedY && Framing.GetTileSafely(NPC.Bottom).HasTile)
+                    NPC.frame.X = 2;
+                    if (NPC.velocity.Y < 0.1f && Framing.GetTileSafely(NPC.Bottom).HasTile)
                     {
                         NPC.frameCounter++;
-                        if (NPC.frameCounter > BabyIceDragonDirector.DizzyFrameTicks)
+                        if (NPC.frameCounter > 8)
                         {
                             NPC.frameCounter = 0;
                             NPC.frame.Y++;
-                            if (NPC.frame.Y > BabyIceDragonDirector.FlyingFrameMaxY)
+                            if (NPC.frame.Y > 3)
                                 NPC.frame.Y = 0;
                         }
                     }
                     else
-                        NPC.frame.Y = BabyIceDragonDirector.DizzyFrameAirY;
+                        NPC.frame.Y = 4;
                     break;
                 default:
                     break;
@@ -431,7 +431,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             switch (ctx.RotationMode)
             {
                 case BabyIceDragonRotationMode.TiltBySpeed:
-                    NPC.rotation = NPC.direction * NPC.velocity.Y * BabyIceDragonDirector.TiltPerSpeedY;
+                    NPC.rotation = NPC.direction * NPC.velocity.Y * 0.05f;
                     break;
                 case BabyIceDragonRotationMode.TowardsZero:
                     NPC.rotation = NPC.rotation.AngleTowards(0f, ctx.RotationStep);
@@ -490,20 +490,20 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
             if (AiContext != null && AiContext.DrawShadows)
             {
-                Color color = BabyIceDragonDirector.ShadowColor * BabyIceDragonDirector.ShadowAlpha;
+                Color color = BabyIceDragonDirector.ShadowColor * 0.5f;
                 float scale = NPC.scale;
-                for (int i = BabyIceDragonDirector.ShadowCacheLength - 1; i > -1; i -= 2)
+                for (int i = 8 - 1; i > -1; i -= 2)
                 {
                     spriteBatch.Draw(mainTex, NPC.oldPos[i] + drawOffset - screenPos, frameBox, color, NPC.rotation, origin, scale, effects, 0f);
-                    color *= BabyIceDragonDirector.ShadowColorFalloff;
-                    scale *= BabyIceDragonDirector.ShadowScaleFalloff;
+                    color *= 0.75f;
+                    scale *= 0.98f;
                 }
             }
 
             spriteBatch.Draw(mainTex, NPC.Center + drawOffset - screenPos, frameBox, drawColor, NPC.rotation, origin, NPC.scale, effects, 0f);
 
             float glow = AiContext?.GlowAlpha ?? 0f;
-            if (glow > BabyIceDragonDirector.GlowVisibleAlpha)
+            if (glow > 0.1f)
                 spriteBatch.Draw(GlowTex.Value, NPC.Center + drawOffset - screenPos, frameBox, Color.White * glow, NPC.rotation, origin, NPC.scale, effects, 0f);
 
             return false;

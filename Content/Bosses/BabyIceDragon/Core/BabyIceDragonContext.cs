@@ -3,13 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.Core
 {
     /// <summary>整体运动声明模式；宿主 <c>ApplyDeclaredMovement</c> 两端同跑地把它翻译成 velocity。</summary>
     public enum BabyIceDragonMoveMode
     {
-        /// <summary>未声明：按 <see cref="BabyIceDragonDirector.HoldDamp"/> 刹停。正常迁移后不应命中，只是漏声明的兜底。</summary>
+        /// <summary>未声明：按 <c>0.9f</c> 刹停。正常迁移后不应命中，只是漏声明的兜底。</summary>
         Hold,
         /// <summary>保持帧间速度不变（旧代码本帧没碰 velocity 的分支）。</summary>
         Keep,
@@ -71,6 +72,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
     /// </summary>
     public sealed class BabyIceDragonContext : CoraliteBossContext
     {
+        /// <summary>二阶段阈值：大师模式血量低于 3/4，其余低于 1/2（设计文档“招式循环”）。BabyIceDragon.cs:853-856</summary>
+        private static float Phase2LifeRatio() => Main.masterMode ? 0.75f : 0.5f;
+
         public BabyIceDragon Boss { get; }
 
         /// <summary>当前目标玩家（<c>Npc.target</c> 原版同步；无效时指向 255 号占位玩家，不会为 null）。</summary>
@@ -118,7 +122,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         public int LastPickedState { get; set; } = -1;
 
         /// <summary>最近几手的环形记录（查重记账，本轮只记不裁决）。</summary>
-        public int[] RecentPicks { get; } = new int[BabyIceDragonDirector.RecentPickWindow];
+        public int[] RecentPicks { get; } = new int[5];
         private int recentPickCursor;
 
         /// <summary>过账：写上一手 + 推环形窗口。所有出招都必须经 hub 的 Commit 到这里。</summary>
@@ -157,7 +161,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>每帧只读事实：阶段。</summary>
         public void UpdateFacts()
         {
-            Phase = Npc.life < (int)(Npc.lifeMax * BabyIceDragonDirector.Phase2LifeRatio()) ? 2 : 1;
+            Phase = Npc.life < (int)(Npc.lifeMax * Phase2LifeRatio()) ? 2 : 1;
         }
 
         /// <summary>请求眩晕（仅权威端有效）。</summary>
@@ -191,7 +195,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>面向死区：与目标 X 距离小于 16 px 不改面向。旧 <c>SetDirection</c>。</summary>
         public void FaceTarget()
         {
-            if (Math.Abs(Npc.Center.X - Target.Center.X) < BabyIceDragonDirector.FacingDeadZone)
+            if (Math.Abs(Npc.Center.X - Target.Center.X) < 16f)
             {
                 return;
             }
@@ -207,7 +211,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         public void MouthGeometry(out Vector2 mouthDir, out Vector2 mouthCenter)
         {
             mouthDir = (Npc.rotation + (Npc.direction > 0 ? 0f : 3.141f)).ToRotationVector2();
-            mouthCenter = Npc.Center + (mouthDir * BabyIceDragonDirector.MouthOffset * Npc.scale);
+            mouthCenter = Npc.Center + (mouthDir * 40f * Npc.scale);
         }
 
         /// <summary>嘴部位置。</summary>
@@ -220,10 +224,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>眩晕星星锚点（悬空帧略低）。旧 <c>GetDizzyStarCenter</c>。</summary>
         public Vector2 DizzyStarCenter()
         {
-            float offsetY = Npc.frame.Y == BabyIceDragonDirector.DizzyFrameAirY
-                ? BabyIceDragonDirector.DizzyStarOffsetYAir
-                : BabyIceDragonDirector.DizzyStarOffsetY;
-            return Npc.Center + new Vector2(Npc.direction * BabyIceDragonDirector.DizzyStarOffsetX, offsetY);
+            float offsetY = Npc.frame.Y == 4
+                ? -24f
+                : -30f;
+            return Npc.Center + new Vector2(Npc.direction * 30f, offsetY);
         }
 
         #endregion
@@ -384,7 +388,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>旧 <c>FlyUp</c>：扇翅上飞 + 飞行帧（不改朝向）。</summary>
         public void DeclareFlyUp()
         {
-            DeclareFlapY(BabyIceDragonDirector.FlyUpAccel, BabyIceDragonDirector.FlyUpDamp, BabyIceDragonDirector.FlyUpLimit);
+            DeclareFlapY(0.7f, 0.94f, -8f);
             DeclareFlyingFrame(0, false);
         }
 

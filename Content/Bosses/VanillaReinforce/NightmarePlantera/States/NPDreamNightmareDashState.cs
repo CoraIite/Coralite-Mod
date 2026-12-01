@@ -57,9 +57,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
 
-            if (!FadeTickP2(ctx, () => AimPos(ctx, NightmarePlanteraDirector.P2DashTeleportMin, NightmarePlanteraDirector.P2DashTeleportMax),
-                fadeTime: NightmarePlanteraDirector.P2DashFadeFrames,
-                onTeleport: () => NPDreamNightmareBiteState.Bite(ctx, NightmarePlanteraDirector.P2DashBiteAi1),
+            if (!FadeTickP2(ctx, () => AimPos(ctx, 125, 150),
+                fadeTime: 30,
+                onTeleport: () => NPDreamNightmareBiteState.Bite(ctx, 90f),
                 postTeleport: () =>
                 {
                     Helper.PlayPitched(CoraliteSoundID.DeathCalling_Item103, npc.Center, pitchAdjust: -0.4f);
@@ -80,30 +80,30 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void WindupBeat(NightmarePlanteraContext ctx)
         {
             NPC npc = ctx.Npc;
-            float factor = Timer / (float)NightmarePlanteraDirector.P2DashWindupFrames;
+            float factor = Timer / (float)78;
 
-            if (Timer < NightmarePlanteraDirector.P2DashSpinFrames)
+            if (Timer < 55)
             {
-                npc.rotation += MathHelper.TwoPi / NightmarePlanteraDirector.P2DashSpinFrames;
+                npc.rotation += MathHelper.TwoPi / 55;
             }
             else
             {
                 ctx.DeclareRotation(npc.rotation.AngleTowards((AimLead(ctx, factor) - npc.Center).ToRotation(), 0.3f));
             }
 
-            if (Timer < NightmarePlanteraDirector.P2DashGlideFrame)
+            if (Timer < 70)
             {
-                float radius = Helper.Lerp(NightmarePlanteraDirector.P2DashRadiusMin, NightmarePlanteraDirector.P2DashRadiusMax, factor);
+                float radius = Helper.Lerp(140f, 480f, factor);
                 ctx.DeclareApproach(ctx.TargetCenter + (ctx.ShootCount.ToRotationVector2() * radius),
-                    NightmarePlanteraDirector.P2DashWindupTurn, NightmarePlanteraDirector.P2DashWindupMaxSpeed,
-                    NightmarePlanteraDirector.P2DashWindupBlend, NightmarePlanteraDirector.P2DashWindupSpeedRange);
+                    0.5f, 56f,
+                    0.85f, 300f);
             }
             else
             {
-                ctx.DeclareDamp(NightmarePlanteraDirector.P2DashWindupDamp);
+                ctx.DeclareDamp(0.98f);
             }
 
-            if (Timer > NightmarePlanteraDirector.P2DashWindupFrames)
+            if (Timer > 78)
             {
                 SwitchBeat(ctx, (int)Beat.Hold);
             }
@@ -113,14 +113,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void HoldBeat(NightmarePlanteraContext ctx)
         {
             NPC npc = ctx.Npc;
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2DashHoldDamp);
+            ctx.DeclareDamp(0.97f);
 
-            if (Timer <= NightmarePlanteraDirector.P2DashHoldFrames)
+            if (Timer <= 6)
             {
                 return;
             }
 
-            npc.velocity = (AimLead(ctx, 1f) - npc.Center).SafeNormalize(Vector2.One) * NightmarePlanteraDirector.P2DashSpeed;
+            npc.velocity = (AimLead(ctx, 1f) - npc.Center).SafeNormalize(Vector2.One) * 48f;
             npc.rotation = npc.velocity.ToRotation();
             SwitchBeat(ctx, (int)Beat.Tail);
         }
@@ -131,15 +131,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            if (Timer > NightmarePlanteraDirector.P2DashTailDampFrame)
+            if (Timer > 12)
             {
-                ctx.DeclareDamp(NightmarePlanteraDirector.P2DashTailDamp);
+                ctx.DeclareDamp(0.9f);
                 ctx.DeclareRotationTowardsTarget(0.04f);
             }
 
             // 抽取用同步种子，两端都要跑：不能门控，否则随机序列会分叉（C3）。
             Vector2 dir = -npc.velocity.SafeNormalize(Vector2.Zero);
-            for (int i = 0; i < NightmarePlanteraDirector.P2DashTrailDustCount; i++)
+            for (int i = 0; i < 5; i++)
             {
                 Color c = boss.AttackRandom.Next(0, 2) switch
                 {
@@ -168,12 +168,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             return target.Center
-                + new Vector2(target.direction * factor * NightmarePlanteraDirector.DashAimLead, 0)
-                + (target.velocity * NightmarePlanteraDirector.DashAimVelocityLead);
+                + new Vector2(target.direction * factor * 80f, 0)
+                + (target.velocity * 14f);
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Tail && Timer > NightmarePlanteraDirector.P2DashTailFrames
+            => CurrentBeat == Beat.Tail && Timer > 20
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

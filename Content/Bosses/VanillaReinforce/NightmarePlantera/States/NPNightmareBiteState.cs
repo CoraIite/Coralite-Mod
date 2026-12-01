@@ -49,15 +49,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 case Beat.Bite:
                     ctx.MeleeDamage = true;
 
-                    if (Timer == NightmarePlanteraDirector.P3BiteFirstFrame || Timer == NightmarePlanteraDirector.P3BiteSecondFrame)
+                    if (Timer == 10 || Timer == 20)
                     {
                         Bite(ctx);
                     }
 
-                    LungeToTarget(ctx, 0.3f, NightmarePlanteraDirector.P3LungeDistance, NightmarePlanteraDirector.P3LungeAccel,
-                        NightmarePlanteraDirector.P3LungeMaxSpeed, NightmarePlanteraDirector.P3LungeDamp);
+                    LungeToTarget(ctx, 0.3f, 220f, 0.8f,
+                        30f, 0.8f);
 
-                    if (Timer > NightmarePlanteraDirector.P3NightmareBiteBodyFrames)
+                    if (Timer > 72)
                     {
                         SwitchBeat(ctx, (int)Beat.Recover);
                     }
@@ -65,8 +65,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     break;
 
                 default:
-                    ctx.DeclareDamp(NightmarePlanteraDirector.P3RecoverDamp);
-                    if (Timer > NightmarePlanteraDirector.P3NightmareBiteRotFrame)
+                    ctx.DeclareDamp(0.88f);
+                    if (Timer > 10)
                     {
                         ctx.Boss.DoRotation(0.04f);
                     }
@@ -95,7 +95,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P3NightmareBiteRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 20
                 ? NPNightmareP3State.Commit(ctx)
                 : null;
     }

@@ -27,6 +27,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Volley2 = 4,
         }
 
+        /// <summary>组合弹幕伤害。沿用旧值 AI.ZThunderBall.cs:146</summary>
+        private static int ZBallVolleyDamage() => Helper.GetProjDamage(140, 160, 180);
+
         /// <summary>返回 true 表示整招结束。</summary>
         public static bool Run(ZacurrentDragonContext ctx)
         {
@@ -49,11 +52,11 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static void UpdateReady(ZacurrentDragonContext ctx)
         {
-            ZacurrentStateBase.MouthGatherDust(ctx, ZacurrentDirector.ZBallReadyFrames);
+            ZacurrentStateBase.MouthGatherDust(ctx, 10);
             ZacurrentStateBase.ChaseTargetWhileCharging(ctx);
 
             ctx.Timer++;
-            if (ctx.Npc.frame.Y == 0 && ctx.Timer > ZacurrentDirector.ZBallReadyFrames)
+            if (ctx.Npc.frame.Y == 0 && ctx.Timer > 10)
             {
                 ctx.SonState = (int)Beat.Swing;
                 ctx.Timer = 0;
@@ -66,7 +69,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity *= ZacurrentDirector.BallSwingDamp;
+            npc.velocity *= 0.96f;
             ctx.DeclareDirect();
             npc.QuickSetDirection();
             boss.TurnToNoRot();
@@ -78,7 +81,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.ZBallSwingDelay)
+            if (ctx.Timer <= 5)
             {
                 return;
             }
@@ -102,7 +105,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.SetSpriteDirectionFoTarget();
             boss.TurnToNoRot();
 
-            if (ctx.Timer % ZacurrentDirector.ZBallShootInterval == 0)
+            if (ctx.Timer % 16 == 0)
             {
                 if (!VaultUtils.isServer)
                 {
@@ -114,20 +117,20 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 {
                     npc.NewProjectileDirectInAI<RedLightningBall>(mouth,
                         (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero)
-                            .RotateByRandom(-ZacurrentDirector.ZBallShootJitter, ZacurrentDirector.ZBallShootJitter) * ZacurrentDirector.ZBallShootSpeed,
+                            .RotateByRandom(-0.2f, 0.2f) * 4f,
                         ZacurrentDirector.ElectricBallShootDamage(), 0, npc.target);
                 }
 
-                npc.velocity -= (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ZBallShootRecoil;
+                npc.velocity -= (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 2f;
             }
 
             ctx.Timer++;
-            if (ctx.Timer > ZacurrentDirector.ZBallShootInterval)
+            if (ctx.Timer > 16)
             {
                 boss.FlyingFrame();
             }
 
-            if (ctx.Timer <= ZacurrentDirector.ZBallShootInterval * ZacurrentDirector.ZBallShootRounds)
+            if (ctx.Timer <= 16 * 5)
             {
                 return;
             }
@@ -139,6 +142,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static bool UpdateVolley(ZacurrentDragonContext ctx)
         {
+            // 组合弹幕段：蓄 35 帧出手，再 15 帧进下一轮 / 收招。沿用旧值 AI.ZThunderBall.cs:131,201
+            const int ZBallVolleyReady = 35;
+
             ZacurrentDragon boss = ctx.Boss;
 
             ZacurrentStateBase.CruiseInBand(ctx);
@@ -149,19 +155,19 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             ctx.Timer++;
 
-            if (ctx.Timer < ZacurrentDirector.ZBallVolleyReady)
+            if (ctx.Timer < ZBallVolleyReady)
             {
-                ZacurrentStateBase.MouthGatherDust(ctx, ZacurrentDirector.ZBallVolleyReady);
+                ZacurrentStateBase.MouthGatherDust(ctx, ZBallVolleyReady);
                 return false;
             }
 
-            if (ctx.Timer == ZacurrentDirector.ZBallVolleyReady)
+            if (ctx.Timer == ZBallVolleyReady)
             {
                 Fire(ctx);
                 return false;
             }
 
-            if (ctx.Timer <= ZacurrentDirector.ZBallVolleyReady + ZacurrentDirector.ZBallVolleyRecover)
+            if (ctx.Timer <= ZBallVolleyReady + 15)
             {
                 return false;
             }
@@ -184,23 +190,23 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Vector2 mouth = boss.GetMousePos();
 
             Vector2 targetPos = ctx.Target.Center;
-            if (ctx.Target.velocity.Length() > ZacurrentDirector.BallPredictSpeedGate)
+            if (ctx.Target.velocity.Length() > 4f)
             {
-                targetPos += ctx.Target.velocity.SafeNormalize(Vector2.Zero) * ZacurrentDirector.ZBallPredictLead;
+                targetPos += ctx.Target.velocity.SafeNormalize(Vector2.Zero) * 140f;
             }
 
             Vector2 dir = (targetPos - mouth).SafeNormalize(Vector2.Zero);
-            int damage = ZacurrentDirector.ZBallVolleyDamage();
+            int damage = ZBallVolleyDamage();
 
             if (!VaultUtils.isClient)
             {
                 if ((int)ctx.Recorder == 1)
                 {
                     //旋转链球
-                    npc.NewProjectileDirectInAI<RedChainBall>(mouth, dir * ZacurrentDirector.ZBallChainSpeed, damage, 0, npc.target, 1);
+                    npc.NewProjectileDirectInAI<RedChainBall>(mouth, dir * 8f, damage, 0, npc.target, 1);
                     for (int i = -1; i < 2; i += 2)
                     {
-                        npc.NewProjectileDirectInAI<RedLightningBall>(mouth, dir.RotatedBy(i * ZacurrentDirector.ZBallSpreadInner), damage, 0, npc.target);
+                        npc.NewProjectileDirectInAI<RedLightningBall>(mouth, dir.RotatedBy(i * 0.3f), damage, 0, npc.target);
                     }
                 }
                 else
@@ -209,14 +215,14 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     for (int i = -1; i < 2; i++)
                     {
                         npc.NewProjectileDirectInAI<RedLightningBall>(mouth,
-                            dir.RotatedBy(i * ZacurrentDirector.ZBallSpreadOuter) * ZacurrentDirector.ZBallVolleySpeed, damage, 0, npc.target);
+                            dir.RotatedBy(i * 0.5f) * 3f, damage, 0, npc.target);
                     }
 
-                    npc.NewProjectileDirectInAI<RedChainBall>(mouth, dir * ZacurrentDirector.ZBallChainSpeed, damage, 0, npc.target, 0);
+                    npc.NewProjectileDirectInAI<RedChainBall>(mouth, dir * 8f, damage, 0, npc.target, 0);
                 }
             }
 
-            npc.velocity -= (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ZacurrentDirector.ElectricBallShootRecoil;
+            npc.velocity -= (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 3f;
 
             if (!VaultUtils.isServer)
             {
@@ -228,6 +234,6 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         /// <summary>进招初始值：掷出本次的组合弹幕样式（两轮共用）。旧 AI.ZThunderBall.cs:234-238</summary>
         public static void SetStartValue(ZacurrentDragonContext ctx)
-            => ctx.Recorder = ctx.AttackRandom.Next(ZacurrentDirector.ZBallStyleCount);
+            => ctx.Recorder = ctx.AttackRandom.Next(2);
     }
 }

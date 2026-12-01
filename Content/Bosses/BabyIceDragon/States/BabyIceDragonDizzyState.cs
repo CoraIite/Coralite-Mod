@@ -34,7 +34,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            ctx.DeclareDampX(BabyIceDragonDirector.DizzyDampX);
+            ctx.DeclareDampX(0.96f);
             ctx.DeclareDizzyFrame();
         }
 
@@ -59,7 +59,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
             if (Timer >= dizzyFrames)
             {
-                return EnterRest(ctx, BabyIceDragonDirector.DizzyRestFrames);
+                return EnterRest(ctx, 29);
             }
 
             return null;
@@ -73,10 +73,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
             ctx.FaceTarget();
-            npc.velocity = new Vector2(-npc.direction * BabyIceDragonDirector.DizzyKnockX, BabyIceDragonDirector.DizzyKnockY);
+            npc.velocity = new Vector2(-npc.direction * 4f, -4f);
             npc.rotation = 0f;
             npc.frameCounter = 0;
-            ctx.SetFrame(BabyIceDragonDirector.DizzyFrameX, BabyIceDragonDirector.DizzyFrameAirY);
+            ctx.SetFrame(2, 4);
             ctx.DeclareDirect();
 
             if (Main.dedServ)
@@ -89,12 +89,12 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             DizzyStar.Spawn(npc.Center, MathHelper.PiOver2, BabyIceDragonDirector.DizzyFrames, 10, ctx.DizzyStarCenter);
 
             Vector2 mouth = ctx.MouthCenter();
-            for (int j = 0; j < BabyIceDragonDirector.DizzyDustCount; j++)
+            for (int j = 0; j < 8; j++)
             {
                 Dust.NewDustPerfect(mouth, ModContent.DustType<CrushedIceDust>(),
-                    -Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-BabyIceDragonDirector.DizzyDustAngle, BabyIceDragonDirector.DizzyDustAngle))
-                        * Main.rand.NextFloat(BabyIceDragonDirector.DizzyDustSpeedMin, BabyIceDragonDirector.DizzyDustSpeedMax),
-                    Scale: Main.rand.NextFloat(BabyIceDragonDirector.DizzyDustScaleMin, BabyIceDragonDirector.DizzyDustScaleMax));
+                    -Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-0.4f, 0.4f))
+                        * Main.rand.NextFloat(2f, 5f),
+                    Scale: Main.rand.NextFloat(1f, 1.4f));
             }
         }
     }

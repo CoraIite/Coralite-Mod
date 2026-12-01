@@ -40,7 +40,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     SlashBeat(ctx);
                     break;
                 default:
-                    ctx.DeclareDamp(NightmarePlanteraDirector.HookSlashRecoverDamp);
+                    ctx.DeclareDamp(0.96f);
                     ctx.Boss.DoRotation(0.3f);
                     break;
             }
@@ -54,8 +54,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (!FadeTickP3(ctx, () => TeleportPos(ctx), onTeleport: () =>
                 {
                     npc.rotation = (ctx.TargetCenter - npc.Center).ToRotation();
-                    ctx.ShootCount = boss.AttackRandom.Next(NightmarePlanteraDirector.HookSlashMinRounds,
-                        NightmarePlanteraDirector.HookSlashMaxRounds + 1);
+                    ctx.ShootCount = boss.AttackRandom.Next(2,
+                        3 + 1);
                 }))
             {
                 return;
@@ -72,7 +72,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// </summary>
         private static Vector2 TeleportPos(NightmarePlanteraContext ctx)
         {
-            ctx.Boss.NextAttackFloat(NightmarePlanteraDirector.HookSlashTeleportMin, NightmarePlanteraDirector.HookSlashTeleportMax);
+            ctx.Boss.NextAttackFloat(500, 600);
             return ctx.TargetCenter;
         }
 
@@ -82,27 +82,27 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
             HookSlashMovement(ctx, Timer, 0f);
 
-            int volleyEnd = (int)ctx.ShootCount * NightmarePlanteraDirector.HookSlashInterval;
+            int volleyEnd = (int)ctx.ShootCount * 15;
 
-            if (Timer <= volleyEnd && Timer % NightmarePlanteraDirector.HookSlashInterval == 0)
+            if (Timer <= volleyEnd && Timer % 15 == 0)
             {
                 Vector2 away = (npc.Center - ctx.TargetCenter).SafeNormalize(Vector2.One);
                 float baseAngle = (npc.Center - ctx.TargetCenter).ToRotation()
-                    + (Timer % NightmarePlanteraDirector.HookSlashAlternatePeriod == 0 ? MathHelper.PiOver4 / 2 : -MathHelper.PiOver4 / 2);
+                    + (Timer % 30 == 0 ? MathHelper.PiOver4 / 2 : -MathHelper.PiOver4 / 2);
 
-                for (int i = 0; i < NightmarePlanteraDirector.HookSlashPerVolley; i++)
+                for (int i = 0; i < 2; i++)
                 {
-                    npc.NewProjectileInAI_Server<HookSlash>(npc.Center + (away * NightmarePlanteraDirector.HookSlashOffset),
+                    npc.NewProjectileInAI_Server<HookSlash>(npc.Center + (away * 64f),
                         Vector2.Zero, NightmarePlanteraDirector.P3BiteDamage(), 0, npc.target,
                         ai0: ctx.Boss.ZenithProjSeed(),
-                        ai1: baseAngle + (i * NightmarePlanteraDirector.HookSlashSpreadStep),
-                        ai2: NightmarePlanteraDirector.HookSlashAi2);
+                        ai1: baseAngle + (i * 0.25f),
+                        ai2: 120f);
                 }
 
                 ctx.NetUpdate();
             }
 
-            if (Timer < volleyEnd + NightmarePlanteraDirector.HookSlashTail)
+            if (Timer < volleyEnd + 80)
             {
                 return;
             }
@@ -117,7 +117,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.HookSlashRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 135
                 ? NPNightmareP3State.Commit(ctx)
                 : null;
     }

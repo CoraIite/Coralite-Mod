@@ -1,6 +1,7 @@
 using Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core;
 using InnoVault.StateMachines;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {
@@ -29,12 +30,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 4,
         }
 
+        /// <summary>向上喷 2/2/3/5 发尖刺凝胶球（伤害 75/95/115、速度 10、散角 ±0.3）。沿用旧值 AI.SpikeGelBall.cs:21-31</summary>
+        private static int SpikeCount() => Helper.ScaleValueForDiffMode(2, 2, 3, 5);
+
+        private static int SpikeDamage() => Helper.GetProjDamage(75, 95, 115);
+
         protected override void SharedUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
         {
             switch ((Beat)BeatIndex)
             {
                 case Beat.Ground:
-                    if (ctx.UpdateJump(SlimeEmperorDirector.GroundJumpY, SlimeEmperorDirector.GroundJumpX) == SlimeJumpEvent.Landed)
+                    if (ctx.UpdateJump(2f, 8f) == SlimeJumpEvent.Landed)
                     {
                         EnterBeat(ctx, (int)Beat.Flatten);
                     }
@@ -65,8 +71,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             if (EnteredBeat == (int)Beat.Rebound)
             {
-                ShootUpward<SpikeGelBall>(ctx, SlimeEmperorDirector.SpikeCount(), SlimeEmperorDirector.SpikeDamage(),
-                    SlimeEmperorDirector.SpikeSpeed, SlimeEmperorDirector.SpikeSpread, SlimeEmperorDirector.SpikeKnockback);
+                ShootUpward<SpikeGelBall>(ctx, SpikeCount(), SpikeDamage(),
+                    10f, 0.3f, 4f);
             }
 
             return ReadyToFinish((int)Beat.Done) ? EndAttack(ctx) : null;

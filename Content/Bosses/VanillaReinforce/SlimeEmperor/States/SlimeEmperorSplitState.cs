@@ -4,6 +4,7 @@ using Coralite.Core;
 using InnoVault.StateMachines;
 using Terraria;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {
@@ -35,12 +36,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 5,
         }
 
+        private static int SplitAvatarCount() => Helper.ScaleValueForDiffMode(1, 1, 2, 2);
+
         protected override void SharedUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
         {
             switch ((Beat)BeatIndex)
             {
                 case Beat.Ground:
-                    if (ctx.UpdateJump(SlimeEmperorDirector.SplitJumpY, SlimeEmperorDirector.SplitJumpX) == SlimeJumpEvent.Landed)
+                    if (ctx.UpdateJump(2f, 8f) == SlimeJumpEvent.Landed)
                     {
                         EnterBeat(ctx, (int)Beat.Squash);
                     }
@@ -49,14 +52,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 
                 case Beat.Squash:
                     //旧代码这一拍的飞沫在插值之后撒，下一拍在插值之前，照抄
-                    ScaleBeat(ctx, SlimeEmperorDirector.SplitSquashX, SlimeEmperorDirector.SplitSquashY, SlimeEmperorDirector.SplitScaleLerp,
-                        ctx.Scale.X > SlimeEmperorDirector.SplitSquashDone, (int)Beat.Rebound);
+                    ScaleBeat(ctx, 1.25f, 0.8f, 0.1f,
+                        ctx.Scale.X > 1.2f, (int)Beat.Rebound);
                     SpawnSplitGelDust(ctx);
                     break;
 
                 case Beat.Rebound:
                     SpawnSplitGelDust(ctx);
-                    if (ScaleBeat(ctx, SlimeEmperorDirector.SpikeStretchX, SlimeEmperorDirector.SpikeStretchY, SlimeEmperorDirector.SplitScaleLerp,
+                    if (ScaleBeat(ctx, SlimeEmperorDirector.SpikeStretchX, SlimeEmperorDirector.SpikeStretchY, 0.1f,
                         ctx.Scale.Y > SlimeEmperorDirector.SpikeStretchDone, (int)Beat.Restore))
                     {
                         PlaySound(CoraliteSoundID.QueenSlime2_Bubble_Item155, ctx);
@@ -65,7 +68,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Restore:
-                    ScaleBeat(ctx, 1f, 1f, SlimeEmperorDirector.SplitScaleLerp, ctx.ScaleRestored(true), (int)Beat.Jump);
+                    ScaleBeat(ctx, 1f, 1f, 0.1f, ctx.ScaleRestored(true), (int)Beat.Jump);
                     break;
 
                 case Beat.Jump:
@@ -75,7 +78,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         break;
                     }
 
-                    if (ctx.UpdateJump(SlimeEmperorDirector.SplitJumpY, SlimeEmperorDirector.SplitJumpX) == SlimeJumpEvent.Landed)
+                    if (ctx.UpdateJump(2f, 8f) == SlimeJumpEvent.Landed)
                     {
                         EnterBeat(ctx, (int)Beat.Done);
                     }
@@ -88,7 +91,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             if (EnteredBeat == (int)Beat.Restore)
             {
-                int count = SlimeEmperorDirector.SplitAvatarCount();
+                int count = SplitAvatarCount();
                 for (int i = 0; i < count; i++)
                 {
                     NPC.NewNPC(ctx.Npc.GetSource_FromAI(), (int)ctx.Npc.Center.X, (int)ctx.Npc.Center.Y,

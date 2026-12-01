@@ -52,7 +52,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
 
             if (!FadeTickP2(ctx,
-                () => ctx.TargetCenter + new Vector2(0, -boss.NextAttackFloat(NightmarePlanteraDirector.P2SpikeBallTeleportMin, NightmarePlanteraDirector.P2SpikeBallTeleportMax)),
+                () => ctx.TargetCenter + new Vector2(0, -boss.NextAttackFloat(300f, 400f)),
                 onTeleport: () =>
                 {
                     npc.rotation = (ctx.TargetCenter - npc.Center).ToRotation();
@@ -73,21 +73,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             ctx.DeclareRotationTowardsTarget(0.1f);
             Circle(ctx);
 
-            if (Timer % NightmarePlanteraDirector.P2SpikeBallHoleInterval == 0)
+            if (Timer % 20 == 0)
             {
                 // 两个抽取必须在权威端守卫之外求值：旧代码整块包在 netMode 判断里，客户端因此少走两次
                 // AttackRandom，后面所有招式的随机序列都会跟着分叉（C3）。生成本身由 *_Server 兜住。
-                float jitter = boss.NextAttackFloat(-NightmarePlanteraDirector.P2SpikeBallHoleJitter, NightmarePlanteraDirector.P2SpikeBallHoleJitter);
-                float delay = Timer + boss.AttackRandom.Next(0, NightmarePlanteraDirector.P2SpikeBallHoleDelayMax);
+                float jitter = boss.NextAttackFloat(-0.3f, 0.3f);
+                float delay = Timer + boss.AttackRandom.Next(0, 360);
 
                 npc.NewProjectileInAI_Server<BlackHole>(npc.Center, npc.rotation.ToRotationVector2().RotatedBy(jitter),
-                    NightmarePlanteraDirector.P2SparkleDamage(), 0, npc.target, delay, NightmarePlanteraDirector.P2SpikeBallHoleRadius);
+                    NightmarePlanteraDirector.P2SparkleDamage(), 0, npc.target, delay, 200f);
                 ctx.NetUpdate();
             }
 
-            Sparkle(ctx, NightmarePlanteraDirector.P2SpikeBallSparkleInterval);
+            Sparkle(ctx, 30);
 
-            if (Timer > NightmarePlanteraDirector.P2SpikeBallSowFrames)
+            if (Timer > 110)
             {
                 SwitchBeat(ctx, (int)Beat.Tail);
             }
@@ -99,15 +99,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             ctx.DeclareRotationTowardsTarget(0.3f);
             Circle(ctx);
 
-            if (Timer > NightmarePlanteraDirector.P2SpikeBallSparkleInterval)
+            if (Timer > 30)
             {
-                Sparkle(ctx, NightmarePlanteraDirector.P2SpikeBallSparkleInterval);
+                Sparkle(ctx, 30);
             }
         }
 
         private void Circle(NightmarePlanteraContext ctx)
-            => CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2SpikeBallCircleDistance, NightmarePlanteraDirector.P2SpikeBallCircleSpeed,
-                NightmarePlanteraDirector.P2SpikeBallCircleAccel, NightmarePlanteraDirector.P2SpikeBallCircleRolling);
+            => CircleMovement(ctx, Timer, 540f, 16f,
+                0.25f, 360f);
 
         private void Sparkle(NightmarePlanteraContext ctx, int interval)
         {
@@ -125,7 +125,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Tail && Timer > NightmarePlanteraDirector.P2SpikeBallTailFrames
+            => CurrentBeat == Beat.Tail && Timer > 280
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

@@ -454,9 +454,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
                     if (Target.dead || !Target.active)
                     {
-                        NPC.EncourageDespawn(NightmarePlanteraDirector.DespawnEncourageFrames);
+                        NPC.EncourageDespawn(10);
                         NPC.dontTakeDamage = true;
-                        NPC.velocity.Y += NightmarePlanteraDirector.DespawnGravity;
+                        NPC.velocity.Y += 0.25f;
                         if (!Main.dedServ)
                         {
                             ((NightmareSky)SkyManager.Instance["NightmareSky"]).Timeleft = NightmarePlanteraDirector.SkyTimeleft;
@@ -577,7 +577,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
             PhaseController.For(StateMachine)
                 .OnCondition(
                     ctx => ctx.Boss.IsInterruptibleForPhase3()
-                        && ctx.Npc.life <= ctx.Npc.lifeMax * NightmarePlanteraDirector.Phase2EndLifeRatio,
+                        && ctx.Npc.life <= ctx.Npc.lifeMax * (1f / 8f),
                     () => VaultStateRegistry<NightmarePlanteraContext>.Create((int)NightmarePlanteraStateId.exchange_P2_P3),
                     ctx => ctx.Boss.OnExchangeToP3(),
                     "NP_P2ToP3")
@@ -594,12 +594,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>脱战重新咬人时该回到哪个状态：按血量决定阶段的选招口。</summary>
         internal NightmarePlanteraStateId ResumeStateId()
         {
-            if (!haveBeenPhase2 && NPC.life > NPC.lifeMax * NightmarePlanteraDirector.Phase1EndLifeRatio)
+            if (!haveBeenPhase2 && NPC.life > NPC.lifeMax * (3f / 4f))
             {
                 return NightmarePlanteraStateId.sleeping_P1;
             }
 
-            return NPC.life > NPC.lifeMax * NightmarePlanteraDirector.Phase2EndLifeRatio
+            return NPC.life > NPC.lifeMax * (1f / 8f)
                 ? NightmarePlanteraStateId.dream_P2
                 : NightmarePlanteraStateId.nightemare_P3;
         }

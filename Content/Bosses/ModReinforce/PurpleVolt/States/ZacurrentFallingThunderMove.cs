@@ -35,6 +35,10 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Smash = 3,
         }
 
+        private static int FallingHarassDamage() => Helper.GetProjDamage(100, 150, 200);
+
+        private static int FallingBoltDamage() => Helper.GetProjDamage(180, 200, 260);
+
         /// <summary>落点（存在 <see cref="ZacurrentDragonContext.Recorder"/> / <see cref="ZacurrentDragonContext.Recorder2"/>，随热字段过线）。</summary>
         private static Vector2 MarkPos(ZacurrentDragonContext ctx) => new Vector2(ctx.Recorder, ctx.Recorder2);
 
@@ -66,15 +70,15 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out float yLength);
 
             // 太近就退、太远就追：这一招要的是一段横向距离，不是贴脸
-            if (xLength < ZacurrentDirector.FallingHoldNearX)
+            if (xLength < 400f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, -npc.direction, ZacurrentDirector.FallingChaseSpeedX,
-                    ZacurrentDirector.FallingChaseAccelX, ZacurrentDirector.FallingChaseTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, -npc.direction, 24f,
+                    0.5f, 0.6f, ZacurrentDirector.BallChaseDamp);
             }
-            else if (xLength > ZacurrentDirector.FallingHoldFarX)
+            else if (xLength > 600f)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, ZacurrentDirector.FallingChaseSpeedX,
-                    ZacurrentDirector.FallingChaseAccelX, ZacurrentDirector.FallingChaseTurnX, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.X, npc.direction, 24f,
+                    0.5f, 0.6f, ZacurrentDirector.BallChaseDamp);
             }
             else
             {
@@ -83,12 +87,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (npc.directionY < 0)
             {
-                boss.FlyingUp(ZacurrentDirector.FallingRiseAccel, ZacurrentDirector.FallingRiseMax, ZacurrentDirector.FallingRiseDamp);
+                boss.FlyingUp(0.4f, 15f, 0.93f);
             }
             else if (yLength > ZacurrentDirector.BallChaseDeadZoneY)
             {
-                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, ZacurrentDirector.FallingChaseSpeedY,
-                    ZacurrentDirector.FallingChaseAccelY, ZacurrentDirector.FallingChaseTurnY, ZacurrentDirector.BallChaseDamp);
+                Helper.Movement_SimpleOneLine(ref npc.velocity.Y, npc.directionY, 20f,
+                    0.4f, 0.6f, ZacurrentDirector.BallChaseDamp);
                 boss.FlyingFrame();
             }
             else
@@ -101,9 +105,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            bool arrived = xLength > ZacurrentDirector.FallingArriveX && yLength < ZacurrentDirector.FallingArriveY
-                && ctx.Timer > ZacurrentDirector.FallingArriveMinFrames;
-            if (ctx.Timer <= ZacurrentDirector.FallingChaseTimeout && !arrived)
+            bool arrived = xLength > 350f && yLength < 250f
+                && ctx.Timer > 30;
+            if (ctx.Timer <= (60 * 4) && !arrived)
             {
                 return;
             }
@@ -112,9 +116,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Timer = 0;
             boss.ResetAllOldCaches();
             boss.canDrawShadows = true;
-            boss.shadowScale = ZacurrentDirector.FallingRiseShadowScale;
+            boss.shadowScale = 1.15f;
             boss.shadowAlpha = 1;
-            npc.velocity = new Vector2(0, ZacurrentDirector.FallingPreDropSpeed);
+            npc.velocity = new Vector2(0, 20f);
             ctx.NetUpdate();
         }
 
@@ -125,26 +129,26 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             boss.UpdateAllOldCaches();
 
-            if (ctx.Timer < ZacurrentDirector.FallingPreDropFrames)
+            if (ctx.Timer < 10)
             {
                 boss.FlyingFrame();
                 npc.QuickSetDirection();
             }
-            else if (ctx.Timer == ZacurrentDirector.FallingPreDropFrames)
+            else if (ctx.Timer == 10)
             {
-                npc.velocity = new Vector2(0, ZacurrentDirector.FallingRiseSpeed);
+                npc.velocity = new Vector2(0, -50f);
                 npc.rotation = -MathHelper.PiOver2;
                 boss.IsDashing = true;
             }
             else
             {
-                boss.selfAlpha = boss.shadowAlpha = 1 - ((ctx.Timer - ZacurrentDirector.FallingPreDropFrames) / ZacurrentDirector.FallingFadeFrames);
+                boss.selfAlpha = boss.shadowAlpha = 1 - ((ctx.Timer - 10) / 20f);
             }
 
             ctx.DeclareDirect();
 
             ctx.Timer++;
-            if (ctx.Timer <= ZacurrentDirector.FallingVanishFrames)
+            if (ctx.Timer <= 24)
             {
                 return;
             }
@@ -165,7 +169,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         private static void UpdateAim(ZacurrentDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            int trackStop = ZacurrentDirector.FallingAimFrames - ZacurrentDirector.FallingTrackStopLead;
+            int trackStop = ZacurrentDirector.FallingAimFrames - 45;
 
             // 隐身期间不可攻击（原版 SyncNPC 不同步 dontTakeDamage，只能每帧两端声明）
             ctx.Invulnerable = true;
@@ -191,8 +195,8 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 if (!VaultUtils.isServer && Main.rand.NextBool())
                 {
                     // 指示圈越张越大 = 倒计时
-                    float radius = ZacurrentDirector.FallingMarkRadius
-                        + (ZacurrentDirector.FallingMarkRadiusGrow * (ctx.Timer - trackStop) / (ZacurrentDirector.FallingAimFrames - trackStop));
+                    float radius = 30f
+                        + (60f * (ctx.Timer - trackStop) / (ZacurrentDirector.FallingAimFrames - trackStop));
                     ElectricParticle_PurpleFollow.Spawn(MarkPos(ctx), Main.rand.NextVector2Circular(radius, radius),
                         () => MarkPos(ctx), Main.rand.NextFloat(0.5f, 0.75f));
                 }
@@ -214,21 +218,21 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         {
             NPC npc = ctx.Npc;
 
-            if (ctx.Timer % ZacurrentDirector.FallingHarassInterval == 0)
+            if (ctx.Timer % 45 == 0)
             {
                 Vector2 pos = ctx.Target.Center;
-                if (ctx.Target.velocity.Length() > ZacurrentDirector.BallPredictSpeedGate)
+                if (ctx.Target.velocity.Length() > 4f)
                 {
-                    pos += ctx.Target.velocity.SafeNormalize(Vector2.Zero) * ZacurrentDirector.FallingHarassPredict;
+                    pos += ctx.Target.velocity.SafeNormalize(Vector2.Zero) * 250f;
                 }
 
                 // 左右交替、越往后偏得越远
-                pos += new Vector2((ctx.Timer / ZacurrentDirector.FallingHarassInterval % 2 == 0 ? -1 : 1) * ctx.Timer * ZacurrentDirector.FallingHarassSwingPerFrame,
-                    ZacurrentDirector.FallingHarassDropY);
-                pos += Main.rand.NextVector2CircularEdge(ZacurrentDirector.FallingHarassJitter, ZacurrentDirector.FallingHarassJitter);
+                pos += new Vector2((ctx.Timer / 45 % 2 == 0 ? -1 : 1) * ctx.Timer * 2f,
+                    260f);
+                pos += Main.rand.NextVector2CircularEdge(80f, 80f);
 
-                npc.NewProjectileInAI_Server<PurpleSmallThunderFall>(pos, Vector2.Zero, ZacurrentDirector.FallingHarassDamage(), 0
-                    , npc.target, ZacurrentDirector.FallingHarassLife, npc.whoAmI, ZacurrentDirector.FallingHarassAi2);
+                npc.NewProjectileInAI_Server<PurpleSmallThunderFall>(pos, Vector2.Zero, FallingHarassDamage(), 0
+                    , npc.target, 75, npc.whoAmI, 65);
 
                 if (!VaultUtils.isServer)
                 {
@@ -236,13 +240,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 }
             }
 
-            if (ctx.Timer % ZacurrentDirector.FallingHarassDirectInterval != 0)
+            if (ctx.Timer % 60 != 0)
             {
                 return;
             }
 
-            npc.NewProjectileInAI_Server<PurpleSmallThunderFall>(ctx.Target.Center, Vector2.Zero, ZacurrentDirector.FallingHarassDamage(), 0
-                , npc.target, ZacurrentDirector.FallingHarassDirectLife, npc.whoAmI, ZacurrentDirector.FallingHarassAi2);
+            npc.NewProjectileInAI_Server<PurpleSmallThunderFall>(ctx.Target.Center, Vector2.Zero, FallingHarassDamage(), 0
+                , npc.target, 60, npc.whoAmI, 65);
 
             if (!VaultUtils.isServer)
             {
@@ -255,9 +259,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         {
             NPC npc = ctx.Npc;
 
-            float ramp = ctx.Timer / ZacurrentDirector.FallingTrackRampFrames;
-            Vector2 wanted = ctx.Target.Center + (ctx.Target.velocity * ZacurrentDirector.FallingTrackPredictFrames * ramp);
-            Vector2 mark = MarkPos(ctx).MoveTowards(wanted, ZacurrentDirector.FallingTrackStep);
+            float ramp = ctx.Timer / 80f;
+            Vector2 wanted = ctx.Target.Center + (ctx.Target.velocity * 28f * ramp);
+            Vector2 mark = MarkPos(ctx).MoveTowards(wanted, 20f);
             ctx.Recorder = mark.X;
             ctx.Recorder2 = mark.Y;
             npc.Center = mark + new Vector2(0, -ZacurrentDirector.FallingUpLength);
@@ -271,7 +275,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             MarkDust(ctx);
             if (Main.rand.NextBool())
             {
-                ElectricParticle_PurpleFollow.Spawn(mark, Main.rand.NextVector2Circular(ZacurrentDirector.FallingMarkRadius, ZacurrentDirector.FallingMarkRadius),
+                ElectricParticle_PurpleFollow.Spawn(mark, Main.rand.NextVector2Circular(30f, 30f),
                     () => MarkPos(ctx), Main.rand.NextFloat(0.5f, 0.75f));
             }
         }
@@ -305,13 +309,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (!VaultUtils.isClient)
             {
-                int damage = ZacurrentDirector.FallingBoltDamage();
-                for (int i = 0; i < ZacurrentDirector.FallingBoltCount; i++)
+                int damage = FallingBoltDamage();
+                for (int i = 0; i < 3; i++)
                 {
-                    Vector2 from = npc.Center + new Vector2(ZacurrentDirector.FallingBoltOffsetX + (i * ZacurrentDirector.FallingBoltSpreadX / ZacurrentDirector.FallingBoltCount),
-                        Main.rand.Next(ZacurrentDirector.FallingBoltOffsetYMin, ZacurrentDirector.FallingBoltOffsetYMax));
-                    npc.NewProjectileDirectInAI<PurpleThunderFalling>(from, mark + new Vector2(0, ZacurrentDirector.FallingBoltAimBelow), damage, 0, npc.target
-                        , ZacurrentDirector.FallingSmashFrames + ZacurrentDirector.FallingBoltLifeGain, npc.whoAmI, ZacurrentDirector.FallingBoltAi2);
+                    Vector2 from = npc.Center + new Vector2(-250f + (i * 500f / 3),
+                        Main.rand.Next(40, 300));
+                    npc.NewProjectileDirectInAI<PurpleThunderFalling>(from, mark + new Vector2(0, 250f), damage, 0, npc.target
+                        , ZacurrentDirector.FallingSmashFrames + 8, npc.whoAmI, 60);
                 }
             }
 
@@ -319,7 +323,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.Thunder, npc.Center);
-                ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.FallingSkyLightDash, ZacurrentDirector.FallingSmashFrames);
+                ZacurrentDragon.SetBackgroundLight(0.25f, ZacurrentDirector.FallingSmashFrames);
             }
 
             boss.IsDashing = true;
@@ -349,21 +353,21 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
                 if (!VaultUtils.isServer)
                 {
-                    ZacurrentDragon.SetBackgroundLight(ZacurrentDirector.FallingSkyLightLand, ZacurrentDirector.FallingSkyLandFade);
-                    PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Vector2.UnitY * ZacurrentDirector.FallingLandPunchY,
-                        ZacurrentDirector.FallingLandShakeStrength, ZacurrentDirector.FallingLandShakeVibration, ZacurrentDirector.FallingLandShakeFrames, ZacurrentDirector.ShakeFalloffDistance);
+                    ZacurrentDragon.SetBackgroundLight(0.4f, 40);
+                    PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Vector2.UnitY * 1.3f,
+                        20, 22f, 25, ZacurrentDirector.ShakeFalloffDistance);
                     Main.instance.CameraModifiers.Add(modifier);
                 }
             }
-            else if (ctx.Timer < ZacurrentDirector.FallingSmashFrames + ZacurrentDirector.FallingLandSmokeFrames)
+            else if (ctx.Timer < ZacurrentDirector.FallingSmashFrames + 30)
             {
                 LandSmoke(ctx);
 
-                float factor = Helper.SqrtEase((ctx.Timer - ZacurrentDirector.FallingSmashFrames) / ZacurrentDirector.FallingLandSmokeFrames);
-                boss.shadowScale = Helper.Lerp(1f, ZacurrentDirector.FallingLandShadowScaleMax, factor);
+                float factor = Helper.SqrtEase((ctx.Timer - ZacurrentDirector.FallingSmashFrames) / 30);
+                boss.shadowScale = Helper.Lerp(1f, 2.5f, factor);
                 boss.shadowAlpha = Helper.Lerp(1f, 0f, factor);
             }
-            else if (ctx.Timer < ZacurrentDirector.FallingSmashFrames + ZacurrentDirector.FallingLandSmokeFrames + ZacurrentDirector.FallingRecoverFrames)
+            else if (ctx.Timer < ZacurrentDirector.FallingSmashFrames + 30 + 20)
             {
                 boss.FlyingFrame();
             }
@@ -379,7 +383,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static void LandSmoke(ZacurrentDragonContext ctx)
         {
-            if (VaultUtils.isServer || ctx.Timer % ZacurrentDirector.FallingSmokeInterval != 0)
+            if (VaultUtils.isServer || ctx.Timer % 2 != 0)
             {
                 return;
             }

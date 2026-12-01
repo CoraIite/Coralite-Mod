@@ -32,6 +32,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             Recover = 3,
         }
 
+        /// <summary>引力雷球伤害 150/200/250、初速 2；残影 1→1.5；后摇 30 帧。沿用旧值 AI.GravitationThunder.cs:84-87,101,128</summary>
+        private static int GravitationDamage() => Helper.GetProjDamage(150, 200, 250);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         private bool fireThisFrame;
@@ -60,15 +63,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
         private void UpdateCharge(ThunderveinDragonContext ctx)
         {
-            float edge = ThunderveinDirector.GravitationDustEdgeFrom
-                - (ThunderveinDirector.GravitationDustEdgeShrink * Math.Clamp(T / (float)ThunderveinDirector.GravitationReadyFrames, 0f, 1f));
-            MouthDust(ctx, edge / 2f, ThunderveinDirector.MouthDustSpeedMin, ThunderveinDirector.MouthDustSpeedMax, ThunderveinDirector.MouthDustScaleMax);
+            float edge = 240f
+                - (140f * Math.Clamp(T / (float)45, 0f, 1f));
+            MouthDust(ctx, edge / 2f, 2f, 4f, 1.5f);
 
             ctx.Npc.QuickSetDirection();
             ctx.DeclareChase(ctx.Target.Center, ThunderveinDirector.CloseChaseOpenMouth);
             ctx.DeclareRotationNormal();
 
-            if (ctx.Npc.frame.Y == 0 && Timer > ThunderveinDirector.GravitationReadyFrames)
+            if (ctx.Npc.frame.Y == 0 && Timer > 45)
             {
                 SwitchBeat(ctx, (int)Beat.Swing);
             }
@@ -110,10 +113,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareKeep();
             ctx.DrawShadows = true;
             ctx.Boss.UpdateAllOldCaches();
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.GravitationBurstFrames, ThunderveinDirector.SmallBurstShadowScaleTo);
+            BurstShadowEnvelope(ctx, T / (float)40, 1.5f);
             BurstMouthFrame(ctx.Npc);
 
-            if (Timer > ThunderveinDirector.GravitationBurstFrames)
+            if (Timer > 40)
             {
                 SwitchBeat(ctx, (int)Beat.Recover);
             }
@@ -136,17 +139,17 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
                 NPC npc = ctx.Npc;
                 Vector2 mouth = ctx.Boss.GetMousePos();
-                Vector2 velocity = (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * ThunderveinDirector.GravitationBallSpeed;
-                npc.NewProjectileDirectInAI<GravitationThunderBall>(mouth, velocity, ThunderveinDirector.GravitationDamage(), 0, npc.target);
+                Vector2 velocity = (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * 2f;
+                npc.NewProjectileDirectInAI<GravitationThunderBall>(mouth, velocity, GravitationDamage(), 0, npc.target);
             }
 
-            if (CurrentBeat != Beat.Recover || Timer <= ThunderveinDirector.GravitationRecoverFrames)
+            if (CurrentBeat != Beat.Recover || Timer <= 30)
             {
                 return null;
             }
 
             // 固定接招：旧 ResetToSelectedState，不经加权表也不推进累计手数，但仍过唯一提交口记账
-            ThunderveinDragon.AIStates next = ctx.AttackRandom.Next(ThunderveinDirector.GravitationFollowUpCount) switch
+            ThunderveinDragon.AIStates next = ctx.AttackRandom.Next(3) switch
             {
                 0 => ThunderveinDragon.AIStates.LightningRaid,
                 1 => ThunderveinDragon.AIStates.DashDischarging,

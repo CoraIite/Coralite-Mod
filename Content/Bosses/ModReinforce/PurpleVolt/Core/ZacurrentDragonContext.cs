@@ -97,7 +97,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
         /// 最近几手的环形记录。本轮只记账不裁决：旧设计的防复读就是“硬锁上一手”（<see cref="StateRecorder"/>），
         /// 窗口查重一旦启用就会改变已上线的出招分布（D10），所以先把账记上，裁决留给后续复议。
         /// </summary>
-        public int[] RecentPicks { get; } = new int[ZacurrentDirector.RecentPickWindow];
+        public int[] RecentPicks { get; } = new int[4];
         private int recentPickCursor;
 
         /// <summary>过账：写上一手 + 推环形窗口。所有出招都必须经 hub 的 Commit 到这里。</summary>

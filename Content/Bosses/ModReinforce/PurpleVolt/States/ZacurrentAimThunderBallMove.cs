@@ -24,6 +24,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Shoot = 1,
         }
 
+        /// <summary>普通追踪雷球伤害（单招池里没有它，只出现在连段里，所以更高）。沿用旧值 AI.AimThunderBall.cs:69</summary>
+        private static int AimThunderBallDamage() => Helper.GetProjDamage(80, 140, 180);
+
         /// <summary>返回 true 表示整招结束。<paramref name="aimTime"/> 为电球的基础追踪时长。</summary>
         public static bool Run(ZacurrentDragonContext ctx, int aimTime)
         {
@@ -46,20 +49,20 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.frame.Y = 1;
             }
 
-            npc.velocity *= ZacurrentDirector.ChargeDamp;
+            npc.velocity *= 0.8f;
             ctx.DeclareDirect();
             boss.SetSpriteDirectionFoTarget();
             boss.SetRotationNormally(ZacurrentDirector.ChargeRotRate);
 
             if (!VaultUtils.isServer)
             {
-                float length = Helper.Lerp(ZacurrentDirector.ChargeRingRadiusMin, ZacurrentDirector.ChargeRingRadiusMax,
-                    ctx.Timer / ZacurrentDirector.AimChargeRamp);
-                for (int i = 0; i < ZacurrentDirector.ElectricParticlePerFrame; i++)
+                float length = Helper.Lerp(80f, 750f,
+                    ctx.Timer / 55f);
+                for (int i = 0; i < 2; i++)
                 {
                     PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2CircularEdge(length, length),
                         Vector2.Zero, CoraliteContent.ParticleType<ElectricParticle_Purple>(),
-                        Scale: Main.rand.NextFloat(ZacurrentDirector.ElectricParticleScaleMin, ZacurrentDirector.ElectricParticleScaleMax));
+                        Scale: Main.rand.NextFloat(0.9f, 1.3f));
                 }
             }
 
@@ -102,21 +105,21 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (ctx.Timer % ZacurrentDirector.AimShootInterval == 0)
             {
-                int damage = ZacurrentDirector.AimThunderBallDamage();
+                int damage = AimThunderBallDamage();
                 for (int i = 0; i < ZacurrentDirector.AimShootCount; i++)
                 {
-                    float angle = ctx.Recorder + (ctx.Timer * ZacurrentDirector.AimSpinPerFrame)
+                    float angle = ctx.Recorder + (ctx.Timer * 0.08f)
                         + (i * MathHelper.TwoPi / ZacurrentDirector.AimShootCount)
                         + ctx.AttackRandFloat(-ZacurrentDirector.AimSpreadJitter, ZacurrentDirector.AimSpreadJitter);
-                    Vector2 dir = angle.ToRotationVector2() * ctx.AttackRandFloat(ZacurrentDirector.AimBallSpeedMin, ZacurrentDirector.AimBallSpeedMax);
+                    Vector2 dir = angle.ToRotationVector2() * ctx.AttackRandFloat(4f, 8f);
                     npc.NewProjectileInAI_Server<AimThunderBall>(npc.Center, dir, damage, 0, npc.target, npc.whoAmI,
-                        aimTime + (ctx.Timer / ZacurrentDirector.AimTimeGainDiv));
+                        aimTime + (ctx.Timer / 2));
                 }
 
                 ctx.Boss.ElectricSound();
             }
 
-            return ctx.Timer > ZacurrentDirector.AimShootInterval * ZacurrentDirector.AimShootWaves;
+            return ctx.Timer > ZacurrentDirector.AimShootInterval * 3;
         }
     }
 }

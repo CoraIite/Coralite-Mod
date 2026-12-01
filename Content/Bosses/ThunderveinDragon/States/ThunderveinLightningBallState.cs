@@ -32,6 +32,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             Recover = 3,
         }
 
+        /// <summary>P1 单电球 35/45/95 初速 2；P2 45/55/125，三选一：三向（±0.35）/ 单球 + 直线链球（链球初速 7）/ 旋转链球。沿用旧值 AI.LightningBall.cs:88-128</summary>
+        private static int BallDamageP1() => Helper.GetProjDamage(35, 45, 95);
+
+        private static int BallDamageP2() => Helper.GetProjDamage(45, 55, 125);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         private bool fireThisFrame;
@@ -60,15 +65,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
         private void UpdateCharge(ThunderveinDragonContext ctx)
         {
-            float edge = ThunderveinDirector.BallDustEdgeFrom
-                - (ThunderveinDirector.BallDustEdgeShrink * Math.Clamp(T / (float)ThunderveinDirector.BallReadyFrames, 0f, 1f));
-            MouthDust(ctx, edge / 2f, ThunderveinDirector.MouthDustSpeedMin, ThunderveinDirector.MouthDustSpeedMax, ThunderveinDirector.MouthDustScaleMax);
+            float edge = 140f
+                - (60f * Math.Clamp(T / (float)25, 0f, 1f));
+            MouthDust(ctx, edge / 2f, 2f, 4f, 1.5f);
 
             ctx.Npc.QuickSetDirection();
             ctx.DeclareChase(ctx.Target.Center, ThunderveinDirector.CloseChaseOpenMouth);
             ctx.DeclareRotationNormal();
 
-            if (ctx.Npc.frame.Y == 0 && Timer > ThunderveinDirector.BallReadyFrames)
+            if (ctx.Npc.frame.Y == 0 && Timer > 25)
             {
                 SwitchBeat(ctx, (int)Beat.Swing);
             }
@@ -110,10 +115,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareKeep();
             ctx.DrawShadows = true;
             ctx.Boss.UpdateAllOldCaches();
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.BallBurstFrames, ThunderveinDirector.SmallBurstShadowScaleTo);
+            BurstShadowEnvelope(ctx, T / (float)25, 1.5f);
             BurstMouthFrame(ctx.Npc);
 
-            if (Timer > ThunderveinDirector.BallBurstFrames)
+            if (Timer > 25)
             {
                 SwitchBeat(ctx, (int)Beat.Recover);
             }
@@ -136,7 +141,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 Fire(ctx);
             }
 
-            if (CurrentBeat == Beat.Recover && Timer > ThunderveinDirector.BallRecoverFrames)
+            if (CurrentBeat == Beat.Recover && Timer > 10)
             {
                 return EndAttack(ctx);
             }
@@ -156,29 +161,29 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             if (ctx.Phase == 1)
             {
-                npc.NewProjectileInAI_Server<LightningBall>(mouth, dir * ThunderveinDirector.BallSpeed,
-                    ThunderveinDirector.BallDamageP1(), 0, npc.target);
+                npc.NewProjectileInAI_Server<LightningBall>(mouth, dir * 2f,
+                    BallDamageP1(), 0, npc.target);
                 return;
             }
 
-            int damage = ThunderveinDirector.BallDamageP2();
-            switch (ctx.AttackRandom.Next(ThunderveinDirector.BallVariantCount))
+            int damage = BallDamageP2();
+            switch (ctx.AttackRandom.Next(3))
             {
                 default:
                 case 0://三重电球
                     for (int i = -1; i < 2; i++)
                     {
                         npc.NewProjectileInAI_Server<StrongLightningBall>(mouth,
-                            dir.RotatedBy(i * ThunderveinDirector.BallTripleSpread), damage, 0, npc.target);
+                            dir.RotatedBy(i * 0.35f), damage, 0, npc.target);
                     }
 
                     break;
                 case 1://单电球 + 直线链球
-                    npc.NewProjectileInAI_Server<StrongLightningBall>(mouth, dir * ThunderveinDirector.BallSpeed, damage, 0, npc.target);
-                    npc.NewProjectileInAI_Server<ChainBall>(mouth, dir * ThunderveinDirector.ChainBallSpeed, damage, 0, npc.target, 0);
+                    npc.NewProjectileInAI_Server<StrongLightningBall>(mouth, dir * 2f, damage, 0, npc.target);
+                    npc.NewProjectileInAI_Server<ChainBall>(mouth, dir * 7f, damage, 0, npc.target, 0);
                     break;
                 case 2://旋转链球
-                    npc.NewProjectileInAI_Server<ChainBall>(mouth, dir * ThunderveinDirector.ChainBallSpeed, damage, 0, npc.target, 1);
+                    npc.NewProjectileInAI_Server<ChainBall>(mouth, dir * 7f, damage, 0, npc.target, 1);
                     break;
             }
         }

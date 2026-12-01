@@ -19,12 +19,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         protected override int TimeoutFrames => int.MaxValue;
 
         protected override void Phase2Update(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => ctx.DeclareDamp(NightmarePlanteraDirector.P2DreamingIdleDamp);
+            => ctx.DeclareDamp(0.8f);
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
         {
             // 幻想之神不在场、或者等满 60 秒：回常规二阶段（旧代码这里调的是 SetPhase2States，不是梦境版）。
-            if (!NightmarePlantera.FantasyGodAlive(out _) || Timer > NightmarePlanteraDirector.P2DreamingIdleFrames)
+            if (!NightmarePlantera.FantasyGodAlive(out _) || Timer > 3600)
             {
                 return NPDreamP2State.Commit(ctx);
             }

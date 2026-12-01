@@ -25,7 +25,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             /// <summary>第三跳（旧 2）</summary>
             Jump3 = 2,
             /// <summary>收招（旧 3）</summary>
-            Done = SlimeEmperorDirector.MiniJumpCount,
+            Done = 3,
         }
 
         protected override void SharedUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
@@ -35,7 +35,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            if (ctx.UpdateJump(SlimeEmperorDirector.MiniJumpSpeedY, SlimeEmperorDirector.MiniJumpSpeedX) == SlimeJumpEvent.JumpFinished)
+            if (ctx.UpdateJump(1f, 8f) == SlimeJumpEvent.JumpFinished)
             {
                 EnterBeat(ctx, BeatIndex + 1);
             }

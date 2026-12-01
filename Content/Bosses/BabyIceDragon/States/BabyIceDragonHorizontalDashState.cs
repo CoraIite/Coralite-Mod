@@ -27,17 +27,17 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         }
 
         /// <summary>刹车段帧数：旧代码 76~85 共 10 帧。</summary>
-        private static int BrakeFrames => BabyIceDragonDirector.DashEndFrame - BabyIceDragonDirector.DashBrakeStart;
+        private static int BrakeFrames => 85 - 75;
 
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
             switch ((Beat)BeatIndex)
             {
                 case Beat.Dash:
-                    UpdateDash(ctx, BabyIceDragonDirector.DashPassDistance);
+                    UpdateDash(ctx, 240f);
                     break;
                 case Beat.Brake:
-                    ctx.DeclareDamp(BabyIceDragonDirector.DashBrakeDamp);
+                    ctx.DeclareDamp(0.93f);
                     ctx.DeclareFlyingFrame(1);
                     break;
                 default:
@@ -64,7 +64,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 case Beat.Dash:
                     break;
                 default:
-                    if (Timer > BabyIceDragonDirector.DashApproachTimeout)
+                    if (Timer > 400)
                     {
                         return EndAttack(ctx);
                     }
@@ -84,20 +84,20 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             float yLength = Math.Abs(npc.Center.Y - ctx.Target.Center.Y);
             float xLength = Math.Abs(npc.Center.X - ctx.Target.Center.X);
 
-            if (yLength > BabyIceDragonDirector.DashAlignY || xLength > BabyIceDragonDirector.DashAlignX)
+            if (yLength > 32f || xLength > 450f)
             {
                 ctx.FaceTarget();
-                ctx.DeclareHoverY(0f, 0f, BabyIceDragonDirector.DashAlignY, BabyIceDragonDirector.DashApproachSpeedY,
-                    BabyIceDragonDirector.DashApproachAccelY, BabyIceDragonDirector.DashApproachTurnY, BabyIceDragonDirector.DashApproachDamp);
-                ctx.DeclareApproachX(BabyIceDragonDirector.DashApproachDeadZoneX, BabyIceDragonDirector.DashApproachSpeedX,
-                    BabyIceDragonDirector.DashApproachAccelX, BabyIceDragonDirector.DashApproachTurnX,
-                    BabyIceDragonDirector.DashApproachDamp, BabyIceDragonDirector.DashApproachIdleDampX);
+                ctx.DeclareHoverY(0f, 0f, 32f, 8f,
+                    0.2f, 0.6f, 0.96f);
+                ctx.DeclareApproachX(400f, 14f,
+                    0.25f, 0.6f,
+                    0.96f, 0.93f);
                 ctx.DeclareFlyingFrame();
                 return false;
             }
 
             ctx.FaceTarget();
-            SparkCue(ctx, BabyIceDragonDirector.DashCueSparkScale);
+            SparkCue(ctx, 1.2f);
             if (!Main.dedServ)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.Roar, npc.Center);
@@ -115,10 +115,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             ctx.DeclareFlyingFrame(1);
 
-            if (timer == BabyIceDragonDirector.DashLaunchFrame)
+            if (timer == 10)
             {
                 NPC npc = ctx.Npc;
-                npc.velocity = new Vector2(npc.direction * BabyIceDragonDirector.DashSpeed, 0f);
+                npc.velocity = new Vector2(npc.direction * 18f, 0f);
                 ctx.DeclareDirect();
                 ctx.DrawShadows = true;
                 if (faceOnLaunch)
@@ -132,7 +132,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             }
 
             ctx.DeclareKeep();
-            ctx.DrawShadows = timer > BabyIceDragonDirector.DashLaunchFrame;
+            ctx.DrawShadows = timer > 10;
         }
 
         /// <summary>
@@ -140,12 +140,12 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// </summary>
         internal static bool DashShouldBrake(BabyIceDragonContext ctx, int timer, float passDistance)
         {
-            if (timer < BabyIceDragonDirector.DashPassCheckStart)
+            if (timer < 35)
             {
                 return false;
             }
 
-            return timer > BabyIceDragonDirector.DashBrakeStart
+            return timer > 75
                 || Math.Abs(ctx.Npc.Center.X - ctx.Target.Center.X) > passDistance;
         }
 

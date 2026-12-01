@@ -27,7 +27,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             {
                 // 旧代码每帧 GlowAlpha += 1/60；改成按 Timer 直接算，两端各自可复现（C3）
                 ctx.GlowAlpha = Timer / (float)BabyIceDragonDirector.KillAnimRiseFrames;
-                ctx.Npc.velocity = -Vector2.UnitY * BabyIceDragonDirector.KillAnimRiseSpeed;
+                ctx.Npc.velocity = -Vector2.UnitY * 1f;
                 ctx.SetFrame(1, 0);
                 ctx.DeclareDirect();
                 RiseDust(ctx);
@@ -61,7 +61,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            Dust.NewDustPerfect(ctx.Npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.KillAnimDustSpread, BabyIceDragonDirector.KillAnimDustSpread),
+            Dust.NewDustPerfect(ctx.Npc.Center + Main.rand.NextVector2Circular(100f, 100f),
                 DustID.ApprenticeStorm, Vector2.UnitY);
         }
 
@@ -74,26 +74,26 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             }
 
             NPC npc = ctx.Npc;
-            for (int i = 0; i < BabyIceDragonDirector.KillAnimStarCount; i++)
+            for (int i = 0; i < 12; i++)
             {
-                Vector2 far = npc.Center + Main.rand.NextVector2CircularEdge(BabyIceDragonDirector.KillAnimStarFarRadius, BabyIceDragonDirector.KillAnimStarFarRadius);
-                IceStarLight.Spawn(npc.Center + Main.rand.NextVector2CircularEdge(BabyIceDragonDirector.KillAnimStarSpawnRadius, BabyIceDragonDirector.KillAnimStarSpawnRadius),
-                    Main.rand.NextVector2CircularEdge(BabyIceDragonDirector.KillAnimStarSpeed, BabyIceDragonDirector.KillAnimStarSpeed), 1f,
-                    () => far, BabyIceDragonDirector.KillAnimStarSpeedLimit);
+                Vector2 far = npc.Center + Main.rand.NextVector2CircularEdge(2000f, 2000f);
+                IceStarLight.Spawn(npc.Center + Main.rand.NextVector2CircularEdge(100f, 100f),
+                    Main.rand.NextVector2CircularEdge(4f, 4f), 1f,
+                    () => far, 16f);
             }
 
-            for (int j = 0; j < BabyIceDragonDirector.KillAnimIceDustCount; j++)
+            for (int j = 0; j < 20; j++)
             {
-                Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.KillAnimIceDustSpread, BabyIceDragonDirector.KillAnimIceDustSpread),
+                Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(32f, 32f),
                     ModContent.DustType<CrushedIceDust>(),
-                    -Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-BabyIceDragonDirector.KillAnimIceDustAngle, BabyIceDragonDirector.KillAnimIceDustAngle))
-                        * Main.rand.Next(BabyIceDragonDirector.KillAnimIceDustSpeedMin, BabyIceDragonDirector.KillAnimIceDustSpeedMax),
-                    Scale: Main.rand.NextFloat(BabyIceDragonDirector.KillAnimIceDustScaleMin, BabyIceDragonDirector.KillAnimIceDustScaleMax));
+                    -Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-1.7f, 1.7f))
+                        * Main.rand.Next(2, 7),
+                    Scale: Main.rand.NextFloat(1f, 1.4f));
             }
 
-            for (int i = 0; i < BabyIceDragonDirector.KillAnimHaloCount; i++)
+            for (int i = 0; i < 3; i++)
             {
-                PRTLoader.NewParticle(npc.Center, Vector2.Zero, CoraliteContent.ParticleType<IceBurstHalo>(), Color.White, BabyIceDragonDirector.KillAnimHaloScale);
+                PRTLoader.NewParticle(npc.Center, Vector2.Zero, CoraliteContent.ParticleType<IceBurstHalo>(), Color.White, 0.15f);
             }
 
             Helper.PlayPitched("Icicle/Broken", 0.4f, 0f, npc.Center);

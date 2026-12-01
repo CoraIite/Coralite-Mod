@@ -59,47 +59,49 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
         private void UpdateReady(ThunderveinDragonContext ctx)
         {
+            const int ExchangeFirstChargeFrames = 17;
+
             NPC npc = ctx.Npc;
-            ctx.DeclareDamp(ThunderveinDirector.ExchangeReadyDamp);
+            ctx.DeclareDamp(0.8f);
             npc.QuickSetDirection();
             ctx.DeclareNoRot();
 
             // 起拍前等翅膀帧回到 4，期间不计时
-            if (T < ThunderveinDirector.ExchangeWaitFrames && npc.frame.Y != 4)
+            if (T < 2 && npc.frame.Y != 4)
             {
                 ctx.Boss.FlyingFrame();
                 HoldTimer();
                 return;
             }
 
-            if (T < ThunderveinDirector.ExchangeWaitFrames)
+            if (T < 2)
             {
                 ctx.Boss.ResetAllOldCaches();
             }
 
             ctx.Boss.UpdateAllOldCaches();
 
-            if (T < ThunderveinDirector.ExchangeFirstChargeFrames)
+            if (T < ExchangeFirstChargeFrames)
             {
-                float factor = T / (float)ThunderveinDirector.ExchangeFirstChargeFrames;
-                ctx.ShadowScale = Helper.Lerp(ThunderveinDirector.ExchangeFirstShadowScaleFrom, 1f, factor);
+                float factor = T / (float)ExchangeFirstChargeFrames;
+                ctx.ShadowScale = Helper.Lerp(2.5f, 1f, factor);
                 ctx.ShadowAlpha = Helper.Lerp(0f, 1f, factor);
             }
-            else if (T < ThunderveinDirector.ExchangeFirstChargeFrames + ThunderveinDirector.ExchangeSecondChargeFrames)
+            else if (T < ExchangeFirstChargeFrames + 9)
             {
-                float factor = (T - ThunderveinDirector.ExchangeFirstChargeFrames) / (float)ThunderveinDirector.ExchangeSecondChargeFrames;
-                ctx.ShadowScale = Helper.Lerp(ThunderveinDirector.ExchangeSecondShadowScaleFrom, 1f, factor);
+                float factor = (T - ExchangeFirstChargeFrames) / (float)9;
+                ctx.ShadowScale = Helper.Lerp(1.5f, 1f, factor);
                 ctx.ShadowAlpha = Helper.Lerp(0f, 1f, factor);
             }
 
-            if (Timer <= ThunderveinDirector.ExchangeFirstChargeFrames + ThunderveinDirector.ExchangeSecondChargeFrames)
+            if (Timer <= ExchangeFirstChargeFrames + 9)
             {
                 return;
             }
 
             npc.frame.Y = 0;
             npc.frame.X = 1;
-            ctx.ShadowScale = ThunderveinDirector.ExchangeRoarShadowScale;
+            ctx.ShadowScale = 1.2f;
             roarThisFrame = true;
             PlayRoarSound(ctx);
             SwitchBeat(ctx, (int)Beat.Roar);
@@ -112,7 +114,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, ctx.Npc.Center, pitch: ThunderveinDirector.RoarPitch);
+            Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, ctx.Npc.Center, pitch: 0.4f);
             SoundEngine.PlaySound(CoraliteSoundID.Roar, ctx.Npc.Center);
         }
 
@@ -121,27 +123,27 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareKeep();
             ctx.Boss.UpdateAllOldCaches();
 
-            if (T < ThunderveinDirector.ExchangeRoarFrames)
+            if (T < 60)
             {
                 // 残影反向炸开：两端同算（纯表现量，不过线）
-                float factor = T / (float)ThunderveinDirector.ExchangeRoarFrames;
-                ctx.ShadowScale = Helper.Lerp(1f, ThunderveinDirector.ExchangeRoarShadowScaleTo, factor);
+                float factor = T / (float)60;
+                ctx.ShadowScale = Helper.Lerp(1f, 2.5f, factor);
                 ctx.ShadowAlpha = Helper.Lerp(1f, 0f, factor);
                 RoarFx(ctx);
             }
 
-            if (Main.dedServ || T >= ThunderveinDirector.ExchangeBurstFrames)
+            if (Main.dedServ || T >= 40)
             {
                 return;
             }
 
-            float length = Helper.Lerp(ThunderveinDirector.ExchangeRingRadiusFrom, ThunderveinDirector.ExchangeRingRadiusTo,
-                T / (float)ThunderveinDirector.ExchangeBurstFrames);
-            for (int i = 0; i < ThunderveinDirector.ExchangeParticlesPerFrame; i++)
+            float length = Helper.Lerp(80f, 1400f,
+                T / (float)40);
+            for (int i = 0; i < 5; i++)
             {
                 PRTLoader.NewParticle(ctx.Npc.Center + Main.rand.NextVector2CircularEdge(length, length), Vector2.Zero,
                     CoraliteContent.ParticleType<ElectricParticle>(),
-                    Scale: Main.rand.NextFloat(ThunderveinDirector.ExchangeParticleScaleMin, ThunderveinDirector.ExchangeParticleScaleMax));
+                    Scale: Main.rand.NextFloat(0.9f, 1.3f));
             }
         }
 
@@ -160,10 +162,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 roarThisFrame = false;
                 ctx.NetUpdate();
                 ctx.Npc.NewProjectileDirectInAI<ThunderveinExchangePhaseAnmi>(ctx.Npc.Center, Vector2.Zero, 1, 0,
-                    ctx.Npc.target, ThunderveinDirector.ExchangeBurstFrames, ctx.Npc.whoAmI);
+                    ctx.Npc.target, 40, ctx.Npc.whoAmI);
             }
 
-            if (CurrentBeat == Beat.Roar && Timer > ThunderveinDirector.ExchangeRoarFrames + ThunderveinDirector.ExchangeRoarTail)
+            if (CurrentBeat == Beat.Roar && Timer > 60 + 25)
             {
                 return EndAttack(ctx);
             }

@@ -2,6 +2,7 @@ using Coralite.Content.Bosses.BabyIceDragon.Core;
 using InnoVault.StateMachines;
 using System.Linq;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {
@@ -17,6 +18,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
     [VaultState((int)BabyIceDragonStateId.hub, typeof(BabyIceDragonContext))]
     internal sealed class BabyIceDragonHubState : BabyIceDragonStateBase
     {
+        /// <summary>普通招式计数超过 6（大师）/ 4（其余）后进行一次有破绽动作（设计文档“招式循环 b”）。BabyIceDragon.cs:999-1014</summary>
+        private static int VulnerableAfterMoves() => Main.masterMode ? 6 : 4;
+
         public override BabyIceDragonStateId StateIndex => BabyIceDragonStateId.hub;
 
         /// <summary>有破绽动作二选一，下标即旧 <c>Main.rand.Next(2)</c> 的结果。旧 BabyIceDragon.cs:875-879</summary>
@@ -76,7 +80,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             }
 
             // 普通招计数到门槛：归零、重填招池、出一次有破绽动作（旧 BabyIceDragon.cs:870-882）
-            if (ctx.NormalMoveCount > BabyIceDragonDirector.VulnerableAfterMoves())
+            if (ctx.NormalMoveCount > VulnerableAfterMoves())
             {
                 ctx.NormalMoveCount = 0;
                 ctx.RefillMovePool(ctx.Phase);
@@ -96,7 +100,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             //return BabyIceDragonStateId.blizzardRush;
             if (ctx.Moves.Count < 1)
             {
-                return BabyIceDragonDirector.FallbackMove;
+                return BabyIceDragonStateId.iceBreath;
             }
 
             WeightedRandomPicker<BabyIceDragonStateId> picker = new(ctx.Moves.Select(m => (m, 1f)));

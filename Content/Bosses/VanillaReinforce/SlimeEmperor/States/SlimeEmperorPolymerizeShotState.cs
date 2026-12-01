@@ -42,6 +42,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 6,
         }
 
+        /// <summary>蓄力 240/240/150/100 帧（挑战 SpeedBonus3_1 为 60）。沿用旧值 AI.PolymerizeShot.cs:45-48</summary>
+        private static int PolymerizeFrames() => Helper.ScaleValueForDiffMode(240, 240, 150, 100);
+
+        /// <summary>每吞掉一个分身：伤害 +10、弹幕缩放 +0.2、发数 +1、速度 +1；基础 20/25/30 伤害、3 发、速度 10、缩放 1。沿用旧值 AI.PolymerizeShot.cs:75-84</summary>
+        private static int PolyBaseDamage() => Helper.GetProjDamage(20, 25, 30);
+
         /// <summary>本帧出手参数，两端在 <c>SharedUpdate</c> 里按同一份分身名单算出，权威端同帧消费。</summary>
         private int shotDamage;
         private float shotScale;
@@ -57,7 +63,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             switch ((Beat)BeatIndex)
             {
                 case Beat.Ground:
-                    if (ctx.UpdateJump(SlimeEmperorDirector.PolyGroundJumpY, SlimeEmperorDirector.PolyGroundJumpX) == SlimeJumpEvent.Landed)
+                    if (ctx.UpdateJump(1f, 8f) == SlimeJumpEvent.Landed)
                     {
                         EnterBeat(ctx, (int)Beat.Compress);
                     }
@@ -65,7 +71,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Compress:
-                    ScaleBeat(ctx, SlimeEmperorDirector.SpikeFlatX, SlimeEmperorDirector.SpikeFlatY, SlimeEmperorDirector.PolyCompressLerp,
+                    ScaleBeat(ctx, SlimeEmperorDirector.SpikeFlatX, SlimeEmperorDirector.SpikeFlatY, 0.2f,
                         ctx.Scale.X > SlimeEmperorDirector.SpikeFlatDone, (int)Beat.Charge);
                     break;
 
@@ -74,17 +80,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Recoil1:
-                    ScaleBeat(ctx, SlimeEmperorDirector.PolyRecoilX, SlimeEmperorDirector.PolyRecoilY, SlimeEmperorDirector.PolyCompressLerp,
-                        ctx.Scale.Y > SlimeEmperorDirector.PolyRecoilDone, (int)Beat.Recoil2);
+                    ScaleBeat(ctx, 0.75f, 1.35f, 0.2f,
+                        ctx.Scale.Y > 1.3f, (int)Beat.Recoil2);
                     break;
 
                 case Beat.Recoil2:
-                    ScaleBeat(ctx, SlimeEmperorDirector.SpikeFlatX, SlimeEmperorDirector.SpikeFlatY, SlimeEmperorDirector.PolyRecoil2Lerp,
+                    ScaleBeat(ctx, SlimeEmperorDirector.SpikeFlatX, SlimeEmperorDirector.SpikeFlatY, 0.15f,
                         ctx.Scale.X > SlimeEmperorDirector.SpikeFlatDone, (int)Beat.Restore);
                     break;
 
                 case Beat.Restore:
-                    ScaleBeat(ctx, 1f, 1f, SlimeEmperorDirector.PolyRestoreLerp, ctx.ScaleRestored(), (int)Beat.Done);
+                    ScaleBeat(ctx, 1f, 1f, 0.1f, ctx.ScaleRestored(), (int)Beat.Done);
                     break;
             }
         }
@@ -95,8 +101,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             AdvanceRollingFrame(ctx.Npc);
 
             int chargeFrames = ctx.Dangerous(Slime1Knowledge.Dangerous.SpeedBonus3_1)
-                ? SlimeEmperorDirector.PolymerizeFramesChallenge
-                : SlimeEmperorDirector.PolymerizeFrames();
+                ? 60
+                : PolymerizeFrames();
 
             if (Timer < chargeFrames)
             {
@@ -119,23 +125,23 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         /// </summary>
         private void SwallowAvatars(SlimeEmperorContext ctx)
         {
-            shotDamage = SlimeEmperorDirector.PolyBaseDamage();
-            shotScale = SlimeEmperorDirector.PolyBaseScale;
-            float count = SlimeEmperorDirector.PolyBaseCount;
-            shotSpeed = SlimeEmperorDirector.PolyBaseSpeed;
+            shotDamage = PolyBaseDamage();
+            shotScale = 1f;
+            float count = 3f;
+            shotSpeed = 10f;
 
             foreach (NPC avatar in EnumerateAvatars())
             {
-                shotDamage += SlimeEmperorDirector.PolyDamagePerAvatar;
-                shotScale += SlimeEmperorDirector.PolyScalePerAvatar;
-                count += SlimeEmperorDirector.PolyCountPerAvatar;
-                shotSpeed += SlimeEmperorDirector.PolySpeedPerAvatar;
+                shotDamage += 10;
+                shotScale += 0.2f;
+                count += 1f;
+                shotSpeed += 1f;
                 SpawnAvatarDust(ctx, avatar);
             }
 
-            shotSpeed = Math.Min(shotSpeed, SlimeEmperorDirector.PolyMaxSpeed);
-            shotScale = Math.Min(shotScale, SlimeEmperorDirector.PolyMaxScale);
-            shotCount = (int)Math.Min(count, SlimeEmperorDirector.PolyMaxCount);
+            shotSpeed = Math.Min(shotSpeed, 28f);
+            shotScale = Math.Min(shotScale, 4f);
+            shotCount = (int)Math.Min(count, 25f);
         }
 
         /// <summary>场上全部分身。沿用旧值 AI.PolymerizeShot.cs:80</summary>
@@ -176,6 +182,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 
         private void Shoot(SlimeEmperorContext ctx)
         {
+            // 聚合射击三个弹力球的出生抖动（横纵都是 32，与其它招的“横向取本体宽度”不同）。沿用旧值 AI.PolymerizeShot.cs:120-121
+            const int PolyBallScatterOffset = 32;
+
             NPC npc = ctx.Npc;
 
             foreach (NPC avatar in EnumerateAvatars())
@@ -185,10 +194,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 
             for (int i = 0; i < shotCount; i++)
             {
-                Vector2 velocity = shotDirection.RotatedBy(Main.rand.NextFloat(-SlimeEmperorDirector.PolyShootSpread, SlimeEmperorDirector.PolyShootSpread))
-                    * Main.rand.NextFloat(shotSpeed - SlimeEmperorDirector.PolyShootSpeedJitter, shotSpeed + SlimeEmperorDirector.PolyShootSpeedJitter);
+                Vector2 velocity = shotDirection.RotatedBy(Main.rand.NextFloat(-0.4f, 0.4f))
+                    * Main.rand.NextFloat(shotSpeed - 2f, shotSpeed + 2f);
                 Projectile p = Projectile.NewProjectileDirect(npc.GetSource_FromAI(), npc.Center, velocity,
-                    ModContent.ProjectileType<GelProj>(), shotDamage, SlimeEmperorDirector.PolyKnockback, npc.target);
+                    ModContent.ProjectileType<GelProj>(), shotDamage, 4f, npc.target);
                 p.scale = shotScale;
                 p.width = (int)(p.width * shotScale);
                 p.height = (int)(p.height * shotScale);
@@ -199,11 +208,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             for (int i = -1; i < 2; i++)
             {
                 Point pos = npc.Center.ToPoint();
-                pos.X += Main.rand.Next(-SlimeEmperorDirector.PolyBallScatterOffset, SlimeEmperorDirector.PolyBallScatterOffset);
-                pos.Y += Main.rand.Next(-SlimeEmperorDirector.PolyBallScatterOffset, SlimeEmperorDirector.PolyBallScatterOffset);
+                pos.X += Main.rand.Next(-PolyBallScatterOffset, PolyBallScatterOffset);
+                pos.Y += Main.rand.Next(-PolyBallScatterOffset, PolyBallScatterOffset);
                 NPC ball = NPC.NewNPCDirect(npc.GetSource_FromAI(), pos.X, pos.Y, ModContent.NPCType<ElasticGelBall>());
-                ball.velocity = shotDirection.RotatedBy(i * SlimeEmperorDirector.PolyBallAngleStep)
-                    * Main.rand.NextFloat(SlimeEmperorDirector.PolyBallSpeedMin, SlimeEmperorDirector.PolyBallSpeedMax);
+                ball.velocity = shotDirection.RotatedBy(i * 0.3f)
+                    * Main.rand.NextFloat(4f, 8f);
                 ball.netUpdate = true;
             }
         }
@@ -219,24 +228,24 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             }
 
             NPC npc = ctx.Npc;
-            for (int i = 0; i < SlimeEmperorDirector.PolyRingDustCount; i++)
+            for (int i = 0; i < 4; i++)
             {
                 Vector2 dir = Helper.NextVec2Dir();
                 Vector2 velocity = dir.RotatedBy(MathHelper.PiOver2)
-                    * Main.rand.NextFloat(SlimeEmperorDirector.PolyRingDustSpeedMin, SlimeEmperorDirector.PolyRingDustSpeedMax);
-                float radius = SlimeEmperorDirector.PolyRingRadius - (factor * SlimeEmperorDirector.PolyRingShrink);
-                Dust dust = Dust.NewDustPerfect(npc.Center + (dir * radius) + Main.rand.NextVector2Circular(SlimeEmperorDirector.PolyRingDustJitter, SlimeEmperorDirector.PolyRingDustJitter),
-                    DustID.t_Slime, velocity, SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.PolyRingDustScale);
+                    * Main.rand.NextFloat(0.3f, 2f);
+                float radius = 200f - (factor * 180f);
+                Dust dust = Dust.NewDustPerfect(npc.Center + (dir * radius) + Main.rand.NextVector2Circular(30f, 30f),
+                    DustID.t_Slime, velocity, SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 2f);
                 dust.noGravity = true;
             }
 
-            for (int i = 0; i < SlimeEmperorDirector.PolyBeamDustCount; i++)
+            for (int i = 0; i < 2; i++)
             {
                 Vector2 dir = Helper.NextVec2Dir();
-                Vector2 velocity = -dir * Main.rand.NextFloat(SlimeEmperorDirector.PolyBeamDustSpeedMin, SlimeEmperorDirector.PolyBeamDustSpeedMax);
-                float radius = SlimeEmperorDirector.PolyBeamRadius - (factor * SlimeEmperorDirector.PolyBeamShrink);
+                Vector2 velocity = -dir * Main.rand.NextFloat(4f, 8f);
+                float radius = 300f - (factor * 240f);
                 Dust dust = Dust.NewDustPerfect(npc.Center + (dir * radius), DustID.LastPrism, velocity,
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.PolyBeamDustScale);
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 1.2f);
                 dust.noGravity = true;
             }
         }
@@ -250,12 +259,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             }
 
             Vector2 dir = (ctx.Npc.Center - avatar.Center).SafeNormalize(Vector2.Zero);
-            for (int i = 0; i < SlimeEmperorDirector.PolyAvatarDustCount; i++)
+            for (int i = 0; i < 8; i++)
             {
                 Dust dust = Dust.NewDustPerfect(
-                    avatar.Center + (dir * Main.rand.Next(SlimeEmperorDirector.PolyAvatarDustRange)) + Main.rand.NextVector2Circular(SlimeEmperorDirector.PolyAvatarDustScatter, SlimeEmperorDirector.PolyAvatarDustScatter),
-                    DustID.t_Slime, dir * Main.rand.NextFloat(SlimeEmperorDirector.PolyAvatarDustSpeedMin, SlimeEmperorDirector.PolyAvatarDustSpeedMax),
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.PolyAvatarDustScale);
+                    avatar.Center + (dir * Main.rand.Next(70)) + Main.rand.NextVector2Circular(48f, 48f),
+                    DustID.t_Slime, dir * Main.rand.NextFloat(2f, 6.5f),
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 1.2f);
                 dust.noGravity = true;
             }
         }
@@ -268,12 +277,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            int count = (int)(shotCount * SlimeEmperorDirector.PolyShootDustPerCount);
+            int count = (int)(shotCount * 8f);
             for (int i = 0; i < count; i++)
             {
-                Dust dust = Dust.NewDustPerfect(ctx.Npc.Center + Main.rand.NextVector2Circular(SlimeEmperorDirector.PolyShootDustScatter, SlimeEmperorDirector.PolyShootDustScatter),
-                    DustID.t_Slime, shotDirection * Main.rand.NextFloat(SlimeEmperorDirector.PolyShootDustSpeedMin, SlimeEmperorDirector.PolyShootDustSpeedMax),
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.PolyShootDustScale);
+                Dust dust = Dust.NewDustPerfect(ctx.Npc.Center + Main.rand.NextVector2Circular(64f, 64f),
+                    DustID.t_Slime, shotDirection * Main.rand.NextFloat(2f, 8f),
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 2f);
                 dust.noGravity = true;
             }
         }
