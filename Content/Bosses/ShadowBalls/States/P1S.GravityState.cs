@@ -19,25 +19,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             /// <summary>前摇，然后持续发射激光</summary>
             Attack = 1,
             /// <summary>已经发射过，只环绕，不再参与点名</summary>
-            Spent = 2,
+            Over = 2,
         }
 
         private const float OrbitSpeed = 0.005f;
 
-        // 前摇与音效只在本地记账；激光只在权威端记账，避免重复生成。
-        private bool channelLineSpawned;
-        private bool laserSoundPlayed;
-        private bool laserFired;
-
         public override SmallShadowBallStates StateIndex => SmallShadowBallStates.Gravity;
-
-        public override void OnEnter(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx)
-        {
-            base.OnEnter(machine, ctx);
-            channelLineSpawned = false;
-            laserSoundPlayed = false;
-            laserFired = false;
-        }
          
         /// <summary>本体只能在服务器端把尚未发射的小球从等待拍点名到攻击拍。</summary>
         public void ServerSetBeat(SmallShadowBallContext ctx, int beat)
@@ -53,13 +40,15 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             int count = Math.Max(1, ctx.Ball.totalBalls);
 
             float radius = 180;
-            if ((Beat)BeatIndex ==Beat.Attack)
+            if ((Beat)BeatIndex == Beat.Attack)
             {
-                radius =180-50* Helper.X2Ease(Timer / (ctx.LaserChannelTime()+30));
+                radius = 180 - 50 * Helper.X2Ease(Timer / (ctx.LaserChannelTime() + 30));
+                ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 50, 0.2f);
             }
-            else if ((Beat)BeatIndex == Beat.Spent)
+            else if ((Beat)BeatIndex == Beat.Over)
             {
                 radius = 180 - 50;
+                ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 20, 0.2f);
             }
 
             Vector2 targetPos = owner.NPC.Center + ctx.Ball.Rotate3D(ctx.Ball.selfIndex / (float)count,
@@ -69,32 +58,22 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             ctx.Npc.Center = Vector2.SmoothStep(ctx.Npc.Center, targetPos, 0.2f);
             ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp((ctx.Npc.Center - owner.NPC.Center).ToRotation(), 0.2f);
 
-            ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation, 0.1f);
+            ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.1f);
+
             ctx.Ball.zDepth = Helper.Lerp(ctx.Ball.zDepth, 0,0.1f);
 
+
             if ((Beat)BeatIndex != Beat.Attack || Main.dedServ)
-            {
                 return;
-            }
 
             int channelFrames = ctx.LaserChannelTime();
-            if (!channelLineSpawned && Timer <= channelFrames)
+            if (ctx.Recorder1==0 && Timer <= channelFrames)
             {
-                channelLineSpawned = true;
-                // 子拍由服务器点名，客户端可能晚几帧收到；预警只播放剩余前摇，不拖到激光之后。
+                ctx.Recorder1 = 1;
                 int remainingFrames = channelFrames - Timer + 1;
                 int spawnFrames = Math.Min(channelFrames / 3, remainingFrames);
                 ctx.Ball.SpawnAimLine(SmallShadowBallDirector.AimLineLength,
                     spawnFrames, remainingFrames - spawnFrames);
-            }
-
-            if (!laserSoundPlayed && Timer > channelFrames)
-            {
-                laserSoundPlayed = true;
-                if (Timer <= channelFrames + CueCatchUpGrace)
-                {
-                    Helper.PlayPitched("Shadows/ShadowLaser", 0.2f, 0f, ctx.Npc.Center);
-                }
             }
         }
 
@@ -106,9 +85,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             }
 
             int channelFrames = ctx.LaserChannelTime();
-            if (!laserFired && Timer > channelFrames)
+            if (ctx.Recorder2 == 0 && Timer > channelFrames)
             {
-                laserFired = true;
+                ctx.Recorder2 = 1;
                 Player target = Main.player[Main.npc[(int)ctx.OwnerIndex]. target];
 
                 ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, SmallLaserDamage(), 0,ai0: ctx.Npc.whoAmI, ai1: 30,ai2:(target.Center-ctx.Npc.Center).Length());
@@ -117,7 +96,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
             if (Timer > channelFrames + 30)
             {
-                SwitchBeat(ctx, (int)Beat.Spent);
+                SwitchBeat(ctx, (int)Beat.Over);
             }
 
             return null;

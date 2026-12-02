@@ -2,6 +2,7 @@
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Core.Systems.CameraSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using Terraria;
 using Terraria.Chat;
 using Terraria.ID;
@@ -60,10 +61,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 default:
                 case 0://裂隙出现
                     {
-                        if (Timer < SplitExpandTime /2)
+                        if (Timer < SplitExpandTime / 2)
                         {
-                            float f = Timer / (SplitExpandTime /2);
-                            split.SplitDistance =split.SplitWidthFactor = f;
+                            SpawnParticle(Vector2.Lerp(split.SplitPos[0], split.SplitPos[^1], Timer / (SplitExpandTime / 2)), Helper.NextVec2Dir(1, 2));
+
+                            float f = Timer / (SplitExpandTime / 2);
+                            split.SplitDistance = split.SplitWidthFactor = f;
                         }
                         else
                             split.SplitDistance = 1;
@@ -128,6 +131,19 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
 
             Timer++;
+        }
+
+        private void SpawnParticle(Vector2 basePos, Vector2 vel)
+        {
+            int type = Main.rand.NextFromList(0, 0, 0, 1, 1, 1, 2);
+            type = type switch
+            {
+                0 => PRTLoader.GetParticleID<SmallBlackBall>(),
+                1 => PRTLoader.GetParticleID<MiddleBlackBall>(),
+                _ => PRTLoader.GetParticleID<BigBlackBall>(),
+            };
+
+            PRTLoader.NewParticle(basePos + Main.rand.NextVector2Circular(32, 32), vel, type, Color.White, Scale: 1);
         }
 
         public override void Initialize()

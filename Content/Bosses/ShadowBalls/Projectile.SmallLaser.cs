@@ -105,7 +105,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 for (int i = 0; i < 100; i++)
                 {
-                    float currLength = i * 12;
+                    float currLength = i * 14;
 
                     Vector2 currentPos = Projectile.Center + (dir * currLength) + (offset * MathF.Sin(Random + (i * 0.1f) + (timer / 4)));
                     if (currLength> BaseLength && Helper.PointInTile(currentPos))
@@ -151,12 +151,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             for (int i = 0; i < 100; i++)
             {
-                float currLength = i * 12;
+                float currLength = i * 14;
 
                 Vector2 currentPos = originPos + (dir * currLength);
                 if (currLength > BaseLength && Helper.PointInTile(currentPos))
                 {
-                    for (int j = 0; j < 12; j++)
+                    for (int j = 0; j < 14; j++)
                     {
                         if (Helper.PointInTile(currentPos))
                             currentPos -= dir;
