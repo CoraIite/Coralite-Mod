@@ -287,7 +287,6 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
             phase2HeadSlot = Mod.AddBossHeadTexture(AssetDirectory.NightmarePlantera + "Phase2Head", -1);
             phase3HeadSlot = Mod.AddBossHeadTexture(AssetDirectory.NightmarePlantera + "Phase3Head", -1);
-
         }
 
         public override void Unload()

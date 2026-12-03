@@ -38,9 +38,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// 
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
+    [AutoloadBossHead()]
     public partial class ShadowBall : ModNPC, IDrawNonPremultiplied
     {
         public override string Texture => AssetDirectory.ShadowBalls + Name;
+
+        public static int phase2HeadSlot = -1;
 
         /// <summary> 锁环的旋转状态 </summary>
         public LockStates LockState = LockStates.OnSpawn;
@@ -134,6 +137,18 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             for (int i = 0; i < 5; i++)
                 GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.ShadowBalls + "ShadowLockGore_" + i);
+
+            phase2HeadSlot = Mod.AddBossHeadTexture(AssetDirectory.ShadowBalls + "Phase2Head", -1);
+        }
+
+        public override void BossHeadSlot(ref int index)
+        {
+            //index = phase2HeadSlot;
+
+            if (P2Draw)
+            {
+                index= phase2HeadSlot;
+            }
         }
 
         public override void SetStaticDefaults()

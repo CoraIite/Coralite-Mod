@@ -31,6 +31,12 @@ namespace Coralite.Core.Prefabs.Misc
 
         /// <summary> 血条图标的偏移量 </summary>
         public virtual Vector2 IconOffset => new(34, 14);
+        /// <summary>
+        /// 实际上是个BUG，但是用到的东西太多了...
+        /// 总之如果是单BOSS图标就不用管他直接调参上面的东西<br></br>
+        /// 对于多BOSS图标的就要关闭这个了
+        /// </summary>
+        public virtual bool IconExtraAddHalfSize => true;
 
         /// <summary> 血条背景的框线宽度 </summary>
         public virtual int BackgroundEdgeWidth => 2;
@@ -46,12 +52,12 @@ namespace Coralite.Core.Prefabs.Misc
         /// <summary> 是否使用特殊的血条特效，包括掉血特效和震动效果 </summary>
         public virtual bool UseBarVisualEffect { get => true; }
 
-        private List<LifeLostData> _lifeLostDatas;
+        protected List<LifeLostData> _lifeLostDatas;
 
         /// <summary>
         /// 失去的生命多少
         /// </summary>
-        private class LifeLostData(Vector2 topLeft, float length)
+        protected class LifeLostData(Vector2 topLeft, float length)
         {
             public bool active = true;
             public Vector2 topLeft = topLeft;
@@ -156,7 +162,7 @@ namespace Coralite.Core.Prefabs.Misc
             tipFrame.Width = BackgroundEdgeWidth;
             tipFrame.Height = BarSize.Y;
 
-            DrawTip(spriteBatch, barTexture, barTopLeft, tipFrame, Color.White, currentBarLength);
+            DrawTip(spriteBatch, barTexture, barTopLeft, tipFrame, Color.White, currentBarLength,npc);
             #endregion
 
             #region 框框的绘制
@@ -185,11 +191,7 @@ namespace Coralite.Core.Prefabs.Misc
 
                 _lifeLostDatas.RemoveAll(d => !d.active);
 
-                for (int i = 0; i < _lifeLostDatas.Count; i++)
-                {
-                    _lifeLostDatas[i].Update();
-                    _lifeLostDatas[i].Draw(spriteBatch, barTexture, barFrame, offset);
-                }
+                UpdateLostLifeData(spriteBatch, barTexture, barTopLeft, barFrame,npc);
             }
 
             #endregion
@@ -197,7 +199,7 @@ namespace Coralite.Core.Prefabs.Misc
             #region 图标的绘制
             Vector2 iconOffset = IconOffset;     //应该在哪绘制图标
             Vector2 iconSize = iconTexture.Size();   //这个要跟着贴图变化
-            Vector2 iconPos = iconOffset + (iconSize / 2f);
+            Vector2 iconPos = iconOffset + (IconExtraAddHalfSize ? iconSize / 2f : Vector2.Zero);
             DrawIcon(spriteBatch, iconTexture, topLeft + iconPos, iconFrame, iconColor, iconScale);
             #endregion
 
@@ -207,6 +209,15 @@ namespace Coralite.Core.Prefabs.Misc
             offset = Vector2.SmoothStep(offset, Vector2.Zero, 0.2f);
 
             return false;
+        }
+
+        public virtual void UpdateLostLifeData(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle barFrame,NPC npc)
+        {
+            for (int i = 0; i < _lifeLostDatas.Count; i++)
+            {
+                _lifeLostDatas[i].Update();
+                _lifeLostDatas[i].Draw(spriteBatch, barTexture, barFrame, offset);
+            }
         }
 
         /// <summary>
@@ -253,7 +264,7 @@ namespace Coralite.Core.Prefabs.Misc
             spriteBatch.Draw(barTexture, barTopLeft + offset, barFrame, barColor, 0f, Vector2.Zero, stretchScale, SpriteEffects.None, 0f);
         }
 
-        public virtual void DrawTip(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle tipFrame, Color barColor, float currentBarLength)
+        public virtual void DrawTip(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle tipFrame, Color barColor, float currentBarLength,NPC npc)
         {
             spriteBatch.Draw(barTexture, barTopLeft + offset + new Vector2(currentBarLength - 2, 0f), tipFrame, barColor, 0f, Vector2.Zero, new Vector2(1,1), SpriteEffects.None, 0f);
         }
