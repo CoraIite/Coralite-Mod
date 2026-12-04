@@ -59,6 +59,7 @@ VisualEffectConfig: {
 	}
 
 	Headers: {
+		ShadowBall: 影子球视觉效果
 		HitEffects: 命中效果
 		OtherVisualEffects: 其他视觉效果
 		NightmarePlantera: 梦魇之花视觉效果
@@ -88,6 +89,11 @@ VisualEffectConfig: {
 	UseNightmareBossBar: {
 		Label: 绘制特殊的血条
 		Tooltip: 是否开启梦魇之花特殊的流动效果血条
+	}
+
+	LunarContourEffect: {
+		Label: 月食等高线效果
+		Tooltip: 是否在月食弹幕的填充区域绘制等高线，关闭后使用纯色填充
 	}
 
 	HylianShieldScreenHighlight: {

@@ -1,5 +1,6 @@
 using Coralite.Content.Items.AlchorthentSeries;
 using Coralite.Core;
+using Coralite.Core.Configs;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
@@ -21,6 +22,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
 
     private LineDrawer circle;
     private LineDrawer moonLine;
+    private VertexPositionColor[] moonFillVertices;
 
     private bool HasMoonLine => EclipseType is 1 or 2 or 3 or 5 or 6 or 7;
 
@@ -80,8 +82,8 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
     public override void AI()
     {
         Projectile.rotation = Projectile.velocity.ToRotation();
-        const int AttackTime = 20;
-
+        const int AttackTime = 40;
+        CircleExpandTime = 15;
         switch (State)
         {
             case 0:
@@ -126,7 +128,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
         Timer = 0;
     }
 
-    // 半椭圆的上下端点固定在单位圆上，横向系数控制月相弯曲程度。
+    // 半椭圆的上下端点固定在单位圆上，横向系数控制月相弯曲程度
     private Vector2 GetMoonLinePoint(float factor)
     {
         float morph = State == 2 ? MathHelper.Clamp(Timer / MoonMorphTime, 0, 1) : 1;
@@ -171,6 +173,75 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
         return false;
     }
 
+    // 在SpriteBatch结束后绘制纯色底面，边缘线条随后覆盖在上层
+    private void DrawMoonFill(float radius, float fade)
+    {
+        // 0和8为无月，4为满月；其余月相由内弧分隔
+        if (EclipseType is 0 or 8 || radius <= 0 || fade <= 0)
+            return;
+
+        const int PointCount = 64;
+        moonFillVertices ??= new VertexPositionColor[(PointCount + 1) * 2];
+        Color color = Coralite.ShadowPurple * fade*0.3f;
+        // 盈月从朝向反面的外圆弧取点，亏月改从朝向同侧取点
+        float outerSide = EclipseType < 4 ? -1 : 1;
+        bool useMoonLine = HasMoonLine && (State == 2 || State == 3);
+
+        for (int i = 0; i <= PointCount; i++)
+        {
+            float factor = i / (float)PointCount;
+            float angle = MathHelper.Lerp(-MathHelper.PiOver2, MathHelper.PiOver2, factor);
+            Vector2 outerPoint = new(outerSide * MathF.Cos(angle), MathF.Sin(angle));
+            // 展开阶段和满月没有内弧，以另一侧半圆配对，填满圆盘
+            Vector2 innerPoint = useMoonLine
+                ? GetMoonLinePoint(factor)
+                : new Vector2(-outerPoint.X, outerPoint.Y).RotatedBy(Projectile.rotation);
+            outerPoint = outerPoint.RotatedBy(Projectile.rotation);
+
+            moonFillVertices[i * 2] = new VertexPositionColor(new Vector3(Projectile.Center + outerPoint * radius, 0), color);
+            moonFillVertices[i * 2 + 1] = new VertexPositionColor(new Vector3(Projectile.Center + innerPoint * radius, 0), color);
+        }
+
+        GraphicsDevice device = Main.graphics.GraphicsDevice;
+        device.BlendState = BlendState.AlphaBlend;
+        device.DepthStencilState = DepthStencilState.None;
+        device.RasterizerState = RasterizerState.CullNone;
+
+        Matrix transform = VaultUtils.GetTransfromMatrix();
+        if (VisualEffectSystem.LunarContourEffect)
+        {
+            Effect effect = ShaderLoader.GetShader("RandomContourScreen");
+            Vector3 screenCenter = device.Viewport.Project(new Vector3(Projectile.Center, 0),
+                transform, Matrix.Identity, Matrix.Identity);
+            effect.Parameters["transformMatrix"].SetValue(transform);
+            effect.Parameters["uScreenCenter"].SetValue(new Vector2(screenCenter.X, screenCenter.Y));
+            // 使用固定像素尺度，月相变窄或半径收缩时只裁切图案，不挤压等高线。
+            effect.Parameters["uContourRadius"].SetValue(Math.Max(CircleRadius, 1f));
+            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly+Projectile.whoAmI*10);
+            effect.Parameters["uExpandSpeed"].SetValue(0.3f);
+            effect.Parameters["uWarpStrength"].SetValue(0.4f);
+            effect.Parameters["uDistortStrength"].SetValue(0.25f);
+            effect.Parameters["uDistortSpeed"].SetValue(0.30f);
+            effect.Parameters["uContourColorCenter"].SetValue(Color.White.ToVector3());
+            effect.Parameters["uContourColorEdge"].SetValue(Coralite.ShadowPurple.ToVector3());
+            effect.Parameters["uContourOpacity"].SetValue(fade*0.8f);
+            effect.Parameters["uNoiseScale"].SetValue(1.5f);
+            effect.Parameters["uContourLevels"].SetValue(5f);
+            effect.Parameters["uLineWidth"].SetValue(3f);
+            effect.CurrentTechnique.Passes[0].Apply();
+        }
+        else
+        {
+            BasicEffect effect = EffectLoader.ColorOnlyEffect;
+            effect.World = Matrix.Identity;
+            effect.View = Matrix.Identity;
+            effect.Projection = transform;
+            effect.CurrentTechnique.Passes[0].Apply();
+        }
+        device.Textures[0] = CoraliteAssets.Misc.White32x32.Value;
+        device.DrawUserPrimitives(PrimitiveType.TriangleStrip, moonFillVertices, 0, moonFillVertices.Length - 2);
+    }
+
     private void DrawCircle()
     {
         if (circle == null || (State == 1 && Timer <= 0))
@@ -193,6 +264,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
         shader.Parameters["transformMatrix"]?.SetValue(VaultUtils.GetTransfromMatrix());
 
         Main.spriteBatch.End();
+        DrawMoonFill(radius, fade);
         Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend,
             SamplerState.PointWrap, DepthStencilState.Default, RasterizerState.CullNone,
             shader, Main.GameViewMatrix.TransformationMatrix);

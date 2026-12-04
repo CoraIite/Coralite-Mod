@@ -421,8 +421,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// </summary>
         public ShadowBallStates Roll()
         {
-            DebugMode = false;
-            DebugState = ShadowBallStates.Gravity;
+            //DebugMode = false;
+            DebugState = ShadowBallStates.LunarEclipse;
             //选择招式
             switch (Boss.GetPhaseByState(LastPickedState))
             {

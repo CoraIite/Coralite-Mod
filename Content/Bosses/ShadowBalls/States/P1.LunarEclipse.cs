@@ -64,6 +64,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     if (ctx.GravityMove(ctx.GravityAnchor, Timer))
                     {
                         ctx.Boss.SwitchLockState(ShadowBall.LockStates.Normal);
+                        ctx.Boss.LockLerpPercent = 0.2f;
+
                         ctx.SpawnAimLine(16 * 30, 15, 15);
                         ctx.Boss.ShellBreath_HideCore(0);
 
@@ -88,7 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         }
                         else if (Timer == LockPreTime)
                         {
-                            ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled);
+                            ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled,false);
                             ctx.Boss.LayerAlpha = 0.7f;
                         }
                         else if (Timer < LockPreTime + 15)
@@ -107,7 +109,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     else if (Timer == LockPreTime + 15 + 15)
                     {
-                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.AngledRotate); 
+                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.AngledRotate);
+                        ctx.Boss.LockLerpPercent = 0.2f;
                         ctx.Boss.ShellBreath_ShowCore(1);
                     }
                     else

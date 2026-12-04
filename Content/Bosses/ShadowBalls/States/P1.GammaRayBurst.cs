@@ -68,7 +68,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     if (!VaultUtils.isServer)
                     {
-                        if (Timer % WarnSperateTime == 0)
+                        if ((Timer-1) % WarnSperateTime == 0)
                         {
                             int which = 2 - Timer / WarnSperateTime;
                             for (int side = -1; side <= 1; side += 2)
@@ -76,6 +76,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                                 var line = PRTLoader.NewParticle<BigBeamShotParticle>(ctx.Npc.Center, Vector2.Zero, Coralite.ShadowPurple);
                                 line.followNPCIndex = ctx.Npc.whoAmI;
                                 line.bottomWidth = ctx.Npc.width / 3f;
+                                line.StartTopWidth = ctx.Npc.width * 3;
+
                                 line.targetLength = SmallShadowBallDirector.AimLineLength;
                                 line.spawnTime = 5 + which * 5;
                                 line.contiundTime = WarnSperateTime + which * 10 - line.spawnTime;
@@ -175,7 +177,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         for (int side = -1; side <= 1; side += 2)
                         {
                             ctx.Npc.NewProjectileDirectInAI_Server<GammaRayBurstLaser>(ctx.Npc.Center,
-                                Vector2.Zero, 0, 0, ai0: ctx.Npc.whoAmI, ai1: FiringFrames, ai2: side);
+                                Vector2.Zero, Helper.GetProjDamage(200,230,250), 0, ai0: ctx.Npc.whoAmI, ai1: FiringFrames, ai2: side);
                         }
                     }
 

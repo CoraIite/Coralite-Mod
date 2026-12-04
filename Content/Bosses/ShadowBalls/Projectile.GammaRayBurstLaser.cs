@@ -2,6 +2,7 @@ using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public static ATex LaserGradient { get; private set; }
         protected float timer;
         public List<Vector2> laserTrailPoints = new();
+        public PRTGroup group;
 
         public override void SetDefaults()
         {
@@ -46,7 +48,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             if (laserTrailPoints.Count < 2 || LaserWidth <= 0)
                 return false;
-            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center, laserTrailPoints[^1], 30 * WidthScale, ref Projectile.localAI[2]);
+            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center, laserTrailPoints[^1], 20 * WidthScale, ref Projectile.localAI[2]);
         }
 
         public override bool? CanDamage()
@@ -69,6 +71,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
 
             const float maxLaserWidth = 32 * WidthScale;
+            group ??= new PRTGroup();
 
             // 随本体转动，从 ai2 指定的正极或负极沿轴线向外发射。
             Projectile.rotation = owner.rotation + (PoleDirection *MathHelper.PiOver2);
@@ -78,22 +81,27 @@ namespace Coralite.Content.Bosses.ShadowBalls
             if (timer < 8)
                 LaserWidth += 50 * WidthScale / 8f;
             else if (timer < ShootTime - 45)
+            {
+                if (timer < ShootTime - 20)
+                    SpawnParticle();
                 LaserWidth = Helper.Lerp(LaserWidth, maxLaserWidth, 0.5f);
+            }
             else if (timer <= ShootTime)
                 LaserWidth = maxLaserWidth * (1 - Helper.SqrtEase((timer - ShootTime + 45) / 45));
             else
                 Projectile.Kill();
 
-            // 包括消退阶段在内，取点始终沿直线，不叠加正弦偏移。
+            // 包括消退阶段在内，取点始终沿直线
             UpdateCachesNormally(dir, Projectile.Center);
             timer++;
+            UpdateParticle();
         }
 
         public void UpdateCachesNormally(Vector2 dir, Vector2 originPos)
         {
             laserTrailPoints.Add(originPos);
 
-            for (int i = 1; i < 100; i++)
+            for (int i = 1; i < 120; i++)
             {
                 Vector2 currentPos = originPos + dir * i * 16;
                 if (Helper.PointInTile(currentPos))
@@ -112,6 +120,33 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 laserTrailPoints.Add(currentPos);
             }
         }
+
+        private void SpawnParticle()
+        {
+            float r = Projectile.rotation + Main.rand.NextFloat(-0.3f, 0.3f);
+
+            int type = Main.rand.NextFromList(0, 1, 2, 2, 2);
+            type = type switch
+            {
+                0 => PRTLoader.GetParticleID<SmallBlackBall>(),
+                1 => PRTLoader.GetParticleID<MiddleBlackBall>(),
+                _ => PRTLoader.GetParticleID<BigBlackBall>(),
+            };
+
+            group.NewParticle(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 10), (Projectile.rotation + Main.rand.NextFloat(-0.3f, 0.3f)).ToRotationVector2() * Main.rand.NextFloat(5f, 12f), type, Color.White, Scale: 1);
+        }
+
+        public void UpdateParticle()
+        {
+            if (group == null)
+                return;
+
+            group.Update();
+            Vector2 dir = Projectile.position - Projectile.oldPosition;
+            foreach (var p in group)
+                p.Position += dir;
+        }
+
 
         public void StopAttack()
         {
@@ -180,6 +215,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 return;
 
             DrawPrimitive(Main.spriteBatch);
+            group?.Draw(Main.spriteBatch);
 
             Texture2D mainTex = ModContent.Request<Texture2D>(AssetDirectory.NightmarePlantera + "Light").Value;
             Vector2 pos = laserTrailPoints[^1] - Main.screenPosition;

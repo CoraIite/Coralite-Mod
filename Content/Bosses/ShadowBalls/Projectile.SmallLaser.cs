@@ -86,8 +86,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
             else if (timer < (ShootTime - 12))
             {
-                if (timer<ShootTime-20)
-                SpawnParticle();
+                if (timer < ShootTime - 20)
+                    SpawnParticle();
 
                 LaserWidth = Helper.Lerp(LaserWidth, maxLaserWidth, 0.5f);
                 UpdateCachesNormally(dir, Projectile.Center);

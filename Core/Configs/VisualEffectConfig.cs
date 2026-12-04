@@ -47,6 +47,10 @@ namespace Coralite.Core.Configs
 
         public bool UseNightmareBossBar;
 
+        [Header("ShadowBall")]
+        [DefaultValue(true)]
+        public bool LunarContourEffect;
+
         [Header("SpecialWeapons")]
         [SeparatePage]
         [DefaultValue(true)]
@@ -75,6 +79,7 @@ namespace Coralite.Core.Configs
             VisualEffectSystem.UseNightmareSky = UseNightmareSky;
             VisualEffectSystem.UseNightmareBossBar = UseNightmareBossBar;
             VisualEffectSystem.HylianShieldScreenHighlight = HylianShieldScreenHighlight;
+            VisualEffectSystem.LunarContourEffect = LunarContourEffect;
             //VisualEffectSystem.ParticleCount = ParticleCount;
         }
     }
@@ -95,6 +100,7 @@ namespace Coralite.Core.Configs
         public static bool UseNightmareBossBar;
 
         public static bool HylianShieldScreenHighlight = true;
+        public static bool LunarContourEffect = true;
 
         //public static int ParticleCount = 1200;
     }

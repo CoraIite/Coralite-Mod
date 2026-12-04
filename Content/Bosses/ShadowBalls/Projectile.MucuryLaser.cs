@@ -80,6 +80,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
             else if (timer < (ShootTime - 12))
             {
+                SpawnParticle();
                 group ??= new PRTGroup();
 
                 if (timer < ShootTime - 30 && timer % 5 == 0)

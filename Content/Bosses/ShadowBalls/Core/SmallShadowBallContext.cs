@@ -77,7 +77,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         #endregion
 
-        /// <summary>决策点：权威端标记 <c>netUpdate</c>（客户端调用无效果）。</summary>
+        /// <summary>网络同步</summary>
         public void NetUpdate() => Net.NetUpdate(Npc);
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             Net.OnSnapshot(Npc, frameDelta);
         }
 
-        /// <summary>客户端：上一包带来了换态时，等新状态就位后把热字段收养进去。权威端无事可做。</summary>
+        /// <summary>客户端：上一包带来了换态时，等新状态就位后把热字段收养进去</summary>
         public void ConsumePendingHotAdopt()
         {
             if (!Hot.PendingAdopt)

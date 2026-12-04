@@ -147,17 +147,17 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         public override void LoadData(string preName, TagCompound tag)
         {
-            if (tag.TryGet(preName + nameof(CurrentLevel), out dynamic level))
+            if (tag.TryGet(preName + nameof(CurrentLevel), out string level))
             {
-                if (level is int b)
-                    CurrentLevel = OldVersionLoadLevel(b);
-                else if (level is string)
-                {
-                    if (MagikeLoader.NameToLevel.TryGetValue(tag.GetString(preName + nameof(CurrentLevel)), out ushort id))
-                        CurrentLevel = id;
-                    else
-                        CurrentLevel = NoneLevel.ID;
-                }
+                //if (level is int b)
+                //    CurrentLevel = OldVersionLoadLevel(b);
+                //else if (level is string)
+                //{
+                if (MagikeLoader.NameToLevel.TryGetValue(level/*tag.GetString(preName + nameof(CurrentLevel))*/, out ushort id))
+                    CurrentLevel = id;
+                else
+                    CurrentLevel = NoneLevel.ID;
+                //}
             }
 
             if (tag.TryGet(preName + nameof(ShowUpgradeUI), out bool value))
@@ -169,41 +169,41 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// </summary>
         /// <param name="oldVersionLevel"></param>
         /// <returns></returns>
-        private static ushort OldVersionLoadLevel(int oldVersionLevel)
-        {
-            return oldVersionLevel switch
-            {
-                1 => CoraliteContent.MagikeLevelType<CrystalLevel>(),
-                2 => CoraliteContent.MagikeLevelType<GlistentLevel>(),
-                3 => CoraliteContent.MagikeLevelType<CrimsonLevel>(),
-                4 => CoraliteContent.MagikeLevelType<CorruptionLevel>(),
-                5 => CoraliteContent.MagikeLevelType<IcicleLevel>(),
-                6 => CoraliteContent.MagikeLevelType<ShadowLevel>(),
-                7 => CoraliteContent.MagikeLevelType<BrilliantLevel>(),
-                8 => CoraliteContent.MagikeLevelType<HallowLevel>(),
-                9 => CoraliteContent.MagikeLevelType<SoulLevel>(),
-                10 => CoraliteContent.MagikeLevelType<FeatherLevel>(),
-                11 => CoraliteContent.MagikeLevelType<HolyLightLevel>(),
-                12 => CoraliteContent.MagikeLevelType<SplendorLevel>(),
-                13 => CoraliteContent.MagikeLevelType<InfinityLevel>(),
-                14 => CoraliteContent.MagikeLevelType<SeashoreLevel>(),
-                15 => CoraliteContent.MagikeLevelType<EiderdownLevel>(),
-                16 => CoraliteContent.MagikeLevelType<RedJadeLevel>(),
-                17 => CoraliteContent.MagikeLevelType<EmperorLevel>(),
-                18 => CoraliteContent.MagikeLevelType<BeeswaxLevel>(),
-                19 => CoraliteContent.MagikeLevelType<HellstoneLevel>(),
-                20 => CoraliteContent.MagikeLevelType<BoneLevel>(),
-                21 => CoraliteContent.MagikeLevelType<QuicksandLevel>(),
-                22 => CoraliteContent.MagikeLevelType<PelagicLevel>(),
-                23 => CoraliteContent.MagikeLevelType<FlightLevel>(),
-                24 => CoraliteContent.MagikeLevelType<ForbiddenLevel>(),
-                25 => CoraliteContent.MagikeLevelType<FrostLevel>(),
-                26 => CoraliteContent.MagikeLevelType<BloodJadeLevel>(),
-                27 => CoraliteContent.MagikeLevelType<EternalFlameLevel>(),
-                28 => CoraliteContent.MagikeLevelType<ShroomiteLevel>(),
-                _ => CoraliteContent.MagikeLevelType<NoneLevel>()
-            };
-        }
+        //private static ushort OldVersionLoadLevel(int oldVersionLevel)
+        //{
+        //    return oldVersionLevel switch
+        //    {
+        //        1 => CoraliteContent.MagikeLevelType<CrystalLevel>(),
+        //        2 => CoraliteContent.MagikeLevelType<GlistentLevel>(),
+        //        3 => CoraliteContent.MagikeLevelType<CrimsonLevel>(),
+        //        4 => CoraliteContent.MagikeLevelType<CorruptionLevel>(),
+        //        5 => CoraliteContent.MagikeLevelType<IcicleLevel>(),
+        //        6 => CoraliteContent.MagikeLevelType<ShadowLevel>(),
+        //        7 => CoraliteContent.MagikeLevelType<BrilliantLevel>(),
+        //        8 => CoraliteContent.MagikeLevelType<HallowLevel>(),
+        //        9 => CoraliteContent.MagikeLevelType<SoulLevel>(),
+        //        10 => CoraliteContent.MagikeLevelType<FeatherLevel>(),
+        //        11 => CoraliteContent.MagikeLevelType<HolyLightLevel>(),
+        //        12 => CoraliteContent.MagikeLevelType<SplendorLevel>(),
+        //        13 => CoraliteContent.MagikeLevelType<InfinityLevel>(),
+        //        14 => CoraliteContent.MagikeLevelType<SeashoreLevel>(),
+        //        15 => CoraliteContent.MagikeLevelType<EiderdownLevel>(),
+        //        16 => CoraliteContent.MagikeLevelType<RedJadeLevel>(),
+        //        17 => CoraliteContent.MagikeLevelType<EmperorLevel>(),
+        //        18 => CoraliteContent.MagikeLevelType<BeeswaxLevel>(),
+        //        19 => CoraliteContent.MagikeLevelType<HellstoneLevel>(),
+        //        20 => CoraliteContent.MagikeLevelType<BoneLevel>(),
+        //        21 => CoraliteContent.MagikeLevelType<QuicksandLevel>(),
+        //        22 => CoraliteContent.MagikeLevelType<PelagicLevel>(),
+        //        23 => CoraliteContent.MagikeLevelType<FlightLevel>(),
+        //        24 => CoraliteContent.MagikeLevelType<ForbiddenLevel>(),
+        //        25 => CoraliteContent.MagikeLevelType<FrostLevel>(),
+        //        26 => CoraliteContent.MagikeLevelType<BloodJadeLevel>(),
+        //        27 => CoraliteContent.MagikeLevelType<EternalFlameLevel>(),
+        //        28 => CoraliteContent.MagikeLevelType<ShroomiteLevel>(),
+        //        _ => CoraliteContent.MagikeLevelType<NoneLevel>()
+        //    };
+        //}
 
         #endregion
 
