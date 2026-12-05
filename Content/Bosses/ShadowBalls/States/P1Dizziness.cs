@@ -2,6 +2,7 @@
 using Coralite.Content.Particles;
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using InnoVault.StateMachines;
 using Terraria;
 
@@ -42,8 +43,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         {
             ctx.SetVelocitySlowDown(0.95f);
             ctx.CoreOffset_BackToCenter(0.1f);
+            ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 1, 0.15f);
 
-            if (Timer== DizzyTime)
+            if (Timer == DizzyTime)
             {
                 ctx.Boss.SwitchLockState(ShadowBall.LockStates.Normal);
                 return;
@@ -73,6 +75,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 float r = Main.rand.NextFloat(MathHelper.TwoPi);
                 Vector2 dir = r.ToRotationVector2();
                 ctx.SpawnMucuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
+
+                dir = dir.RotateByRandom(-0.2f, 0.2f);
+                PRTLoader.NewParticle<LiquidTrailParticle>(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), dir * Main.rand.NextFloat(3, 5), Color.Silver, Main.rand.NextFloat(1, 1.5f));
             }
         }
 

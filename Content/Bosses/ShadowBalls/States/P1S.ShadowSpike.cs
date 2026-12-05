@@ -93,7 +93,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp(-MathHelper.PiOver2, 0.15f);
 
                     ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation+MathHelper.PiOver2, 0.15f);
-                    ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 20,0.2f);
+                    ctx.LockDistanceLerpTo(20, 0.2f);
 
                     if (Timer > ctx.LaserChannelTime())
                     {
@@ -105,9 +105,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
 
                     if (Timer<16)
-                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 60, 0.3f);
-                    else
-                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 40, 0.08f);
+                        ctx.LockDistanceLerpTo(60, 0.3f);
+                    else 
+                        ctx.LockDistanceLerpTo(40, 0.08f);
 
                     if (Timer > laserTime + 16)
                     {
@@ -136,7 +136,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp((owner.Target.Center - owner.NPC.Center).ToRotation(), 0.15f);
 
                         ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
-                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 40, 0.2f);
+                        ctx.LockDistanceLerpTo(40, 0.2f);
 
                         ball.zDepth = Helper.Lerp(ball.zDepth, 1f, f);
 
@@ -151,7 +151,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Channel2:
                     ctx.Npc.velocity *= 0.9f;
                     ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
-                    ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 20, 0.2f);
+                    ctx.LockDistanceLerpTo(20, 0.2f);
 
                     if (Timer < 5)
                         ctx.Npc.rotation = ctx.Npc.rotation.AngleTowards(
@@ -162,9 +162,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.ShootLaser2:
                     if (Timer < 16)
-                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 60, 0.3f);
-                    else
-                        ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 40, 0.08f);
+                        ctx.LockDistanceLerpTo(60, 0.3f);
+                    else 
+                        ctx.LockDistanceLerpTo(40, 0.08f);
 
                     if (Timer > laserTime + 16)
                         SwitchBeat(ctx, (int)Beat.Over);

@@ -43,12 +43,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             if ((Beat)BeatIndex == Beat.Attack)
             {
                 radius = 180 - 50 * Helper.X2Ease(Timer / (ctx.LaserChannelTime() + 30));
-                ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 50, 0.2f);
+                ctx.LockDistanceLerpTo(50, 0.2f);
             }
             else if ((Beat)BeatIndex == Beat.Over)
             {
                 radius = 180 - 50;
-                ctx.Ball.LockDistance = Helper.Lerp(ctx.Ball.LockDistance, 20, 0.2f);
+                ctx.LockDistanceLerpTo(20, 0.2f);
             }
 
             Vector2 targetPos = owner.NPC.Center + ctx.Ball.Rotate3D(ctx.Ball.selfIndex / (float)count,

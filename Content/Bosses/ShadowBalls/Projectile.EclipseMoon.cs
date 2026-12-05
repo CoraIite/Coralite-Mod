@@ -1,9 +1,11 @@
 using Coralite.Content.Items.AlchorthentSeries;
+using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Configs;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
@@ -45,7 +47,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
         if (Main.dedServ)
             return;
 
-        // 单位圆通过SetScale控制实际半径。
+        // 单位圆通过SetScale控制实际半径
         circle = new LineDrawer([
             new LineDrawer.WarpLine(Vector2.UnitX, 64,
                 factor => (factor * MathHelper.TwoPi).ToRotationVector2(),CoraliteAssets.Laser.MultLinesSPA)
@@ -72,22 +74,24 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
 
     public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
     {
-        Vector2 closest = new(
-            MathHelper.Clamp(Projectile.Center.X, targetHitbox.Left, targetHitbox.Right),
-            MathHelper.Clamp(Projectile.Center.Y, targetHitbox.Top, targetHitbox.Bottom));
-        return Vector2.DistanceSquared(Projectile.Center, closest) <= CircleRadius * CircleRadius;
+        return Vector2.DistanceSquared(Projectile.Center, targetHitbox.Center.ToVector2()) <= CircleRadius * CircleRadius;
     }
     public override bool ShouldUpdatePosition() => false;
 
     public override void AI()
     {
         Projectile.rotation = Projectile.velocity.ToRotation();
-        const int AttackTime = 40;
-        CircleExpandTime = 15;
+        const int AttackTime = 60;
         switch (State)
         {
             case 0:
                 Timer++;
+                if (Timer % 3 == 0)
+                {
+                    var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + Main.rand.NextVector2Circular(CircleRadius, CircleRadius), Vector2.Zero, Coralite.ShadowPurple*0.5f, Main.rand.NextFloat(0.4f, 1));
+                    p.maxTime = Main.rand.Next(16, 32);
+                    p.Rotation = MathHelper.PiOver4;
+                }
                 if (Timer >= StarFlashTime)
                 {
                     State = 1;
@@ -97,6 +101,13 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
                 break;
             case 1:
                 Timer++;
+                if (Timer % 5 == 0)
+                {
+                    var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + Main.rand.NextVector2Circular(CircleRadius, CircleRadius), Vector2.Zero, Coralite.ShadowPurple * 0.5f, Main.rand.NextFloat(0.4f, 1));
+                    p.maxTime = Main.rand.Next(16, 32);
+                    p.Rotation = MathHelper.PiOver4;
+                }
+
                 circle?.SetScale(CircleRadius * Helper.SqrtEase(MathHelper.Clamp(Timer / CircleExpandTime, 0, 1)));
                 if (Timer >= CircleExpandTime)
                 {
@@ -225,7 +236,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
             effect.Parameters["uContourColorCenter"].SetValue(Color.White.ToVector3());
             effect.Parameters["uContourColorEdge"].SetValue(Coralite.ShadowPurple.ToVector3());
             effect.Parameters["uContourOpacity"].SetValue(fade*0.8f);
-            effect.Parameters["uNoiseScale"].SetValue(1.5f);
+            effect.Parameters["uNoiseScale"].SetValue(1.3f);
             effect.Parameters["uContourLevels"].SetValue(5f);
             effect.Parameters["uLineWidth"].SetValue(3f);
             effect.CurrentTechnique.Passes[0].Apply();

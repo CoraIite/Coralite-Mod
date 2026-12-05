@@ -135,7 +135,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             if (VaultUtils.isClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
-            Lighting.AddLight(NPC.Center, SmallShadowBallDirector.SelfLight);
+            Lighting.AddLight(NPC.Center, new Vector3(0.5f, 0.4f, 0.6f));
 
             StateMachine.Update();
             AiContext.ConsumePendingHotAdopt();
@@ -1103,7 +1103,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             vector3D = Vector3.Transform(vector3D, Matrix.CreateRotationZ(xyRot));
 
             //将3维向量投影到二维
-            float k1 = -SmallShadowBallDirector.ProjectionDepth / (vector3D.Z - SmallShadowBallDirector.ProjectionDepth);
+            float k1 = -1000f / (vector3D.Z - 1000f);
             Vector2 targetCenter = k1 * new Vector2(vector3D.X, vector3D.Y) * radius;
 
             float targetZ = vector3D.Z * radius;

@@ -22,8 +22,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             Over,
         }
 
-        /// <summary>循环次数（普通/专家/大师/FTW）</summary>
-        public static int EclipseLoopCount() => Helper.ScaleValueForDiffMode(3, 3, 4, 5);
+        /// <summary>循环次数</summary>
+        public static int EclipseLoopCount() => Helper.ScaleValueForDiffMode(3, 4, 5, 6);
 
         public override ShadowBallStates StateIndex => ShadowBallStates.LunarEclipse;
 
@@ -121,11 +121,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
 
                     ctx.SetVelocityLetItGo();
-                    if (Timer >= 120)
+                    if (Timer >= 70)
                     {
                         SwitchBeat(ctx, (int)Beat.Check);
                     }
-
                     break;
                 case Beat.Check:
                     ctx.Boss.LayerAlpha = 1;
@@ -146,7 +145,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
 
                     break;
-
                 case Beat.Over:
                     ctx.SetVelocityLetItGo();
                     ctx.Boss.CommonShellBreath(2);

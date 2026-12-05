@@ -12,9 +12,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
     {
         private enum Beat
         {
-            /// <summary>被吸到本体身前蓄力。</summary>
+            /// <summary>被吸到本体身前蓄力</summary>
             WaitAndMove,
-            /// <summary>射出去，沿途留月相。</summary>
+            /// <summary>射出去，沿途留月相。/summary>
             ShootEclipse,
             /// <summary>减速</summary>
             SlowDown,
@@ -37,22 +37,24 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         const float moveTime = 20;
                         const int waitTime = 40;
 
-                        // 持续朝"本体中心 + 本体朝向 × 100"插值，插值量随时间爬满。
+                        //移动到发射位置
                         float lerpAmount = MathHelper.Min(Timer / moveTime, 1f);
                         Vector2 targetCenter = owner.NPC.Center
-                            + (owner.NPC.rotation.ToRotationVector2() * SmallShadowBallDirector.EclipseHoldDistance);
+                            + (owner.NPC.rotation.ToRotationVector2() * 90f);
                         ctx.Npc.Center = Vector2.Lerp(ctx.Npc.Center, targetCenter, lerpAmount);
+                        ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp((ctx.Npc.Center-owner.NPC.Center).ToRotation(),0.1f);
+                        ctx.LockDistanceLerpTo(20, 0.2f);
+
+                        ctx.Ball.zDepth = Helper.Lerp(ctx.Ball.zDepth, 1, 0.1f);
 
                         if (Timer >= waitTime)
                         {
-                            ctx.Hot[BossSlots.A] = owner.NPC.rotation;
-                            ctx.Npc.velocity = ctx.Hot[BossSlots.A].ToRotationVector2() * minShootSpeed;
+                            ctx.Recorder1 = owner.NPC.rotation;
+                            ctx.Npc.velocity = ctx.Recorder1.ToRotationVector2() * minShootSpeed;
                             SwitchBeat(ctx, (int)Beat.ShootEclipse);
                         }
                     }
-
                     break;
-
                 case Beat.ShootEclipse:
                     const int SpawnTime = 3;
                     const int SpawnCount = 9;
@@ -63,7 +65,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         MathHelper.Clamp(MathF.Sin(p * MathHelper.Pi), 0, 1));
 
                     //速度渐变
-                    ctx.Npc.velocity = ctx.Hot[BossSlots.A].ToRotationVector2() * speed;
+                    ctx.Npc.velocity = ctx.Recorder1.ToRotationVector2() * speed;
 
                     if (Timer > 0
                         && Timer <= SpawnCount * SpawnTime
@@ -75,31 +77,33 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             Helper.GetProjDamage(50, 60, 80), 0, owner.NPC.target, ai0: eclipseType, ai2: (speed-4) * 3 / 2);
                     }
 
+                    ctx.Ball.LockDistance = 20 + 40 * Helper.SinEase(Timer / (float)(SpawnCount * SpawnTime));
+
+
                     if (Timer >= SpawnCount * SpawnTime)
                     {
                         SwitchBeat(ctx, (int)Beat.SlowDown);
                     }
 
                     break;
-
                 case Beat.SlowDown:
-                    ctx.Npc.velocity *= 0.8f;
-                    if (Timer >= 120)
+                    ctx.Ball.lockRotation += 0.4f*Helper.SinEase(Timer / 40f);
+                    ctx.CommonLockDistance(Timer);
+                    ctx.Npc.velocity *= 0.9f;
+                    if (Timer >= 40)
                     {
                         SwitchBeat(ctx, (int)Beat.Over);
                     }
 
                     break;
-
                 case Beat.Over:
-
                     break;
             }
         }
 
         protected override IVaultState<SmallShadowBallContext> AuthorityUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
         {
-            if ((Beat)BeatIndex==Beat.Over)
+            if ((Beat)BeatIndex == Beat.Over)
                 return EndAttack();
             return null;
         }

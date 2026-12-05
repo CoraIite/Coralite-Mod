@@ -137,6 +137,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         public void CommonLockDistance(int timer)
             => Ball.LockDistance = Helper.Lerp(Ball.LockDistance, 40 + MathF.Sin(Ball.selfIndex / (float)Ball.totalBalls * MathHelper.TwoPi + timer * 0.1f) * 10, 0.25f);
+
+        public void LockDistanceLerpTo(float target, float f)
+            => Ball.LockDistance = Helper.Lerp(Ball.LockDistance, target, f);
     }
 
     /// <summary>

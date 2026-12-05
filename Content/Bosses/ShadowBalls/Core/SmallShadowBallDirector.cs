@@ -3,134 +3,17 @@ using Coralite.Helpers;
 namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
     /// <summary>
-    /// 小影子球唯一数字出口。旧行号对应重构前的 <c>P1S.*.cs</c>。<br/>
-    /// 影刺 / 旋转激光共用的三个时长留在 <see cref="ShadowBallDirector"/>（本体的招式节拍由本体定，小球只是跟着走）。
+    /// 一些常量
     /// </summary>
     internal static class SmallShadowBallDirector
     {
         #region 全局
-
-        /// <summary>自发光颜色（暗紫）。沿用旧值 SmallShadowBall.cs:141。</summary>
-        public static readonly Vector3 SelfLight = new Vector3(0.5f, 0.4f, 0.6f);
-
-        /// <summary>
-        /// 状态超时兜底帧数。任何招式卡住超过这个时长一律回待机（D2）。
-        /// 取 900 = 15 秒：最长的小球招式是星轨的 225 帧与旋转激光的两轮（约 500 帧），留了近一倍余量。
-        /// </summary>
-        public const int StateTimeoutFrames = 60 * 15;
-
-        /// <summary>招式中通用趋近移动的目标速度与默认插值。沿用旧值 SmallShadowBall.cs:1159-1163。</summary>
-        public const float MoveToSpeed = 18f;
-        public const float MoveToLerp = 0.12f;
-        public const float MoveToRotationLerp = 0.15f;
-
-        /// <summary>预警线的长度（40 格）。沿用旧值 P1S.ShadowSpike.cs:55 / P1S.RollingLaser.cs:33。</summary>
+        /// <summary>预警线的长度（40 格）</summary>
         public const float AimLineLength = 16 * 40;
 
         #endregion
 
-
-        #region 待机 Idle
-
-        /// <summary>环绕半径 = 基数 + 小球总数 × 每球增量。沿用旧值 P1S.Idle.cs:60。</summary>
-        public const float IdleRadiusBase = 120f;
-        public const float IdleRadiusPerBall = 4f;
-
-        /// <summary>透视投影的视距（把三维环绕压回二维）。沿用旧值 P1S.Idle.cs:103。</summary>
-        public const float ProjectionDepth = 1000f;
-
-        #endregion
-
-        #region 影之公转 Revolution
-
-        /// <summary>环绕半径的取样区间：以"本体到玩家"的距离为基准夹在这两个值之间。沿用旧值 P1S.Revolution.cs:19-20。</summary>
-        public const float RevolutionRadiusMin = 160f;
-        public const float RevolutionRadiusMax = 500f;
-
-        /// <summary>层间距与半径下限。沿用旧值 P1S.Revolution.cs:26。</summary>
-        public const float RevolutionRingGap = 70f;
-        public const float RevolutionRadiusFloor = 120f;
-
-        /// <summary>环绕角速度：基数 + 奇偶索引增量；再加上按索引错开的初相。沿用旧值 P1S.Revolution.cs:27-28。</summary>
-        public const float RevolutionSpinBase = 0.012f;
-        public const float RevolutionSpinOddGain = 0.004f;
-        public const float RevolutionPhasePerIndex = 1.73f;
-
-        /// <summary>环绕时的趋近插值。沿用旧值 P1S.Revolution.cs:29。</summary>
-        public const float RevolutionMoveLerp = 0.08f;
-
-        /// <summary>抛影子弹幕：起始帧、间隔、初速比例与存活参数 ai0。沿用旧值 P1S.Revolution.cs:32-35。</summary>
-        public const int RevolutionShootStart = 90;
-        public const int RevolutionShootInterval = 45;
-        public const float RevolutionShadowSpeedScale = 0.15f;
-        public const float RevolutionShadowLife = 80f;
-
-        /// <summary>整招时长。沿用旧值 P1S.Revolution.cs:37。</summary>
-        public const int RevolutionFrames = 300;
-
-        /// <summary>小球抛出的影子弹幕伤害（普通/专家/大师/FTW）。沿用旧值 P1S.Revolution.cs:34。</summary>
-        public static int RevolutionShadowDamage() => Helper.ScaleValueForDiffMode(18, 26, 34, 42);
-
-        #endregion
-
-        #region 星轨 Starline
-
-        /// <summary>轨道中心在本体上方多少、环半径多大。沿用旧值 P1S.Starline.cs:27。</summary>
-        public const float StarlineOrbitHeight = 190f;
-        public const float StarlineOrbitRadius = 150f;
-
-        /// <summary>移动到轨道位的时长。沿用旧值 P1S.Starline.cs:36。</summary>
-        public const int StarlineMoveFrames = 55;
-
-        /// <summary>发射段的速度衰减与朝向插值。沿用旧值 P1S.Starline.cs:46,48。</summary>
-        public const float StarlineFireDamp = 0.82f;
-        public const float StarlineFireRotLerp = 0.1f;
-
-        /// <summary>依次发射的基础延迟与每个索引的错开量。沿用旧值 P1S.Starline.cs:52。</summary>
-        public const int StarlineFireDelay = 45;
-        public const int StarlineFireStagger = 8;
-
-        /// <summary>激光持续帧数（写进弹幕 ai1）。沿用旧值 P1S.Starline.cs:56。</summary>
-        public const float StarlineLaserTime = 32f;
-
-        /// <summary>整招时长。沿用旧值 P1S.Starline.cs:58。</summary>
-        public const int StarlineFrames = 225;
-
-        #endregion
-
-        #region 月食 LunarEclipse
-
-        /// <summary>贴到本体身前的距离与贴位插值的爬坡时长。沿用旧值 P1S.LunarEclipse.cs:25-26。</summary>
-        public const float EclipseHoldDistance = 100f;
-
-
-        /// <summary>留圆环弹幕的间隔。沿用旧值 P1S.LunarEclipse.cs:73。</summary>
-        public const int EclipseRingInterval = 30;
-
-        #endregion
-
-        #region 照影 ShadowShoot
-
-        /// <summary>聚拢到本体周围的半径与移动时长。沿用旧值 P1S.ShadowShoot.cs:17,25。</summary>
-        public const float ShadowShootGatherRadius = 105f;
-        public const int ShadowShootMoveFrames = 55;
-
-        /// <summary>发射段的速度衰减、起始帧、错开周期与散列模数。沿用旧值 P1S.ShadowShoot.cs:34,36。</summary>
-        public const float ShadowShootDamp = 0.84f;
-        public const int ShadowShootStart = 10;
-        public const int ShadowShootInterval = 38;
-        public const int ShadowShootStaggerMod = 5;
-
-        /// <summary>影子导弹初速与整招时长。沿用旧值 P1S.ShadowShoot.cs:37,41。</summary>
-        public const float ShadowShootMissileSpeed = 7f;
-        public const int ShadowShootFrames = 165;
-
-        /// <summary>影子导弹伤害（普通/专家/大师/FTW）。沿用旧值 P1S.ShadowShoot.cs:39。</summary>
-        public static int ShadowShootMissileDamage() => Helper.ScaleValueForDiffMode(22, 32, 42, 52);
-
-        #endregion
-
-        /// <summary>小球激光伤害（普通/专家/大师/FTW）。沿用旧值 P1S.ShadowSpike.cs:77。</summary>
+        /// <summary>小球激光伤害</summary>
         public static int SpikeLaserDamage() => Helper.ScaleValueForDiffMode(30, 50, 40, 40);
     }
 }

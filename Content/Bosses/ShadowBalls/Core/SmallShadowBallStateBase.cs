@@ -54,7 +54,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public int BeatIndex { get; set; }
 
         /// <summary>超时兜底帧数。</summary>
-        protected virtual int TimeoutFrames => SmallShadowBallDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 60*15;
 
         public int SmallLaserDamage()
             => Helper.ScaleValueForDiffMode(25, 35, 45, 55);
@@ -135,7 +135,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             BeatIndex = (int)ctx.Hot[BossSlots.Beat];
         }
 
-        /// <summary>计时器收养带容差；口径与基座 <c>CoraliteBossState.AdoptTimer</c> 一致。</summary>
+        /// <summary>计时器收养带容差</summary>
         protected static int AdoptTimer(int local, float synced, int tolerance = CoraliteBossContext.TimerAdoptTolerance)
         {
             int server = (int)synced;
@@ -147,20 +147,5 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         protected static IVaultState<SmallShadowBallContext> EndAttack()
             => Create(SmallShadowBallStates.Idle);
-
-        /// <summary>
-        /// 招式中使用的简易趋近移动（两端同跑）。旧 <c>SmallShadowBall.MoveToAttackPosition</c>（SmallShadowBall.cs:1157-1164）。
-        /// </summary>
-        protected static void MoveToAttackPosition(SmallShadowBallContext ctx, Vector2 target, float amount = SmallShadowBallDirector.MoveToLerp)
-        {
-            NPC npc = ctx.Npc;
-            npc.velocity = Vector2.Lerp(npc.velocity,
-                (target - npc.Center).SafeNormalize(Vector2.Zero) * SmallShadowBallDirector.MoveToSpeed, amount);
-
-            if (npc.velocity.LengthSquared() > 0.01f)
-            {
-                npc.rotation = npc.rotation.AngleLerp(npc.velocity.ToRotation(), SmallShadowBallDirector.MoveToRotationLerp);
-            }
-        }
     }
 }
