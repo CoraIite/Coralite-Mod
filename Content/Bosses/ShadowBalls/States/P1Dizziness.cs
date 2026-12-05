@@ -76,14 +76,19 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 Vector2 dir = r.ToRotationVector2();
                 ctx.SpawnMucuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
 
-                dir = dir.RotateByRandom(-0.2f, 0.2f);
-                PRTLoader.NewParticle<LiquidTrailParticle>(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), dir * Main.rand.NextFloat(3, 5), Color.Silver, Main.rand.NextFloat(1, 1.5f));
+                for (int i = 0; i < 3; i++)
+                {
+                    dir = dir.RotateByRandom(-0.2f, 0.2f);
+                    LiquidTrailParticle p = LiquidTrailParticle.Spawn(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), dir * Main.rand.NextFloat(3, 6), Color.Silver, Main.rand.NextFloat(0.05f, 0.15f), Color.Transparent);
+
+                    p?.velYAdd = 0.3f;
+                }
             }
         }
 
         protected override IVaultState<ShadowBallContext> AuthorityUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
-            if (Timer==DizzyTime-2)
+            if (Timer == DizzyTime - 2)
             {
                 if (ctx.Hot[BossSlots.H] > 1)
                     return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1ToP2Exchange);

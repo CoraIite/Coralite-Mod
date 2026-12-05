@@ -40,7 +40,7 @@ namespace Coralite.Content.Particles
             if (Color.A < 2)
                 active = false;
 
-            if (Opacity < oldPositions.Length)
+            if (oldPositions!=null&&Opacity < oldPositions.Length)
             {
                 int length = oldPositions.Length;
                 for (int i = 0; i < length; i++)

@@ -44,9 +44,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             {
                 case Beat.Shaking:
                     {
-                        if (Timer==1)//聚焦
+                        if (Timer == 1)//聚焦
                         {
-                            if (!VaultUtils.isServer && Vector2.Distance(Main.LocalPlayer.Center, ctx.Npc.Center)<16*80)
+                            if (!VaultUtils.isServer && Vector2.Distance(Main.LocalPlayer.Center, ctx.Npc.Center) < 16 * 80)
                             {
                                 Main.instance.CameraModifiers.Add(new FocusModifyer(ctx.Npc.Center, "ShadowBallFocus", 30, 80 + 50));
                             }
@@ -57,15 +57,15 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         float f = Timer / (30f + 80f);
 
                         //随机震动
-                        ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 4, 0.1f);
+                        ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 8, 0.2f);
                         if (Timer % 4 == 0)
                             ctx.CoreOffsetAngle = Main.rand.NextFloat(MathHelper.TwoPi);
-                        ctx.CoreOffset_AngledTo(0.2f);
+                        ctx.CoreOffset_AngledTo(0.25f);
 
                         if (Timer < 80)
                             ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 0.6f, Timer / 80f);
                         else
-                            ctx.Boss.LockDistancePercent = Helper.Lerp(0.6f, 1.5f, (Timer - 80f) / 30f);
+                            ctx.Boss.LockDistancePercent = Helper.Lerp(0.6f, 2f, (Timer - 80f) / 15f);
 
                         ctx.Boss.LayerAlpha = 1 - Helper.SqrtEase(f);
 
@@ -76,13 +76,18 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             ctx.SpawnMucuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
                         }
 
-                        if (Timer > 30 + 80)
+                        if (Timer > 15 + 80)
                         {
                             ctx.Boss.P2Draw = true;
                             ctx.Boss.LayerAlpha = 0;
                             //锁环生成石块
                             foreach (var shadowLock in ctx.Boss.shadowLocks)
                                 shadowLock.SpawnGore(ctx.Boss);
+
+                            ctx.Boss.InitP2Locks();
+                            ctx.Boss.SwitchLockState(ShadowBall.LockStates.OnSpawn);
+                            ctx.Boss.LockLerpPercent = 1;
+                            ctx.Boss.LockDistancePercent = 2;
 
                             //生成粒子
                             for (int i = 0; i < 8; i++)
@@ -99,13 +104,23 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     float f2=Timer/45f;
                     ctx.Npc.rotation += Helper.SinEase(f2) * 0.1f;
                     ctx.Boss.LayerAlpha = f2;
-                    if (Timer<15f)
+
+                    if (Timer < 15f)
                     {
                         ctx.CoreOffsetRadius = Helper.Lerp(0, 40, Helper.SqrtEase(Timer / 15f));
                     }
                     else
                     {
-                        ctx.CoreOffsetRadius = Helper.Lerp(40, 20, Helper.BezierEase((Timer - 15) / 30f));
+                        float f3 = (Timer - 15) / 30f;
+
+                        int t = Timer - 15;
+                        ctx.Boss.LockLerpPercent = 1;
+                        ctx.Boss.LockDistancePercent = 2 - 1 * Helper.X2Ease(f3);
+
+                        if (ctx.Boss.shadowLocks.IndexInRange(t))
+                            ctx.Boss.shadowLocks[t].Skip = false;
+
+                        ctx.CoreOffsetRadius = Helper.Lerp(40, 20, Helper.BezierEase(f3));
                     }
 
                     ctx.CoreOffset_AngledTo_P2(0.2f);
@@ -115,6 +130,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         Vector2 center = ctx.Npc.Center;
                         ctx.Npc.width = ctx.Npc.height = 40;
                         ctx.Npc.Center = center;
+                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.Normal, false);
                         SwitchBeat(ctx, (int)Beat.Over);
                     }
 
@@ -143,9 +159,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     return null;
                 case Beat.Over:
-                    return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P2Test);
+                    //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P2Test);
 
-                    //return ShadowBallHubState.EndAttack(ctx);
+                    return EndAttack(ctx);
             }
         }
     }
