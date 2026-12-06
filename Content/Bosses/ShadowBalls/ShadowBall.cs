@@ -140,6 +140,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
             for (int i = 0; i < 5; i++)
                 GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.ShadowBalls + "ShadowLockGore_" + i);
 
+            for (int i = 0; i < 6; i++)
+                GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.ShadowBalls + "ShadowLockGoreP2_" + i);
+
+            for (int i = 0; i < 4; i++)
+                GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.ShadowBalls + "BallGore_" + i);
+
             phase2HeadSlot = Mod.AddBossHeadTexture(AssetDirectory.ShadowBalls + "Phase2Head", -1);
         }
 
@@ -197,16 +203,32 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override bool CheckDead()
         {
-            //if ((int)State != (int)AIStates.onKillAnim)
-            //{
-            //    State = (int)AIStates.onKillAnim;
-            //    Timer = 0;
-            //    NPC.dontTakeDamage = true;
-            //    NPC.life = 1;
-            //    return false;
-            //}
+            if (StateMachine == null || CurrentStateId == (int)ShadowBallStates.OnKillAnmi)
+                return true;
 
-            return true;
+            NPC.dontTakeDamage = true;
+            NPC.life = 1;
+
+            if (!VaultUtils.isClient)
+            {
+                StateMachine.ChangeState((int)ShadowBallStates.OnKillAnmi);
+                AiContext.NetUpdate();
+
+                NPC.netUpdate = true;
+            }
+
+            return false;
+        }
+
+        public override bool SpecialOnKill()
+        {
+            if (!VaultUtils.isServer)
+            {
+                for (int i = 0; i < 4; i++)
+                    Gore.NewGoreDirect(NPC.GetSource_FromAI(), NPC.Center, Helper.NextVec2Dir(6, 14), Mod.Find<ModGore>($"BallGore_{i}").Type);
+            }
+
+            return base.SpecialOnKill();
         }
 
         public override void HitEffect(NPC.HitInfo hit)
@@ -239,13 +261,14 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            //npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<BabyIceDragonRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<ShadowBallRelic>()));
             npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<ShadowBallBossBag>()));
             //npcLoot.Add(ItemDropRule.Common(ItemType<BabyIceDragonTrophy>(), 10));
 
-            //LeadingConditionRule notExpertRule = new LeadingConditionRule(new Conditions.NotExpert());
-            //notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<IcicleCrystal>(), 1, 3, 5));
-            //npcLoot.Add(notExpertRule);
+            LeadingConditionRule notExpertRule = new LeadingConditionRule(new Conditions.NotExpert());
+            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 3,5));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 12,20));
+            npcLoot.Add(notExpertRule);
         }
 
         public override bool? DrawHealthBar(byte hbPosition, ref float scale, ref Vector2 position)
@@ -294,21 +317,29 @@ namespace Coralite.Content.Bosses.ShadowBalls
             if (VaultUtils.isClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
+            Lighting.AddLight(NPC.Center, new Vector3(1f, 0.5f, 1.8f));
+
             if (!FindTarget())
             {
-                // 脱战：白天且没有活着的目标时缓缓下沉离场（两端同算的运动数学，不经状态机）。
-                NPC.EncourageDespawn(ShadowBallDirector.DespawnEncourageFrames);
+                //脱战
+                NPC.EncourageDespawn(10);
                 NPC.dontTakeDamage = true;
-                NPC.velocity.Y += ShadowBallDirector.DespawnGravity;
+                NPC.velocity.X*= 0.9f;
+                if (NPC.velocity.Y > -10)
+                    NPC.velocity.Y -= 0.25f;
+
+                if (LockState != LockStates.Normal)
+                {
+                    SwitchLockState(LockStates.Normal);
+                }
 
                 if (VaultUtils.isClient)
                     AiContext.Net.EndClientFrame(NPC);
+
                 return;
             }
 
-            Lighting.AddLight(NPC.Center, ShadowBallDirector.SelfLight);
-
-            GetSmallBalls();
+            GetSmallBalls(false);
 
             AiContext.BeginFrameDefaults();
 
@@ -316,19 +347,17 @@ namespace Coralite.Content.Bosses.ShadowBalls
             AiContext.ConsumePendingHotAdopt();
 
             SetVelocityAndRotation();
-
             UpdateSharedVisuals();
 
             if (VaultUtils.isClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 
-        /// <summary>目标与脱战判定照旧；返回 false 表示该离场</summary>
+        /// <summary>脱战</summary>
         private bool FindTarget()
         {
             if (NPC.target < 0 || NPC.target == 255 || Target.dead || !Target.active || Main.dayTime)
             {
-                // 丢失目标：重新索敌后继续当前招式（保留阶段不变，避免顶层状态被强行回退导致阶段判定错乱）。
                 NPC.TargetClosest();
 
                 if (Main.dayTime && (Target.dead || !Target.active))
@@ -772,6 +801,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 Gore.NewGoreDirect(ball.NPC.GetSource_FromAI(), center + offset, offset.SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(2, 8), ball.Mod.Find<ModGore>("ShadowLockGore_" + style).Type);
             }
 
+            public void SpawnGoreP2(ShadowBall ball)
+            {
+                Gore.NewGoreDirect(ball.NPC.GetSource_FromAI(), center + offset, offset.SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(2, 8), ball.Mod.Find<ModGore>($"ShadowLockGoreP2_{index%6}" ).Type);
+            }
+
             /// <summary>
             /// 
             /// </summary>
@@ -900,9 +934,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         #region HelperMethods
 
+        public static int RollingLaserChannelTime()
+            => Helper.ScaleValueForDiffMode(90, 90, 80, 70);
+
         public void CheckP1Dizziness()
         {
-            int count = GetSmallBalls();
+            int count = GetSmallBalls(false);
             if (count <= 1)
             {
                 EnsureAiMachine();
@@ -939,7 +976,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// 获取所有小球，同时会设置小球索引
         /// </summary>
         /// <returns></returns>
-        public int GetSmallBalls()
+        public int GetSmallBalls(bool resetIndex=true)
         {
             smallBalls.Clear();
             int index = 0;
@@ -950,7 +987,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     npc.ai[1] != (int)SmallShadowBallStates.OnKillAnmi)
                 {
                     smallBalls.Add(npc);
-                    (npc.ModNPC as SmallShadowBall).selfIndex = index;
+                    if (resetIndex)
+                        (npc.ModNPC as SmallShadowBall).selfIndex = index;
                     index++;
                 }
 

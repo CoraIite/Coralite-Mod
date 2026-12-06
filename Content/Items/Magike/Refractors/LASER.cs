@@ -37,7 +37,7 @@ namespace Coralite.Content.Items.Magike.Refractors
         public void AddMagikeCraftRecipe()
         {
             MagikeRecipe.CreateCraftRecipe<LASERCore, LASER>(MagikeHelper.CalculateMagikeCost<ShadowLevel>(3))
-                .AddIngredient<ShadowEnergy>(2)
+                .AddIngredient<ShadowLiquid>(2)
                 .AddIngredient(ItemID.CopperBar, 6)
                 .AddIngredient<HardBasalt>(3)
                 .Register();

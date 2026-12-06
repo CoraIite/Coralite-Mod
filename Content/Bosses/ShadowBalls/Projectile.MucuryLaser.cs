@@ -15,7 +15,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// 使用ai0传入持有者,ai1传入射击时间，ai2传入基础长度
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class MucuryLaser : CoraliteBossHostileProj
+    public class MucuryLaser : CoraliteBossHostileProj, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Lasers + "MultLines";
 
@@ -118,6 +118,18 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             timer++;
             UpdateParticle();
+        }
+
+        public void StopAttack()
+        {
+            if (timer < 8)
+            {
+                Projectile.Kill();
+            }
+            else if (timer < ShootTime - 12)
+            {
+                timer = ShootTime - 12;
+            }
         }
 
         public void SpawnParticle()

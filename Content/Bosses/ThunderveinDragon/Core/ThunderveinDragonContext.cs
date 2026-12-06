@@ -183,7 +183,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
         /// <summary>当前状态 id（ai[0]；旧 <c>ResetStates</c> 的 oldState）。</summary>
         public int CurrentStateId => Machine?.CurrentHotState?.StateId ?? (int)Npc.ai[StateAiSlot];
 
-        /// <summary>是否处于可被阶段切换打断的常规招式（排除出生 / 死亡 / 阶段切换 / 冥雷自身；已请求死亡时也不打断）。旧 ThunderveinDragon.cs:466-473</summary>
+        /// <summary>是否处于可被阶段切换打断的常规招式</summary>
         public bool IsInterruptibleAttack()
         {
             int id = CurrentStateId;

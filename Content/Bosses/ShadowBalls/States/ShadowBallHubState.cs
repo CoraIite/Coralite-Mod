@@ -24,14 +24,16 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         }
 
         /// <summary>
-        /// 所有招式的收招出口。<see cref="ShadowBallDirector.HubFrames"/> &gt; 0 时进 hub 喘息；
-        /// 为 0 时直接提交下一招，不多占一帧（旧代码零间隔，引入 hub 不得改变节奏）。<br/>
-        /// Commit 建不出状态时退到 hub 驻留一帧再试，绝不让状态机停在收招那一帧（绝不锁空）。
+        /// 所有招式的收招出口
         /// </summary>
         public new static IVaultState<ShadowBallContext> EndAttack(ShadowBallContext ctx)
         {
-            if (ctx.Boss.GetPhaseByState(ctx.Boss.CurrentStateId)!=ShadowBall.AIPhases.Others)
+            ShadowBall.AIPhases p = ctx.Boss.GetPhaseByState(ctx.Boss.CurrentStateId);
+            if (p != ShadowBall.AIPhases.Others)
                 ctx.LastPickedState = ctx.Boss.CurrentStateId;//记录上一个招式
+
+            if (p == ShadowBall.AIPhases.P1_WithSmallBalls)
+                ctx.Boss.GetSmallBalls();
 
             return Commit(ctx) ?? Create(ShadowBallStates.Hub);
         }

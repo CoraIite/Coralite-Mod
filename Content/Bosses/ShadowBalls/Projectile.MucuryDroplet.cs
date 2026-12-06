@@ -11,7 +11,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// <summary>
     /// ai0传入状态，0大1小，ai1传入飞行时间
     /// </summary>
-    public class MucuryDroplet : ModProjectile
+    public class MucuryDroplet : ModProjectile, IShadowBallProj
     {
         public override string Texture => AssetDirectory.ShadowBalls + Name;
 
@@ -146,6 +146,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
 
             Timer++;
+        }
+
+
+        public void StopAttack()
+        {
+            Projectile.Kill();
         }
 
         public void SpawnAimLine(float targetLength, int spawnTime, int contiunedTime)

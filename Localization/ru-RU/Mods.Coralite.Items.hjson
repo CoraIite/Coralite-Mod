@@ -493,7 +493,7 @@ ShadowCrystal: {
 	Tooltip: Кристаллы теневой энергии
 }
 
-ShadowEnergy: {
+ShadowLiquid: {
 	DisplayName: Теневая энергия
 	Tooltip: Она невидима【не может быть получена нормально, доступна только через преобразование с помощью костяных огней】
 }
@@ -7294,5 +7294,15 @@ Tanghulu: {
 
 ShadowBallBossBag: {
 	// DisplayName: Shadow Ball Boss Bag
+	// Tooltip: ""
+}
+
+MucuryHardware: {
+	// DisplayName: Mucury Hardware
+	// Tooltip: ""
+}
+
+ShadowBallRelic: {
+	// DisplayName: Shadow Ball Relic
 	// Tooltip: ""
 }

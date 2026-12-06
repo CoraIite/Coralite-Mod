@@ -495,7 +495,7 @@ ShadowCrystal: {
 	Tooltip: The crystallization of shadow energy
 }
 
-ShadowEnergy: {
+ShadowLiquid: {
 	DisplayName: Shadow Energy
 	Tooltip: It is intangible
 }
@@ -7198,5 +7198,15 @@ Tanghulu: {
 
 ShadowBallBossBag: {
 	DisplayName: Shadow Ball Boss Bag
+	Tooltip: ""
+}
+
+MucuryHardware: {
+	DisplayName: Mucury Hardware
+	Tooltip: ""
+}
+
+ShadowBallRelic: {
+	DisplayName: Shadow Ball Relic
 	Tooltip: ""
 }

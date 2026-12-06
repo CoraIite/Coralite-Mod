@@ -14,7 +14,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// ai0传入持有者，ai1传入时间，ai2传入长度
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class MucuryBurst : CoraliteBossHostileProj
+    public class MucuryBurst : CoraliteBossHostileProj, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Trails + "LightShotSPA";
 
@@ -119,6 +119,23 @@ namespace Coralite.Content.Bosses.ShadowBalls
             //alpha = 1;
             //LaserWidth = 32;
             timer++;
+        }
+
+        public void StopAttack()
+        {
+            switch (state)
+            {
+                default:
+                case 0:
+                    Projectile.Kill();
+                    break;
+                case 1:
+                    if (timer < (ShootTime - 12))
+                    {
+                        timer = (ShootTime - 12);
+                    }
+                    break;
+            }
         }
 
         public override bool PreDraw(ref Color lightColor)

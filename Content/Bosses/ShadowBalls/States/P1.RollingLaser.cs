@@ -65,7 +65,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.Npc.rotation += (MathF.Sin(Timer * 0.02f) / 2 + 0.5f) * 0.3f;//sin旋转之随便转一转
                     ctx.Boss.CommonShellBreath(2);
 
-                    int preTime = ShadowBallDirector.RollingLaserChannelTime();
+                    int preTime = ShadowBall.RollingLaserChannelTime();
 
                     if (tempTimer < preTime)
                     {

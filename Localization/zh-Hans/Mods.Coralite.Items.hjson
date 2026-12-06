@@ -493,9 +493,9 @@ ShadowCrystal: {
 	Tooltip: 影子能量的结晶
 }
 
-ShadowEnergy: {
-	DisplayName: 影子能量
-	Tooltip: 它是无形的【暂时无法正常获得，只能使用骨头微光转换获得】
+ShadowLiquid: {
+	DisplayName: 影子残骸
+	Tooltip: 来自另一个世界
 }
 
 ShadowHammer: {
@@ -7414,4 +7414,14 @@ Tanghulu: {
 ShadowBallBossBag: {
 	DisplayName: 宝藏盒（水银灯）
 	Tooltip: 右键单击以打开
+}
+
+MucuryHardware: {
+	DisplayName: 水银机械零件
+	Tooltip: 不知为何一直保持固态的水银，可以变幻成各种机械零件
+}
+
+ShadowBallRelic: {
+	DisplayName: 水银灯圣物
+	Tooltip: ""
 }

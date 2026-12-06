@@ -72,7 +72,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 ctx.Recorder1 = 1;
                 int remainingFrames = channelFrames - Timer + 1;
                 int spawnFrames = Math.Min(channelFrames / 3, remainingFrames);
-                ctx.Ball.SpawnAimLine(SmallShadowBallDirector.AimLineLength,
+                ctx.Ball.SpawnAimLine(SmallShadowBall.AimLineLength,
                     spawnFrames, remainingFrames - spawnFrames);
             }
         }

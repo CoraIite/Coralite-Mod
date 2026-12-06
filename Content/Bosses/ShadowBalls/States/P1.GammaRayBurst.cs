@@ -78,7 +78,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                                 line.bottomWidth = ctx.Npc.width / 3f;
                                 line.StartTopWidth = ctx.Npc.width * 3;
 
-                                line.targetLength = SmallShadowBallDirector.AimLineLength;
+                                line.targetLength = SmallShadowBall.AimLineLength;
                                 line.spawnTime = 5 + which * 5;
                                 line.contiundTime = WarnSperateTime + which * 10 - line.spawnTime;
                                 line.side = side;

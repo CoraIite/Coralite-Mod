@@ -124,7 +124,7 @@ namespace Coralite.Content.GlobalNPCs
                     }
                     break;
                 //case NPCID.DarkCaster://地牢怪掉落影子
-                //    npcLoot.Add(ItemDropRule.Common(ItemType<ShadowEnergy>(), 3, 1, 3));
+                //    npcLoot.Add(ItemDropRule.Common(ItemType<ShadowLiquid>(), 3, 1, 3));
                 //    break;
 
                 case NPCID.EaterofSouls://远古腐化御剑

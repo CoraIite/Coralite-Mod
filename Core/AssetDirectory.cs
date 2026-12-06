@@ -219,6 +219,7 @@ namespace Coralite.Core
         public const string MachineTiles = Tiles + "Machines/";
         public const string RedJadeTiles = Tiles + "RedJades/";
         public const string IcicleTiles = Tiles + "Icicle/";
+        public const string ShadowTiles = Tiles + "Shadow/";
         public const string ThunderTiles = Tiles + "Thunder/";
         public const string ShadowCastleTiles = Tiles + "ShadowCastle/";
         public const string DigDigDigTiles = Tiles + "DigDigDig/";

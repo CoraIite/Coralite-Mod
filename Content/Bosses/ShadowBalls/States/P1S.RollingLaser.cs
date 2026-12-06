@@ -24,7 +24,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
         /// <summary>一轮射击的时长</summary>
         public static int PerShotTime
-            => LaserTime + ShadowBallDirector.RollingLaserChannelTime();
+            => LaserTime + ShadowBall.RollingLaserChannelTime();
 
         /*
          * 使用E记录额外旋转速度
@@ -43,7 +43,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         readyTime = 1;
 
 
-                    int channelTime = ShadowBallDirector.RollingLaserChannelTime();
+                    int channelTime = ShadowBall.RollingLaserChannelTime();
 
                     if (Timer <= readyTime)
                     {
@@ -59,7 +59,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         LockRotToNormal(ctx, owner.NPC);
                         ctx.LockDistanceLerpTo(20, 0.15f);
 
-                        ctx.Hot[BossSlots.E] = Helper.Lerp(600, 0, (Timer - readyTime) / (float)(ShadowBallDirector.RollingLaserChannelTime() / 2));
+                        ctx.Hot[BossSlots.E] = Helper.Lerp(600, 0, (Timer - readyTime) / (float)(ShadowBall.RollingLaserChannelTime() / 2));
                     }
                     else if (Timer < readyTime + channelTime)
                     {
@@ -107,7 +107,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     if (Timer == 0)
                         return null;
 
-                    if (Timer == readyTime + ShadowBallDirector.RollingLaserChannelTime())
+                    if (Timer == readyTime + ShadowBall.RollingLaserChannelTime())
                     {
                         Player target = Main.player[Main.npc[(int)ctx.OwnerIndex].target];
 
@@ -148,8 +148,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         /// <summary>蓄力预警线</summary>
         private static void SpawnChannelLine(SmallShadowBallContext ctx)
         {
-            int time = ShadowBallDirector.RollingLaserChannelTime();
-            ctx.Ball.SpawnAimLine(SmallShadowBallDirector.AimLineLength, time * 2 / 3, time / 3);
+            int time = ShadowBall.RollingLaserChannelTime();
+            ctx.Ball.SpawnAimLine(SmallShadowBall.AimLineLength, time * 2 / 3, time / 3);
         }
     }
 }

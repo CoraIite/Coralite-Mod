@@ -1,5 +1,4 @@
 ﻿using Coralite.Content.Bosses.ShadowBalls.Core;
-using Coralite.Content.Prefixes.FairyWeaponPrefixes;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;

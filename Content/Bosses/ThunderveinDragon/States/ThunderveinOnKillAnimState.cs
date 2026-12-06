@@ -9,9 +9,7 @@ using Terraria.Audio;
 namespace Coralite.Content.Bosses.ThunderveinDragon.States
 {
     /// <summary>
-    /// 死亡演出：60 帧以 1 px/f 上浮、白光叠加透明度线性拉满 → 第 60 帧炸出 30 圈 × 5 粒紫电并真正死亡。<br/>
-    /// <c>CheckDead</c> 只登记 <see cref="ThunderveinDragonContext.KillRequested"/>，切到本态由状态基类的 ServerUpdate 返回值完成，客户端读 ai[0] 跟随。<br/>
-    /// 旧 ThunderveinDragon.cs:600-634
+    /// 死亡演出
     /// </summary>
     [VaultState((int)ThunderveinDragon.AIStates.onKillAnim, typeof(ThunderveinDragonContext))]
     internal sealed class ThunderveinOnKillAnimState : ThunderveinStateBase

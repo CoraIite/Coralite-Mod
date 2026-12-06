@@ -1,4 +1,4 @@
-﻿using Coralite.Core;
+using Coralite.Core;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -29,7 +29,7 @@ namespace Coralite.Content.Items.Shadow
         {
             Recipe recipe = CreateRecipe();
             recipe.AddIngredient(ItemID.Amethyst);
-            recipe.AddIngredient(ModContent.ItemType<ShadowEnergy>(), 4);
+            recipe.AddIngredient(ModContent.ItemType<ShadowLiquid>(), 4);
             recipe.AddTile(TileID.Hellforge);
             recipe.Register();
         }

@@ -83,7 +83,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         if (Timer > lerpTime)
                         {
                             int time = ctx.LaserChannelTime();
-                            ball.SpawnAimLine(SmallShadowBallDirector.AimLineLength, time / 3, time / 3 * 2);
+                            ball.SpawnAimLine(SmallShadowBall.AimLineLength, time / 3, time / 3 * 2);
                             SwitchBeat(ctx, (int)Beat.Channel);
                         }
                     }
@@ -143,7 +143,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         if (Timer > lerpTime)
                         {
                             int time = ctx.LaserChannelTime();
-                            ball.SpawnAimLine(SmallShadowBallDirector.AimLineLength, time / 3, time / 3 * 2);
+                            ball.SpawnAimLine(SmallShadowBall.AimLineLength, time / 3, time / 3 * 2);
                             SwitchBeat(ctx, (int)Beat.Channel2);
                         }
                     }
@@ -197,7 +197,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         {
             Player target = Main.player[Main.npc[(int)ctx.OwnerIndex].target];
 
-            ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, SmallShadowBallDirector.SpikeLaserDamage(), 2, ai0: ctx.Npc.whoAmI, ai1:laserTime, ai2: (target.Center - ctx.Npc.Center).Length());
+            ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, Helper.ScaleValueForDiffMode(30, 50, 40, 40), 2, ai0: ctx.Npc.whoAmI, ai1:laserTime, ai2: (target.Center - ctx.Npc.Center).Length());
             ctx.NetUpdate();
         }
 

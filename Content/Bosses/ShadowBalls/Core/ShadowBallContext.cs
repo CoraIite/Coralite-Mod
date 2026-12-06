@@ -421,8 +421,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// </summary>
         public ShadowBallStates Roll()
         {
-            //DebugMode = false;
-            DebugState = ShadowBallStates.LunarEclipse;
+            DebugMode = false;
+            //DebugState = ShadowBallStates.LunarEclipse;
             //选择招式
             switch (Boss.GetPhaseByState(LastPickedState))
             {
@@ -434,8 +434,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
                 case ShadowBall.AIPhases.P2_BigBallSmash:
                     return P2Pick();
                 default:
-                case ShadowBall.AIPhases.Others://默认返回星轨招式
-                    return ShadowBallStates.Starline;
+                case ShadowBall.AIPhases.Others://根据情况返回
+                    if (Boss.P2Draw)
+                        goto case ShadowBall.AIPhases.P2_BigBallSmash;
+                    else
+                        goto case ShadowBall.AIPhases.P1_WithSmallBalls;
             }
         }
 
