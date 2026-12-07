@@ -36,11 +36,13 @@ namespace Coralite.Content.Items.Shadow
         public override void Initialize()
         {
             //初始化这个影子玩家
-            Shadow = new Player();
-            Shadow.hair = Owner.hair;
-            Shadow.skinColor = Owner.skinColor;
-            Shadow.skinVariant = Owner.skinVariant;
-            Shadow.Male = Owner.Male;
+            Shadow = new Player
+            {
+                hair = Owner.hair,
+                skinColor = Owner.skinColor,
+                skinVariant = Owner.skinVariant,
+                Male = Owner.Male
+            };
 
             for (int i = 0; i < 3; i++)
             {
@@ -65,7 +67,8 @@ namespace Coralite.Content.Items.Shadow
 
             Shadow.position = new Vector2(Owner.position.X + Owner.width, Owner.position.Y + (Owner.height * 2) + DrawPlayerOffsetY);
             Vector2 shadowCenter = Shadow.position - new Vector2(Shadow.width / 2, Shadow.height / 2);
-            Projectile.NewProjectile(Projectile.GetSource_FromAI(), shadowCenter, (Main.MouseWorld - shadowCenter).SafeNormalize(Vector2.UnitX) * 15f, ProjectileType<InvertedShadowBullet>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+
+            Projectile.NewProjectileFromThis<InvertedShadowBullet>( shadowCenter, (Main.MouseWorld - shadowCenter).SafeNormalize(Vector2.UnitX) * 15f, Projectile.damage, Projectile.knockBack);
 
             //Shadow.ResetEffects();    //<--由于不明原因可能会导致闪退，原因是什么初始化海盗船失败，总之很莫名其妙所以还是别用了吧
             Shadow.ResetVisibleAccessories();
@@ -83,9 +86,9 @@ namespace Coralite.Content.Items.Shadow
             Shadow.position = new Vector2(Owner.position.X + Owner.width, Owner.position.Y + (Owner.height * 2) + DrawPlayerOffsetY);
 
             //控制透明度
-            if (Projectile.timeLeft < 19)
+            if (Projectile.timeLeft < 9)
             {
-                float factor = 1 - (Projectile.timeLeft / 18f);
+                float factor = 1 - (Projectile.timeLeft / 8f);
                 shadow = Helper.BezierEase(factor);
                 if (shadow > 1)
                     shadow = 1;

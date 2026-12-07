@@ -122,6 +122,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             return false;
         }
 
+        public override void ModifyHoverBoundingBox(ref Rectangle boundingBox)
+        {
+            boundingBox = NPC.getRect();
+        }
+
         #region AI
         
         public override void AI()
@@ -129,7 +134,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
             EnsureStateMachine();
 
             if (!OwnerIndex.GetNPCOwner<ShadowBall>(out _))
+            {
+                NPC.Kill();
                 return;
+            }
 
             if (VaultUtils.isClient)
                 AiContext.Net.BeginClientFrame(NPC);

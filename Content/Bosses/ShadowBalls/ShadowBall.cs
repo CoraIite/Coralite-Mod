@@ -103,12 +103,6 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public bool P2Draw = false;
 
-        internal static readonly RasterizerState OverflowHiddenRasterizerState = new()
-        {
-            CullMode = CullMode.None,
-            ScissorTestEnable = true
-        };
-
         /// <summary>
         /// NPC的透明度
         /// </summary>
@@ -155,7 +149,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             if (P2Draw)
             {
-                index= phase2HeadSlot;
+                index = phase2HeadSlot;
             }
         }
 
@@ -192,8 +186,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
             NPC.InitLifeMax(numPlayers, 3820, 1750, 4720, 2100, 5320, 2200);
-            NPC.InitDamage(45,60,80);
-            NPC.InitDefence(12,15,15);
+            NPC.InitDamage(45, 60, 80);
+            NPC.InitDefence(12, 15, 15);
 
             if (Main.zenithWorld)
             {
@@ -266,8 +260,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             //npcLoot.Add(ItemDropRule.Common(ItemType<BabyIceDragonTrophy>(), 10));
 
             LeadingConditionRule notExpertRule = new LeadingConditionRule(new Conditions.NotExpert());
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 3,5));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 12,20));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 3, 5));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 12, 20));
             npcLoot.Add(notExpertRule);
         }
 
@@ -281,6 +275,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             if (Phase == AIPhases.Others)
                 return false;
             return base.CanHitPlayer(target, ref cooldownSlot);
+        }
+
+        public override void ModifyHoverBoundingBox(ref Rectangle boundingBox)
+        {
+            boundingBox = NPC.getRect();
         }
 
         #endregion
@@ -324,7 +323,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 //脱战
                 NPC.EncourageDespawn(10);
                 NPC.dontTakeDamage = true;
-                NPC.velocity.X*= 0.9f;
+                NPC.velocity.X *= 0.9f;
                 if (NPC.velocity.Y > -10)
                     NPC.velocity.Y -= 0.25f;
 
@@ -437,9 +436,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     SkyManager.Instance.Activate(nameof(StarlinesSky));
             }
 
-            if (shadowLocks!=null)
-            foreach (var shadowLock in shadowLocks)
-                shadowLock.Update(this);
+            if (shadowLocks != null)
+                foreach (var shadowLock in shadowLocks)
+                    shadowLock.Update(this);
 
             if (LockLerpPercent < 1)
             {
@@ -486,7 +485,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                         activelocks += smallBalls.Count;
 
-                        target = (int)Helper.Clamp(0 + (1-(float)activelocks / shadowLocks.Length) * 12, 0, 12);
+                        target = (int)Helper.Clamp(0 + (1 - (float)activelocks / shadowLocks.Length) * 12, 0, 12);
                     }
                     break;
                 default:
@@ -502,7 +501,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                         activelocks += smallBalls.Count;
 
-                        target = MaxShellFrameY - 12 + (int)Helper.Clamp((1-(float)activelocks / shadowLocks.Length) * 12, 0, 12);
+                        target = MaxShellFrameY - 12 + (int)Helper.Clamp((1 - (float)activelocks / shadowLocks.Length) * 12, 0, 12);
                     }
                     break;
             }
@@ -539,7 +538,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             if (BreathOver)
             {
-                BreathFrameCounterMax= breathCounterMax;
+                BreathFrameCounterMax = breathCounterMax;
                 switch (ShellBreathState)
                 {
                     case ShellBreathStates.Middle:
@@ -667,7 +666,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             public Vector2 center;
             public Vector2 offset;
-            public float zDepth=-100;
+            public float zDepth = -100;
             public float rotation;
             public float alpha;
             /// <summary>
@@ -692,7 +691,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             public byte onSpawnTime, index;
             public float baseRot, zyRot, xyRot;
 
-            public ShadowLock(ShadowBall owner, float indexPercent, int layer,int index)
+            public ShadowLock(ShadowBall owner, float indexPercent, int layer, int index)
             {
                 smoother = new SecondOrderDynamics_Vec2(5f - layer, 0.8f, 1, owner.NPC.Center);
                 this.indexPercent = indexPercent;
@@ -768,15 +767,15 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         xyRot = xyRot.AngleLerp(0, owner.LockLerpPercent);
 
                         rotation = rotation.AngleLerp(offset.ToRotation() + MathHelper.PiOver2, owner.LockLerpPercent);
-                        _3DRotate((80 + 25 * layer) * owner.LockDistancePercent, baseRot, zyRot, xyRot,owner);
+                        _3DRotate((80 + 25 * layer) * owner.LockDistancePercent, baseRot, zyRot, xyRot, owner);
 
-                        offset = Vector2.Lerp(offset, offset + new Vector2(0, 40 +(2- layer) * 30), owner.LockLerpPercent);
+                        offset = Vector2.Lerp(offset, offset + new Vector2(0, 40 + (2 - layer) * 30), owner.LockLerpPercent);
                         return;
                     default:
                         break;
                 }
 
-                _3DRotate((80 + 25 * layer) * owner.LockDistancePercent, baseRot, zyRot, xyRot,owner);
+                _3DRotate((80 + 25 * layer) * owner.LockDistancePercent, baseRot, zyRot, xyRot, owner);
             }
 
             /// <summary>
@@ -803,7 +802,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             public void SpawnGoreP2(ShadowBall ball)
             {
-                Gore.NewGoreDirect(ball.NPC.GetSource_FromAI(), center + offset, offset.SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(2, 8), ball.Mod.Find<ModGore>($"ShadowLockGoreP2_{index%6}" ).Type);
+                Gore.NewGoreDirect(ball.NPC.GetSource_FromAI(), center + offset, offset.SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(2, 8), ball.Mod.Find<ModGore>($"ShadowLockGoreP2_{index % 6}").Type);
             }
 
             /// <summary>
@@ -827,7 +826,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 Vector2 targetDir = k1 * new Vector2(vector3D.X, vector3D.Y);
                 Vector2 targetCenter = (targetDir * Radius);
-                offset =Vector2.SmoothStep(offset, targetCenter, owner.LockLerpPercent);// smoother.Update(1 / 60f, targetCenter);
+                offset = Vector2.SmoothStep(offset, targetCenter, owner.LockLerpPercent);// smoother.Update(1 / 60f, targetCenter);
 
                 //vector3D = Vector3.Transform(vector3D, Matrix.CreateRotationX(-MathHelper.PiOver2));///以Z为轴旋转，用来配合影子球自身的旋转
 
@@ -857,7 +856,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             public void Draw(Texture2D tex, SpriteBatch spriteBatch)
             {
                 if (Skip)
-                    return; 
+                    return;
 
                 var frameBox = tex.Frame(5, 2, LockCoreFrame, 1);
 
@@ -878,7 +877,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 spriteBatch.Draw(tex, pos, frameBox, lightColor, rotation, frameBox.Size() / 2, scale, 0, 0);
             }
 
-            public void DrawP2(Texture2D tex,SpriteBatch spriteBatch)
+            public void DrawP2(Texture2D tex, SpriteBatch spriteBatch)
             {
                 if (Skip)
                     return;
@@ -909,7 +908,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void InitP2Locks()
         {
-            int lockMax = 6*2;
+            int lockMax = 6 * 2;
 
             shadowLocks = new ShadowLock[lockMax];
             for (int j = 0; j < lockMax; j++)
@@ -976,7 +975,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// 获取所有小球，同时会设置小球索引
         /// </summary>
         /// <returns></returns>
-        public int GetSmallBalls(bool resetIndex=true)
+        public int GetSmallBalls(bool resetIndex = true)
         {
             smallBalls.Clear();
             int index = 0;
@@ -996,7 +995,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
 
         #region 控制小球
-        
+
         /// <summary>
         /// 建议在调用<see cref="GetSmallBalls"/>之后调用
         /// </summary>
@@ -1130,7 +1129,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
 
         #region 绘制球体
-        
+
         /// <summary>
         /// 绘制核心
         /// </summary>
@@ -1171,19 +1170,19 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             //最底层
             frameBox = tex.Frame(MaxFrameX, MaxFrameY, 2, 6);
-            spriteBatch.Draw(tex, center+CoreOffset/3, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
+            spriteBatch.Draw(tex, center + CoreOffset / 3, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
 
             //层3，左边的一半
             frameBox = tex.Frame(MaxFrameX, MaxFrameY, 2, 5);
-            spriteBatch.Draw(tex, center+CoreOffset.RotatedBy(MathHelper.Pi-0.3f)*0.7f, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
+            spriteBatch.Draw(tex, center + CoreOffset.RotatedBy(MathHelper.Pi - 0.3f) * 0.7f, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
 
             //层2，右上角
             frameBox = tex.Frame(MaxFrameX, MaxFrameY, 2, 4);
-            spriteBatch.Draw(tex, center+CoreOffset.RotatedBy(-0.6f)*1.1f, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
+            spriteBatch.Draw(tex, center + CoreOffset.RotatedBy(-0.6f) * 1.1f, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
 
             //层1,右下角
             frameBox = tex.Frame(MaxFrameX, MaxFrameY, 2, 3);
-            spriteBatch.Draw(tex, center+CoreOffset.RotatedBy(1f)*0.95f, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
+            spriteBatch.Draw(tex, center + CoreOffset.RotatedBy(1f) * 0.95f, frameBox, lightColor, NPC.rotation, frameBox.Size() / 2, scale, 0, 0);
         }
 
         /// <summary>

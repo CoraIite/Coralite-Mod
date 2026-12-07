@@ -1,5 +1,6 @@
 ﻿using Coralite.Core;
 using Coralite.Core.Configs;
+using Coralite.Helpers;
 using System;
 using Terraria;
 using Terraria.ID;
@@ -9,7 +10,6 @@ namespace Coralite.Content.Items.Shadow
     public class InvertedShadowBullet : ModProjectile
     {
         public override string Texture => AssetDirectory.ShadowProjectiles + Name;
-        public override string GlowTexture => AssetDirectory.ShadowProjectiles + Name + "_Glow";
 
         public override void SetDefaults()
         {
@@ -36,6 +36,8 @@ namespace Coralite.Content.Items.Shadow
                 Projectile.tileCollide = true;
 
             Projectile.localAI[0]++;
+
+            Projectile.SpawnTrailDust(DustID.Granite, Main.rand.NextFloat(0.2f, 0.4f));
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

@@ -166,7 +166,8 @@ namespace Coralite.Content.Items.DessertSeries
             {
                 LiquidTrailParticle p = LiquidTrailParticle.Spawn(Projectile.Center, dir.RotateByRandom(-0.5f, 0.5f) * Main.rand.NextFloat(1, 5), new Color(255, 247, 0)*Main.rand.NextFloat(0.7f,1f), Main.rand.NextFloat(0.05f, 0.1f), Color.Transparent);
 
-                p?.velYAdd = 0.3f;
+                if (p != null)
+                    p.velYAdd = 0.3f;
 
                 Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.YellowTorch, Helper.NextVec2Dir(2, 6), Scale: Main.rand.NextFloat(1, 1.5f));
                 d.noGravity = true;
@@ -185,7 +186,8 @@ namespace Coralite.Content.Items.DessertSeries
             {
                 LiquidTrailParticle p = LiquidTrailParticle.Spawn(Projectile.Center, dir.RotateByRandom(-0.5f, 0.5f) * Main.rand.NextFloat(1, 5), new Color(255, 247, 0) * Main.rand.NextFloat(0.7f, 1f), Main.rand.NextFloat(0.05f, 0.1f), Color.Transparent);
 
-                p?.velYAdd = 0.3f;
+                if (p != null)
+                    p.velYAdd = 0.3f;
 
                 Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.YellowTorch, Helper.NextVec2Dir(2, 6), Scale: Main.rand.NextFloat(1, 1.5f));
                 d.noGravity = true;

@@ -80,7 +80,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     dir = dir.RotateByRandom(-0.2f, 0.2f);
                     LiquidTrailParticle p = LiquidTrailParticle.Spawn(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), dir * Main.rand.NextFloat(3, 6), Color.Silver, Main.rand.NextFloat(0.05f, 0.15f), Color.Transparent);
 
-                    p?.velYAdd = 0.3f;
+                    if (p != null)
+                        p.velYAdd = 0.3f;
                 }
             }
         }

@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.Particles;
 using Coralite.Core;
+using Coralite.Core.Loaders;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
@@ -73,8 +74,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             spriteBatch.End();
             Rectangle scissorRectangle2 = Rectangle.Intersect(GetClippingRectangle(spriteBatch, pos, size), spriteBatch.GraphicsDevice.ScissorRectangle);
             spriteBatch.GraphicsDevice.ScissorRectangle = scissorRectangle2;
-            spriteBatch.GraphicsDevice.RasterizerState = ShadowBall.OverflowHiddenRasterizerState;
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, anisotropicClamp, DepthStencilState.None, ShadowBall.OverflowHiddenRasterizerState, null, Main.GameViewMatrix.TransformationMatrix);
+            spriteBatch.GraphicsDevice.RasterizerState = EffectLoader.OverflowHiddenRasterizerState;
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, anisotropicClamp, DepthStencilState.None, EffectLoader.OverflowHiddenRasterizerState, null, Main.GameViewMatrix.TransformationMatrix);
 
             Utils.DrawBorderStringBig(spriteBatch, ModContent.GetInstance<ShadowBall>().DisplayName.Value
                 ,  new Vector2(Main.screenWidth/2, 130), Coralite.ShadowPurple, 1f, 0.5f);
