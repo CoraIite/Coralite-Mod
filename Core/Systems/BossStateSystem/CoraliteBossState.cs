@@ -1,7 +1,7 @@
 using InnoVault.StateMachines;
 using System;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// Coralite Boss 状态基类：将 <see cref="IVaultState{TContext}.OnUpdate"/> 拆为

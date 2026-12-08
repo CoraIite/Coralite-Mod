@@ -1,5 +1,5 @@
 using Coralite.Content.Bosses.ModReinforce.PurpleVolt.States;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;

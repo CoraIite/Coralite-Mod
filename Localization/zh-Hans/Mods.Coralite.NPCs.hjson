@@ -1,6 +1,11 @@
 BabyIceDragon.DisplayName: 冰龙宝宝
 IceCube.DisplayName: 冰块
-IceDragonEgg.DisplayName: 冰龙蛋
+
+IceDragonEgg: {
+	DisplayName: 冰龙蛋
+	SpawnText: 冰龙巢上出现了一颗蛋！
+}
+
 IceThornsTrap.DisplayName: 冰刺陷阱
 Rediancie.DisplayName: 赤玉灵
 RediancieMinion.DisplayName: 小赤玉灵
@@ -213,7 +218,7 @@ ShadowballSpawn: {
 		AlreadyHaveBoss: 影子的力量已被释放！
 		ShadowSpawn: 我的王国...我的...灵魂
 		SpawnShadowBallTips0: 想进入影之城？没门！全能的“理型”会帮我击败你！
-		SpawnShadowBallTips1: SpawnShadowBallTips2:
-		// SpawnShadowBallTips2: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips2
+		SpawnShadowBallTips1: 你很独特...需要铲除...
+		SpawnShadowBallTips2: 告诉我你的理想吧，让我来实现它！
 	}
 }

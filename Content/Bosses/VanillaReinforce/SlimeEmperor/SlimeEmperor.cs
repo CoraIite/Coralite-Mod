@@ -2,7 +2,7 @@
 using Coralite.Content.CoraliteNotes.SlimeChapter1;
 using Coralite.Content.Items.Gels;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;

@@ -2,7 +2,7 @@
 using Coralite.Content.Bosses.ThunderveinDragon;
 using Coralite.Content.Items.Thunder;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.PRT;

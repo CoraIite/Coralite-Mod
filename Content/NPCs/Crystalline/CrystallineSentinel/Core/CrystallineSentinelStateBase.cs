@@ -1,6 +1,6 @@
 using Coralite.Content.NPCs.Crystalline.States;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;

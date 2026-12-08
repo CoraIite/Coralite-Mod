@@ -87,12 +87,12 @@ WorldGeneration: {
 
 Important.CoraliteSystem.OnEnterWorld:
 	'''
-	Apologize for the inconvenience on v0.2.4.8
-	Due to underlying code changes, Coralite Note chapter unlocks will be lost.
-	You will need to meet the conditions again, and the collection page will also need to be recollected.
-	Important: Chapter unlock progress now follows the player instead of the world!
-	----------------------------
-	Content related to the Fairy Catcher is still in production and testing, and is temporarily unavailable for play.
+	v0.2.4.99x Update Notice
+	Fairy Catcher content is still in development and testing, and is not yet playable!
+	Shadow Ball is currently being tested! You can summon it during the day by selecting the Old Man's "Curse" option at the Dungeon.
+	Stats are not final and still need adjustment!!! Feel free to leave balance suggestions in the comments!
+	Shadow Ball's sound effects and BGM are still in production!
+	Stats for some new and reworked weapons need further adjustment! Feel free to leave comments about them too!
 	'''
 
 Misc: {
@@ -117,6 +117,7 @@ Misc: {
 		Nathan: 来自[c/ffd654:Nathan]的世界
 		DDMod: 来自[c/72a0ff:黎明制作组]的世界
 		CoV: 来自[c/ec9afa:虚空召唤]的世界
+		BearAndKnight: 来自[c/ffcfd9:熊与小骑士]的世界
 		NoName: ""
 	}
 }

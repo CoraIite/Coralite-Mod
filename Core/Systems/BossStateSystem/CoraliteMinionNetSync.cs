@@ -1,7 +1,7 @@
 using System;
 using Terraria;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// 从属实体（分身 / 小怪 / 触手 / 钩爪 / 环绕体）的联机接线件，对应契约 C10「部件服从本体契约」。<br/><br/>

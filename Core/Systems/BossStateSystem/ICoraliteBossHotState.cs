@@ -1,4 +1,4 @@
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// 状态的非泛型热字段视图：让 <see cref="CoraliteBossContext"/>（非泛型）不知道 <c>TContext</c> 也能对当前状态做

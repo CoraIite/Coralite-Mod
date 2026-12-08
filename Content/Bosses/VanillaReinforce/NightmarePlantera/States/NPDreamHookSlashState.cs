@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;

@@ -1,4 +1,4 @@
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -57,7 +57,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         protected virtual int TimeoutFrames => 60*15;
 
         public int SmallLaserDamage()
-            => Helper.ScaleValueForDiffMode(25, 35, 45, 55);
+            => Helper.GetProjDamage(90, 100, 120);
 
         /// <summary>本状态跑起来需要主人；拿不到主人时本类直接空转（本体消失时 <c>CheckActive</c> 会收走这颗球）。</summary>
         public sealed override IVaultState<SmallShadowBallContext> OnUpdate(

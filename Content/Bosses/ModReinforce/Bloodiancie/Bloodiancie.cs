@@ -2,7 +2,7 @@
 using Coralite.Content.Bosses.Rediancie;
 using Coralite.Content.Items.RedJades;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.StateMachines;

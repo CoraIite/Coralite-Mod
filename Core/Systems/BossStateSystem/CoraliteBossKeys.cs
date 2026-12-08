@@ -1,6 +1,6 @@
 using InnoVault.StateMachines;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// Coralite Boss 状态机共享 Blackboard 键。

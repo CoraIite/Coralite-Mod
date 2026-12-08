@@ -1,6 +1,6 @@
 using Coralite.Core;
 using Coralite.Core.SmoothFunctions;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using System;

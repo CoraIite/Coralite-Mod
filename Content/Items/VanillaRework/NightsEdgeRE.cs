@@ -89,6 +89,8 @@ namespace Coralite.Content.Items.VanillaRework
 
     public class NightsEdgeREa5 : NightsEdgeREModed { }
 
+    public class NightsEdgeREa6 : NightsEdgeREModed { }
+
     [VaultLoaden(AssetDirectory.VanillaRework)]
     public class NightsEdgeRESlash() : BaseSwingProj_ScaledItem(trailCount: 30), IDrawWarp
     {
@@ -111,6 +113,7 @@ namespace Coralite.Content.Items.VanillaRework
         public static ATex NightsColora3 { get; private set; }
         public static ATex NightsColora4 { get; private set; }
         public static ATex NightsColora5 { get; private set; }
+        public static ATex NightsColora6 { get; private set; }
 
         public static ATex NightsColorB0 { get; private set; }
         public static ATex NightsColorB1 { get; private set; }
@@ -127,6 +130,7 @@ namespace Coralite.Content.Items.VanillaRework
         public static ATex NightsColorBa3 { get; private set; }
         public static ATex NightsColorBa4 { get; private set; }
         public static ATex NightsColorBa5 { get; private set; }
+        public static ATex NightsColorBa6 { get; private set; }
 
         protected override float ControlTrailBottomWidth(float factor)
         {
@@ -138,6 +142,11 @@ namespace Coralite.Content.Items.VanillaRework
             return GetGradientNew((int)ItemType);
         }
 
+        /// <summary>
+        /// 如果超过20个那么就需要换成加载式写法
+        /// </summary>
+        /// <param name="ItemType"></param>
+        /// <returns></returns>
         public static Texture2D GetGradientNew(int ItemType)
         {
             if (ItemType == ItemType<NightsEdgeRE1>())
@@ -168,6 +177,8 @@ namespace Coralite.Content.Items.VanillaRework
                 return NightsColora4.Value;
             else if (ItemType == ItemType<NightsEdgeREa5>())
                 return NightsColora5.Value;
+            else if (ItemType == ItemType<NightsEdgeREa6>())
+                return NightsColora6.Value;
 
             return NightsColor0.Value;
         }
@@ -202,6 +213,8 @@ namespace Coralite.Content.Items.VanillaRework
                 return NightsColorBa4.Value;
             else if (ItemType == ItemType<NightsEdgeREa5>())
                 return NightsColorBa5.Value;
+            else if (ItemType == ItemType<NightsEdgeREa6>())
+                return NightsColorBa6.Value;
 
             return NightsColorB0.Value;
         }

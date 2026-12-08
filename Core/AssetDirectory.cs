@@ -287,6 +287,7 @@ namespace Coralite.Core
         public const string NoteRedJade = CoraliteNote + "RedJade/";
         public const string NoteIceDragon1 = CoraliteNote + "IceDragon1/";
         public const string NoteSlime1 = CoraliteNote + "Slime1/";
+        public const string NoteShadow1 = CoraliteNote + "Shadow1/";
         public const string NoteThunder1 = CoraliteNote + "Thunder1/";
         public const string NoteNightmare = CoraliteNote + "Nightmare/";
         public const string NoteWeapons = CoraliteNote + "Weapons/";

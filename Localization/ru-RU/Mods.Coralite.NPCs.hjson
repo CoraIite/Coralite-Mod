@@ -1,6 +1,11 @@
 BabyIceDragon.DisplayName: Детеныш Ледяного дракона
 IceCube.DisplayName: Ледяной куб
-IceDragonEgg.DisplayName: Яйцо ледяного дракона
+
+IceDragonEgg: {
+	DisplayName: Яйцо ледяного дракона
+	SpawnText: В гнезде ледяного дракона появилось яйцо!
+}
+
 IceThornsTrap.DisplayName: Ледяная колючка ловушка
 Rediancie.DisplayName: Красный нефритовый дух
 RediancieMinion.DisplayName: Маленький красный нефритовый дух
@@ -198,22 +203,22 @@ WildMabirdNest: {
 	BestiaryDescription: Гнездо, построенное дикими магоптицами, постоянно высиживает новых магоптиц. При обнаружении цели выбрасывает магоптиц наружу.
 }
 
-// PurpleVoltBall.DisplayName: Purple Volt Ball
-// CrystallineSentinelMissile.DisplayName: Crystalline Sentinel Missile
-// CrystallineSentinelRock.DisplayName: Crystalline Sentinel Rock
-// CrystallineSentinelFloatStoneGrow.DisplayName: Crystalline Sentinel Float Stone Grow
-// FakeSentinel.DisplayName: Fake Sentinel
-// EOC_Phantom.DisplayName: E O C_ Phantom
-// EyeOfCthulhu.DisplayName: Eye Of Cthulhu
-// FuriousEye.DisplayName: Furious Eye
-// ServantofCthulhu.DisplayName: Servantof Cthulhu
+PurpleVoltBall.DisplayName: Фиолетовый электрический шар
+CrystallineSentinelMissile.DisplayName: Кристаллическая ракета
+CrystallineSentinelRock.DisplayName: Скарновый волноломный блок
+CrystallineSentinelFloatStoneGrow.DisplayName: Парящий скарновый камень
+FakeSentinel.DisplayName: Кристаллический страж
+EOC_Phantom.DisplayName: Глаз Ктулху
+EyeOfCthulhu.DisplayName: Глаз Ктулху
+FuriousEye.DisplayName: Глаз ярости
+ServantofCthulhu.DisplayName: Слуга Ктулху
 
 ShadowballSpawn: {
 	DungeonManChat: {
-		// AlreadyHaveBoss: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.AlreadyHaveBoss
-		// ShadowSpawn: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.ShadowSpawn
-		// SpawnShadowBallTips0: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips0
-		// SpawnShadowBallTips1: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips1
-		// SpawnShadowBallTips2: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips2
+		AlreadyHaveBoss: Сила теней высвобождена!
+		ShadowSpawn: Моё королевство... моя... душа
+		SpawnShadowBallTips0: Хочешь войти в Замок теней? Ни за что! Всемогущая «Форма» поможет мне победить тебя!
+		SpawnShadowBallTips1: Ты уникален... подлежишь уничтожению...
+		SpawnShadowBallTips2: Расскажи мне о своём идеале, и я воплощу его в жизнь!
 	}
 }

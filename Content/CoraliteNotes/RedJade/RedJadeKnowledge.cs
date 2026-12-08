@@ -11,7 +11,7 @@ namespace Coralite.Content.CoraliteNotes.RedJade
 
         public override int FirstPageInCoraliteNote => CoraliteNoteUIState.BookPanel.GetPageIndex<RedJadePage>();
 
-        public override KnowledgeButtonType ButtonStyle => KnowledgeButtonType.Wild;
+        public override KnowledgeButtonType ButtonStyle => KnowledgeButtonType.Rune;
 
         public override UIPage[] GetUIPages()
         {

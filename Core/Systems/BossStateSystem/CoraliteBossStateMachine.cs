@@ -1,6 +1,6 @@
 using InnoVault.StateMachines;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// Coralite Boss 专用 <see cref="NpcStateMachine{TContext}"/>，固定使用 <c>ai[0]</c> 同步顶层状态 ID。<br/>

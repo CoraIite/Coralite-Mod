@@ -7425,3 +7425,13 @@ ShadowBallRelic: {
 	DisplayName: 水银灯圣物
 	Tooltip: ""
 }
+
+NightsEdgeREa6: {
+	DisplayName: 血夜刃
+	Tooltip:
+		'''
+		{$Mods.Coralite.Items.NightsEdgeRE0.Attack}
+		{$Mods.Coralite.Misc.ComeFrom.BearAndKnight}
+		{$Mods.Coralite.Misc.ComeFrom.Originate}
+		'''
+}

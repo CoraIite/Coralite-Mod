@@ -3,7 +3,8 @@ using Coralite.Content.Items.Shadow;
 using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.SmoothFunctions;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
+using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Microsoft.Xna.Framework.Graphics;
@@ -185,7 +186,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
-            NPC.InitLifeMax(numPlayers, 3820, 1750, 4720, 2100, 5320, 2200);
+            NPC.InitLifeMax(numPlayers, 3420, 1650, 4320, 1900, 4920, 2050);
             NPC.InitDamage(45, 60, 80);
             NPC.InitDefence(12, 15, 15);
 
@@ -223,6 +224,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
 
             return base.SpecialOnKill();
+        }
+
+        public override void OnKill()
+        {
+            DownedBossSystem.DownShadowBall();
         }
 
         public override void HitEffect(NPC.HitInfo hit)
@@ -318,6 +324,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             Lighting.AddLight(NPC.Center, new Vector3(1f, 0.5f, 1.8f));
 
+            bool updateAI = true;
+
             if (!FindTarget())
             {
                 //脱战
@@ -335,17 +343,20 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 if (VaultUtils.isClient)
                     AiContext.Net.EndClientFrame(NPC);
 
-                return;
+                updateAI = false;
             }
 
             GetSmallBalls(false);
 
-            AiContext.BeginFrameDefaults();
+            if (updateAI)
+            {
+                AiContext.BeginFrameDefaults();
+                StateMachine.Update();
+                AiContext.ConsumePendingHotAdopt();
 
-            StateMachine.Update();
-            AiContext.ConsumePendingHotAdopt();
+                SetVelocityAndRotation();
+            }
 
-            SetVelocityAndRotation();
             UpdateSharedVisuals();
 
             if (VaultUtils.isClient)
@@ -355,11 +366,13 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// <summary>脱战</summary>
         private bool FindTarget()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Target.dead || !Target.active || Main.dayTime)
+            bool nightTime = !Main.dayTime && Phase != AIPhases.Others;
+
+            if (NPC.target < 0 || NPC.target == 255 || Target.dead || !Target.active || nightTime)
             {
                 NPC.TargetClosest();
 
-                if (Main.dayTime && (Target.dead || !Target.active))
+                if (nightTime || (Target.dead || !Target.active))
                     return false;
             }
 

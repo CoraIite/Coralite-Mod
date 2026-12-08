@@ -1,6 +1,11 @@
 BabyIceDragon.DisplayName: Baby Ice Dragon
 IceCube.DisplayName: Ice Cube
-IceDragonEgg.DisplayName: Ice Dragon Egg
+
+IceDragonEgg: {
+	DisplayName: Ice Dragon Egg
+	SpawnText: An egg has appeared in the Ice Dragon Nest!
+}
+
 IceThornsTrap.DisplayName: Ice Thorns Trap
 Rediancie.DisplayName: Rediancie
 RediancieMinion.DisplayName: Rediancie Minion
@@ -103,7 +108,7 @@ CrystalRobot: {
 
 Bloodiancie.DisplayName: Bloodiancie
 BloodiancieMinion.DisplayName: Bloodiancie Minion
-ShadowBall.DisplayName: Shadow Ball
+ShadowBall.DisplayName: Mucury Lantern
 SmallShadowBall.DisplayName: Small Shadow Ball
 
 Biskety: {
@@ -210,10 +215,10 @@ ServantofCthulhu.DisplayName: Servantof Cthulhu
 
 ShadowballSpawn: {
 	DungeonManChat: {
-		AlreadyHaveBoss: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.AlreadyHaveBoss
-		ShadowSpawn: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.ShadowSpawn
-		SpawnShadowBallTips0: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips0
-		SpawnShadowBallTips1: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips1
-		SpawnShadowBallTips2: Mods.Coralite.NPCs.ShadowballSpawn.DungeonManChat.SpawnShadowBallTips2
+		AlreadyHaveBoss: The power of shadows has been unleashed!
+		ShadowSpawn: My kingdom... my... soul
+		SpawnShadowBallTips0: Want to enter the Shadow Castle? No chance! The almighty "Form" will help me defeat you!
+		SpawnShadowBallTips1: You are unique... must be eliminated...
+		SpawnShadowBallTips2: Tell me what you dream of, and let me make it a reality!
 	}
 }

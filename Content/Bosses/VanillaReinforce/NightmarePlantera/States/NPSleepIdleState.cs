@@ -1,5 +1,5 @@
 using Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using InnoVault.StateMachines;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States

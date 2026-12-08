@@ -325,6 +325,12 @@ Directory: {
 			Найдите пещеру и начните вашу магическую эру!
 			'''
 	}
+
+	ShadowBallKnowledge: {
+		// Name: Mods.Coralite.Knowledges.Directory.ShadowBallKnowledge.Name
+		// LockTip: Mods.Coralite.Knowledges.Directory.ShadowBallKnowledge.LockTip
+		// Description: Mods.Coralite.Knowledges.Directory.ShadowBallKnowledge.Description
+	}
 }
 
 Series: {
@@ -956,5 +962,10 @@ Pages: {
 		ForestLensDescription5: Лесная линза требует, чтобы вся задняя стена была покрыта травяными или цветочными стенами для работы
 		ForestLensDescription6: Внимание! Лесная линза — это блок 2x3. Убедитесь, что стена полностью покрывает пространство позади неё
 		ForestLensDescription7: Разместите больше лесных линз!
+	}
+
+	ShadowBallPage: {
+		// Title: Mods.Coralite.Knowledges.Pages.ShadowBallPage.Title
+		// Description: Mods.Coralite.Knowledges.Pages.ShadowBallPage.Description
 	}
 }

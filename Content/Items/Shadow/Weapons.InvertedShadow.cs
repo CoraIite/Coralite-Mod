@@ -14,7 +14,7 @@ namespace Coralite.Content.Items.Shadow
         {
             Item.SetWeaponValues(24, 4f,2);
             Item.SetShopValues(Terraria.Enums.ItemRarityColor.Orange3, Item.sellPrice( gold: 3, silver: 50));
-            Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 21, 15, true);
+            Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 20, 15, true);
 
             Item.useTurn = false;
             Item.UseSound = SoundID.Item40;

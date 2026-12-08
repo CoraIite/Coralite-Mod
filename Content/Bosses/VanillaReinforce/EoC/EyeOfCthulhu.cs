@@ -127,10 +127,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
 
         public override void OnKill()
         {
+            NPC.SetEventFlagCleared(ref NPC.downedBoss1, GameEventClearedID.DefeatedEyeOfCthulu);
+        }
+
+        public override bool SpecialOnKill()
+        {
             for (int i = 0; i < 3; i++)
                 Gore.NewGoreDirect(NPC.GetSource_Death()
                     , Main.rand.NextVector2FromRectangle(NPC.Hitbox)
                     , Main.rand.NextVector2Circular(5, 5), 8 + i);
+
+            return base.SpecialOnKill();
         }
 
         #endregion

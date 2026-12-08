@@ -85,9 +85,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
-            NPC.InitLifeMax(numPlayers, 1000, 200, 1200, 250, 1500, 350);
+            NPC.InitLifeMax(numPlayers, 700, 150, 850, 200, 1050, 250);
             NPC.InitDamage(40, 40, 40);
-            NPC.InitDefence(8, 10, 12);
+            NPC.InitDefence(6, 9, 12);
 
             if (Main.zenithWorld)
             {

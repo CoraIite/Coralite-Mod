@@ -5,7 +5,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.Utilities;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// Coralite Boss AI 上下文基类，封装 NPC 引用、Blackboard 与同步 ai 槽约定；

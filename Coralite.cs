@@ -221,7 +221,14 @@ namespace Coralite
                 "babyicedragon" or
                 "baby ice dragon"
                     => ModContent.GetInstance<DownedBabyIceDragon>().Value,
-                // "影子球" or "ShadowBalls" => DownedBossSystem.xxxx,
+                "影子球" or 
+                "水银灯" or
+                "Shadow Balls" or
+                "ShadowBalls" or
+                "Shadow Ball" or
+                "ShadowBall" or
+                "Mucury Lantern"
+                    => ModContent.GetInstance<DownedShadowBall>().Value,
                 "荒雷龙" or
                 "thunderveindragon" or
                 "thundervein dragon"

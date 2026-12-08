@@ -9,7 +9,6 @@ using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Creative;
 using Terraria.ID;
-using static System.Net.WebRequestMethods;
 
 namespace Coralite.Helpers
 {

@@ -1,7 +1,7 @@
 using Coralite.Content.Particles;
 using Coralite.Content.Prefixes.FairyWeaponPrefixes;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using System;
 using System.IO;

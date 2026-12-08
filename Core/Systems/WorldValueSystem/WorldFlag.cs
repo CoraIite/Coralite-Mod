@@ -51,7 +51,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
             => WorldValueSystem.WorldFlags[Type];
 
         /// <summary>
-        /// 设置值并同步。服务端/单人直接写入并广播；客户端仅发送单 flag 请求包，不本地覆写整表。
+        /// 设置值并同步。服务端/单人直接写入并广播；客户端仅发送单 flag 请求包
         /// </summary>
         public void SetAndSync(bool value)
         {

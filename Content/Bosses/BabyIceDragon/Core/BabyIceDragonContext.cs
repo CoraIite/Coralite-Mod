@@ -1,4 +1,4 @@
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using System;
 using System.Collections.Generic;
 using System.IO;

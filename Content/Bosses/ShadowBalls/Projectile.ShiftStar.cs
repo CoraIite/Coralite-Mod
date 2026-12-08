@@ -1,5 +1,5 @@
 ﻿using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using Terraria;
 

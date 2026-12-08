@@ -1,5 +1,5 @@
 using Coralite.Content.Particles;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using Terraria;

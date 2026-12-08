@@ -1,6 +1,6 @@
 using Terraria;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// <see cref="Initialize"/> 在preai中初始化。

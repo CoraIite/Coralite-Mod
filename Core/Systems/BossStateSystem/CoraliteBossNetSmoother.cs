@@ -1,6 +1,6 @@
 using Terraria;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// 客户端位置纠偏器，替代原版 <see cref="NPC.netOffset"/> 平滑（C6 / C7）。<br/>

@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Coralite.Core.Systems.BossSystem
+namespace Coralite.Core.Systems.BossStateSystem
 {
     /// <summary>
     /// Boss 热字段槽：随 <c>SendExtraAI / ReceiveExtraAI</c> 与位置、速度、<c>npc.ai[]</c> 同包原子过线的一组浮点量。<br/>

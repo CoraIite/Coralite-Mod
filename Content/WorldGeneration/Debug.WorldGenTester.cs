@@ -53,7 +53,7 @@ namespace Coralite.Content.WorldGeneration
         {
             //PRTLoader.NewParticle<BaseAlchSymbol>(Main.MouseWorld, Vector2.Zero, Color.CornflowerBlue);
 
-            Projectile.NewProjectile(player.GetSource_FromThis(), player.Center + new Vector2(0, -SpawnProj.SplitPointDistance * (13) / 2), Vector2.Zero, ModContent.ProjectileType<SpawnProj>(), 0, 0, Main.myPlayer);
+            //Projectile.NewProjectile(player.GetSource_FromThis(), player.Center + new Vector2(0, -SpawnProj.SplitPointDistance * (13) / 2), Vector2.Zero, ModContent.ProjectileType<SpawnProj>(), 0, 0, Main.myPlayer);
 
             //if (player.whoAmI == Main.myPlayer)
             //    Projectile.NewProjectile(player.GetSource_ItemUse(Item), Main.MouseWorld, Vector2.Zero, ModContent.ProjectileType<TestProj>(), 0, 0, player.whoAmI);
@@ -95,7 +95,7 @@ namespace Coralite.Content.WorldGeneration
             //NPC.downedMartians = true;
             //NPC.downedMoonlord = true;
             //NPC.downedTowerNebula = true;
-            //NPC.downedBoss3 = true;
+            NPC.downedBoss3 = false;
             //NPC.downedQueenSlime = true;
             //NPC.downedMechBoss1 = true;
             //NPC.downedMechBoss2 = true;

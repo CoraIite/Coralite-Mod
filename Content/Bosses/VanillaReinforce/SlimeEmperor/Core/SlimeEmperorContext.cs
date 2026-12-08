@@ -1,5 +1,5 @@
 using Coralite.Content.CoraliteNotes.SlimeChapter1;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using System;
 using System.IO;

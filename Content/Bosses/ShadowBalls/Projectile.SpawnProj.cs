@@ -1,5 +1,5 @@
 ﻿using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.CameraSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;

@@ -27,7 +27,7 @@ namespace Coralite.Content.Items.ShadowCastle
         {
             Item.SetWeaponValues(42, 3f, 2);
             Item.SetShopValues(Terraria.Enums.ItemRarityColor.Orange3, Item.sellPrice(gold: 3, silver: 50));
-            Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 17, 13.5f, true);
+            Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 17, 14f, true);
 
             Item.useTurn = false;
             Item.noUseGraphic = true;
@@ -185,7 +185,7 @@ namespace Coralite.Content.Items.ShadowCastle
                         if (Owner.PickAmmo(Item, out int proj, out float speed, out int damage, out float knockBack, out _))
                             for (int i = 0; i < 9; i++)
                             {
-                                Vector2 dir=i==0? UnitToMouseV : UnitToMouseV.RotatedBy(Main.rand.NextFloat(-0.25f, 0.25f));
+                                Vector2 dir=i==0? UnitToMouseV : UnitToMouseV.RotatedBy(Main.rand.NextFloat(-0.2f, 0.2f));
 
                                 Projectile.NewProjectileFromThis(Owner.Center, dir * speed * Main.rand.NextFloat(0.9f, 1.1f), proj,
                                 (int)(damage * 0.55f), knockBack);

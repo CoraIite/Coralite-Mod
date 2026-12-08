@@ -1,5 +1,5 @@
 using Coralite.Content.Bosses.Rediancie.States;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Graphics.CameraModifiers;

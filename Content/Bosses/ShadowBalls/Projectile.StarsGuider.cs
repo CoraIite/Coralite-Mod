@@ -1,7 +1,7 @@
 using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Loaders;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;

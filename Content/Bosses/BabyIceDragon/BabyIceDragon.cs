@@ -1,7 +1,7 @@
 ﻿using Coralite.Content.Bosses.BabyIceDragon.Core;
 using Coralite.Content.Items.Icicle;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.StateMachines;

@@ -1,5 +1,5 @@
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using System;
 using Terraria;
@@ -13,7 +13,7 @@ namespace Coralite.Content.Bosses.ShadowBalls;
 /// </summary>
 public class ShadowStar : CoraliteBossHostileProj
 {
-    public override string Texture => AssetDirectory.ShadowBalls+Name;
+    public override string Texture => AssetDirectory.ShadowBalls + Name;
 
     private ref float Timer => ref Projectile.localAI[1];
 
