@@ -18,7 +18,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             switch (ctx.Combo)
             {
                 case 1:
-                    return Step(ctx, ZacurrentElectricChainMove.Run(ctx, ZacurrentDirector.ChainTimePointerCombo), 2);
+                    return Step(ctx, ZacurrentElectricChainMove.Run(ctx, 300), 2);
                 case 2:
                     return Step(ctx, ZacurrentElectricBreathMiddleMove.Run(ctx), 3);
                 case 3:
@@ -26,7 +26,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case 4:
                     return Finish(ctx, ZacurrentGatherCurrentMove.Run(ctx));
                 default:
-                    return Step(ctx, ZacurrentAimThunderBallMove.Run(ctx, ZacurrentDirector.AimTimeNormalPointerCombo), 1);
+                    return Step(ctx, ZacurrentAimThunderBallMove.Run(ctx, 90), 1);
             }
         }
     }

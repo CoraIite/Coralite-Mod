@@ -28,7 +28,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         }
 
         /// <summary>刹车段帧数：旧代码把 Timer 直接跳到 100 再跑到 130，等效 30 帧。</summary>
-        private static int BrakeFrames => BabyIceDragonDirector.DiveEndFrame - BabyIceDragonDirector.DiveFlightFrames;
+        private static int BrakeFrames => 130 - 100;
 
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
@@ -38,7 +38,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                     UpdateFlight(ctx);
                     break;
                 case Beat.Brake:
-                    ctx.DeclareDamp(BabyIceDragonDirector.DiveBrakeDamp);
+                    ctx.DeclareDamp(0.95f);
                     ctx.DeclareFlyingFrame();
                     break;
                 default:
@@ -53,7 +53,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             {
                 case Beat.Flight:
                     // 嘴前三个探针撞到实心物块 → 把自己撞晕（转移只在权威端裁决，客户端读 ai[0] 跟随）
-                    if (Timer >= BabyIceDragonDirector.DiveLaunchFrame && HitWall(ctx))
+                    if (Timer >= 3 && HitWall(ctx))
                     {
                         return EnterDizzy(ctx, BabyIceDragonDirector.DizzyFrames);
                     }
@@ -68,7 +68,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
                     break;
                 default:
-                    if (Timer > BabyIceDragonDirector.DiveClimbTimeout)
+                    if (Timer > 400)
                     {
                         return EndAttack(ctx);
                     }
@@ -82,12 +82,12 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// <summary>爬升：X 缓慢收速、朝向回正、扇翅上飞；够高就吼一声转入俯冲。旧 AI.Dive.cs:17-44</summary>
         private void UpdateClimb(BabyIceDragonContext ctx)
         {
-            if (ctx.Npc.Center.Y > ctx.Target.Center.Y - BabyIceDragonDirector.DiveClimbHeight)
+            if (ctx.Npc.Center.Y > ctx.Target.Center.Y - 460f)
             {
                 ctx.FaceTarget();
-                ctx.DeclareDampX(BabyIceDragonDirector.DiveClimbDampX);
+                ctx.DeclareDampX(0.97f);
                 ctx.DeclareFlyUp();
-                ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, BabyIceDragonDirector.DiveClimbRotationStep);
+                ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, 0.08f);
                 return;
             }
 
@@ -106,29 +106,29 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
 
-            if (Timer < BabyIceDragonDirector.DiveLaunchFrame)
+            if (Timer < 3)
             {
                 ctx.FaceTarget();
                 ctx.DeclareKeep();
                 return;
             }
 
-            if (Timer == BabyIceDragonDirector.DiveLaunchFrame)
+            if (Timer == 3)
             {
-                npc.velocity = (ctx.Target.Center - new Vector2(0, BabyIceDragonDirector.DiveAimOffsetY) - npc.Center).SafeNormalize(Vector2.Zero)
-                    * BabyIceDragonDirector.DiveSpeed;
+                npc.velocity = (ctx.Target.Center - new Vector2(0, 30f) - npc.Center).SafeNormalize(Vector2.Zero)
+                    * 13f;
                 npc.rotation = npc.velocity.ToRotation() + ctx.FacingFlip;
                 ctx.DeclareDirect();
                 ctx.DeclareRotation(BabyIceDragonRotationMode.Direct);
                 ctx.DrawShadows = true;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 return;
             }
 
             ctx.DeclareKeep();
             ctx.DrawShadows = true;
 
-            if (Timer >= BabyIceDragonDirector.DiveFlightFrames || npc.Center.Y > ctx.Target.Center.Y - BabyIceDragonDirector.DivePassOffsetY)
+            if (Timer >= 100 || npc.Center.Y > ctx.Target.Center.Y - 20f)
             {
                 ChangeBeat(ctx, (int)Beat.Brake);
             }
@@ -138,7 +138,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private static bool HitWall(BabyIceDragonContext ctx)
         {
             ctx.MouthGeometry(out Vector2 mouthDir, out Vector2 mouthCenter);
-            Vector2 side = mouthDir.RotatedBy(BabyIceDragonDirector.QuarterTurn) * BabyIceDragonDirector.DiveProbeSpacing;
+            Vector2 side = mouthDir.RotatedBy(1.57f) * 16f;
             for (int i = -1; i <= 1; i++)
             {
                 if (Framing.GetTileSafely(mouthCenter + (i * side)).HasReallySolidTile())

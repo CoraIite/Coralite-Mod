@@ -1,7 +1,7 @@
 using Coralite.Content.Bosses.Rediancie.Core;
 using Coralite.Content.Items.RedJades;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
@@ -232,12 +232,12 @@ namespace Coralite.Content.Bosses.Rediancie
             if (!spwan)
             {
                 // 首帧：自带弹药、瞬移到最近玩家头顶（两端同算；服务端随后发包对齐）
-                AiContext.SpawnFollowers(RediancieDirector.SpawnFollowerCount);
+                AiContext.SpawnFollowers(3);
 
                 NPC.TargetClosest(false);
                 if (NPC.target != -1)
                 {
-                    NPC.Center = AiContext.Target.Center - new Vector2(0, RediancieDirector.SpawnHeightAboveTarget);
+                    NPC.Center = AiContext.Target.Center - new Vector2(0, 600f);
                 }
                 NPC.netUpdate = true;
 
@@ -250,9 +250,9 @@ namespace Coralite.Content.Bosses.Rediancie
             if (!FindTarget())
             {
                 // 脱战：没有玩家存活时缓缓离开（两端同算的运动数学，不经状态机）
-                NPC.velocity.X *= RediancieDirector.DespawnDampX;
-                NPC.velocity.Y += RediancieDirector.DespawnGravity;
-                NPC.EncourageDespawn(RediancieDirector.DespawnEncourageFrames);
+                NPC.velocity.X *= 0.97f;
+                NPC.velocity.Y += 0.04f;
+                NPC.EncourageDespawn(10);
                 ApplyRotation(RediancieRotationMode.Normal, 0f);
                 AiContext.UpdateFollowersIdle(0);
 
@@ -277,13 +277,18 @@ namespace Coralite.Content.Bosses.Rediancie
         /// <summary>目标与脱战判定照旧；返回 false 表示该离场。旧 Rediancie.cs:326-339</summary>
         private bool FindTarget()
         {
+            if (CurrentStateId==(int)RediancieStateId.onKillAnim)
+            {
+                return true;
+            }
+
             Player target = AiContext.Target;
-            if (NPC.target < 0 || NPC.target == 255 || target.dead || !target.active || target.Distance(NPC.Center) > RediancieDirector.DespawnDistance)
+            if (NPC.target < 0 || NPC.target == 255 || target.dead || !target.active || target.Distance(NPC.Center) > 3000f)
             {
                 NPC.TargetClosest();
                 target = AiContext.Target;
 
-                if (target.dead || !target.active || target.Distance(NPC.Center) > RediancieDirector.DespawnDistance)
+                if (target.dead || !target.active || target.Distance(NPC.Center) > 3000f)
                     return false;
             }
 
@@ -325,6 +330,8 @@ namespace Coralite.Content.Bosses.Rediancie
                 case RediancieMoveMode.Hover:
                     NPC.velocity.X *= ctx.HoverDampX;
                     NPC.velocity.Y += ctx.HoverAccelY;
+                    if (ctx.Npc.velocity.Y > 0)
+                        ctx.Npc.velocity.Y *= 0.5f;
                     if (NPC.velocity.Y < ctx.HoverLimitY)
                         NPC.velocity.Y = ctx.HoverLimitY;
                     break;
@@ -333,14 +340,14 @@ namespace Coralite.Content.Bosses.Rediancie
                     if (ctx.ChaseY)
                     {
                         float yLength = System.Math.Abs(ctx.Target.Center.Y - NPC.Center.Y);
-                        if (!ctx.ChaseDeadZoneY || yLength > RediancieDirector.ChaseDeadZoneY)
+                        if (!ctx.ChaseDeadZoneY || yLength > 50f)
                             Helper.Movement_SimpleOneLine(ref NPC.velocity.Y, ctx.ChaseDirY, ctx.ChaseSpeedY, ctx.ChaseAccelY, ctx.ChaseTurnY, ctx.ChaseDampY);
                         else
-                            NPC.velocity.Y *= RediancieDirector.ChaseDeadZoneDampY;
+                            NPC.velocity.Y *= 0.96f;
                     }
                     break;
                 default:
-                    NPC.velocity *= RediancieDirector.HoldDamp;
+                    NPC.velocity *= 0.9f;
                     break;
             }
 
@@ -353,11 +360,11 @@ namespace Coralite.Content.Bosses.Rediancie
 
         private void ApplyRotation(RediancieRotationMode mode, float lerp)
         {
-            float speedRot = NPC.velocity.Length() * RediancieDirector.RotationPerSpeed * NPC.direction;
+            float speedRot = NPC.velocity.Length() * 0.04f * NPC.direction;
             switch (mode)
             {
                 case RediancieRotationMode.Normal:
-                    NPC.rotation = NPC.rotation.AngleTowards(speedRot, RediancieDirector.RotationTowardsStep);
+                    NPC.rotation = NPC.rotation.AngleTowards(speedRot, 0.01f);
                     break;
                 case RediancieRotationMode.LerpToSpeed:
                     NPC.rotation = NPC.rotation.AngleLerp(speedRot, lerp);

@@ -22,6 +22,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Shoot,
         }
 
+        private static int P2DreamingHuntDamage() => Helper.ScaleValueForDiffMode(50, 50, 25, 25);
+
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.dreamingFantasyHunting;
 
         protected override bool DreamingVariant => true;
@@ -58,29 +60,29 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             Vector2 pos = TargetOrSparkle(ctx);
 
-            DreamingChase(ctx, pos, NightmarePlanteraDirector.P2DreamingHuntDistance);
+            DreamingChase(ctx, pos, 360f);
 
-            if (Timer % NightmarePlanteraDirector.P2DreamingHuntInterval != 0)
+            if (Timer % 25 != 0)
             {
                 return;
             }
 
             // 抽取必须在权威端守卫之外：旧代码整块包在 netMode 判断里，客户端少走一次 AttackRandom 就会整体错位（C3）。
             int howmany = boss.NextAttackFromList(1, 3);
-            float baseRot = (pos - npc.Center).ToRotation() - (howmany / 2 * NightmarePlanteraDirector.P2DreamingHuntSpread);
-            int damage = NightmarePlanteraDirector.P2DreamingHuntDamage();
+            float baseRot = (pos - npc.Center).ToRotation() - (howmany / 2 * 0.15f);
+            int damage = P2DreamingHuntDamage();
 
             for (int i = 0; i < howmany; i++)
             {
                 npc.NewProjectileInAI_Server<NightmareSparkle_Red>(npc.Center,
-                    (baseRot + (i * NightmarePlanteraDirector.P2DreamingHuntSpread)).ToRotationVector2(), damage, 0);
+                    (baseRot + (i * 0.15f)).ToRotationVector2(), damage, 0);
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Shoot && Timer > NightmarePlanteraDirector.P2DreamingHuntFrames
+            => CurrentBeat == Beat.Shoot && Timer > 120
                 ? NPDreamP2State.CommitDreaming(ctx)
                 : null;
     }

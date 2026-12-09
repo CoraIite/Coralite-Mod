@@ -1,4 +1,5 @@
-﻿using Coralite.Core;
+﻿using Coralite.Content.Items.Shadow;
+using Coralite.Core;
 using Coralite.Core.Prefabs.Projectiles;
 using Coralite.Helpers;
 using InnoVault.GameContent.BaseEntity;
@@ -19,31 +20,21 @@ namespace Coralite.Content.Items.ShadowCastle
 
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.Handgun;
-            ItemID.Sets.ShimmerTransformToItem[ItemID.Handgun] = Type;
+            ItemID.Sets.ItemsThatAllowRepeatedRightClick[Type] = true;
         }
 
         public override void SetDefaults()
         {
-            Item.damage = 34;
-            Item.shootSpeed = 12f;
-            Item.useTime = 20;
-            Item.useAnimation = 20;
-            Item.knockBack = 2;
+            Item.SetWeaponValues(42, 3f, 2);
+            Item.SetShopValues(Terraria.Enums.ItemRarityColor.Orange3, Item.sellPrice(gold: 3, silver: 50));
+            Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 17, 14f, true);
 
-            Item.autoReuse = false;
             Item.useTurn = false;
-            Item.noMelee = true;
             Item.noUseGraphic = true;
 
-            Item.value = Item.sellPrice(0, 1, 50, 0);
             Item.useStyle = ItemUseStyleID.Rapier;
-            Item.DamageType = DamageClass.Ranged;
-            Item.rare = ItemRarityID.Orange;
             //Item.UseSound = CoraliteSoundID.Gun3_Item41;
             Item.useAmmo = AmmoID.Bullet;
-
-            Item.shoot = ProjectileID.Bullet;
         }
 
         public override void NetReceive(BinaryReader reader)
@@ -74,9 +65,12 @@ namespace Coralite.Content.Items.ShadowCastle
 
             Projectile.NewProjectile(new EntitySource_ItemUse(player, Item), position, Vector2.Zero, ModContent.ProjectileType<ShadowWaveHeldProj>(), 1, knockback, player.whoAmI);
 
-            if (ShootCount < 1)//没弹药了射不出来
+            if (ShootCount < 1)//没弹药了重新装填
             {
-                CombatText.NewText(new Rectangle((int)player.Center.X, (int)player.Center.Y, 1, 1), Color.White, "弹夹是空的！");
+                SoundEngine.PlaySound(CoraliteSoundID.AmmoBox_Item149, player.Center);
+                Projectile.NewProjectile(new EntitySource_ItemUse(player, Item), position, Vector2.Zero, ModContent.ProjectileType<ShadowWaveReLoad>(), damage, knockback, player.whoAmI,ai2:1);
+
+                //CombatText.NewText(new Rectangle((int)player.Center.X, (int)player.Center.Y, 1, 1), Color.White, "弹夹是空的！");
                 return false;
             }
 
@@ -89,6 +83,15 @@ namespace Coralite.Content.Items.ShadowCastle
         {
             position += Main.screenPosition;
             Main.instance.DrawHealthBar(position.X, position.Y + 12, ShootCount + 1, 10, 1, 1);
+        }
+
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient(ItemID.Handgun)
+                .AddIngredient<ShadowLiquid>(10)
+                .AddTile(TileID.Anvils)
+                .Register();
         }
     }
 
@@ -117,6 +120,7 @@ namespace Coralite.Content.Items.ShadowCastle
 
         ref float State => ref Projectile.ai[0];
         ref float Timer => ref Projectile.ai[1];
+        ref float IsAutoUse => ref Projectile.ai[2];
 
         public override void SetDefaults()
         {
@@ -147,16 +151,16 @@ namespace Coralite.Content.Items.ShadowCastle
                 default:
                 case 0://转枪并填充弹药，如果之后一直按住那么就进入下一个阶段
                     {
-                        if (Timer < 20)
+                        if (Timer < 24)
                         {
-                            Projectile.rotation += MathHelper.TwoPi / 10;
+                            Projectile.rotation += MathHelper.TwoPi / (24/2);
                         }
                         else
                         {
                             if (Item.ModItem is ShadowWave sw)//填充弹药
                                 sw.ShootCount = 9;
 
-                            if (DownRight)
+                            if (IsAutoUse == 0)
                             {
                                 Timer = 0;
                                 State++;
@@ -170,27 +174,32 @@ namespace Coralite.Content.Items.ShadowCastle
                     break;
                 case 1:
                     {
-                        if (!DownRight)//清空弹夹！！
-                        {
-                            if (Item.ModItem is ShadowWave sw)//填充弹药
-                                sw.ShootCount = 3;
+                        //if (!DownRight)//清空弹夹！！
+                        //{
 
-                            SoundEngine.PlaySound(CoraliteSoundID.Shotgun_Item36, Owner.Center);
+                        if (Item.ModItem is ShadowWave sw)//清空弹药
+                            sw.ShootCount = 0;
 
-                            if (Owner.PickAmmo(Item, out int proj, out float speed, out int damage, out float knockBack, out _))
-                                for (int i = 0; i < 6; i++)
-                                    Projectile.NewProjectileFromThis(Owner.Center, UnitToMouseV.RotatedBy(Main.rand.NextFloat(-0.15f, 0.15f)) * speed, proj,
-                                    (int)(damage * 0.65f), knockBack);
+                        SoundEngine.PlaySound(CoraliteSoundID.Shotgun_Item36, Owner.Center);
 
-                            State++;
-                            Projectile.Kill();
-                            Projectile.NewProjectileFromThis(Owner.Center, Vector2.Zero, ModContent.ProjectileType<ShadowWaveHeldProj>(),
-                                1, 1);
+                        if (Owner.PickAmmo(Item, out int proj, out float speed, out int damage, out float knockBack, out _))
+                            for (int i = 0; i < 9; i++)
+                            {
+                                Vector2 dir=i==0? UnitToMouseV : UnitToMouseV.RotatedBy(Main.rand.NextFloat(-0.2f, 0.2f));
 
-                            Owner.itemTime = Owner.itemAnimation = (int)(Owner.itemTimeMax * 0.8f);
-                        }
-                        else
-                            Projectile.timeLeft = 20;
+                                Projectile.NewProjectileFromThis(Owner.Center, dir * speed * Main.rand.NextFloat(0.9f, 1.1f), proj,
+                                (int)(damage * 0.55f), knockBack);
+                            }
+
+                        State++;
+                        Projectile.Kill();
+                        Projectile.NewProjectileFromThis(Owner.Center, Vector2.Zero, ModContent.ProjectileType<ShadowWaveHeldProj>(),
+                            1, 1);
+
+                        Owner.itemTime = Owner.itemAnimation = (int)(Owner.itemTimeMax * 0.8f);
+                        //}
+                        //else
+                        //    Projectile.timeLeft = 20;
 
                         Projectile.rotation = ToMouseA;
                     }

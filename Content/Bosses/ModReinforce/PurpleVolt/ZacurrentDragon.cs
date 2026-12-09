@@ -2,7 +2,7 @@
 using Coralite.Content.Bosses.ThunderveinDragon;
 using Coralite.Content.Items.Thunder;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.PRT;
@@ -114,6 +114,18 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             /// <summary>连接段 + 唯一提交口（新增；<see cref="ZacurrentDirector.HubFrames"/> 为 0 时不驻留）</summary>
             hub,
         }
+
+        /// <summary>紫伏上限：单次红电蓄电量 × 3（红电占 1/3）× 5 × 2，平均 2~3 次蓄电进入紫伏。沿用旧值 ZcurrentAI.cs:542</summary>
+        private static int PurpleVoltMax() => PurpleVoltRedGain() * 3 * 5 * 2;
+
+        /// <summary>红色电流单次蓄电量（难度越高上限越高、也越难打破）。沿用旧值 ZcurrentAI.cs:523</summary>
+        private static int PurpleVoltRedGain() => Helper.ScaleValueForDiffMode(30, 40, 50, 80);
+
+        /// <summary>紫色电球单次蓄电量（红电的一半）。沿用旧值 ZcurrentAI.cs:524</summary>
+        private static int PurpleVoltBallGain() => Helper.ScaleValueForDiffMode(15, 20, 25, 40);
+
+        /// <summary>伤害转成的扣电量系数：难度越高越难打破。沿用旧值 ZacurrentDragon.cs:227</summary>
+        private static float PurpleVoltBreakScale() => Helper.ScaleValueForDiffMode(1, 1, 0.6f, 0.4f);
 
         /// <summary>
         /// 当前的攻击状态（读取已同步的 <c>ai[0]</c>，由 FSM 写入与同步）
@@ -314,10 +326,10 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
             if (projectile.Colliding(projectile.getRect(), HeadHitBox()))
-                modifiers.SourceDamage += ZacurrentDirector.HeadHitBonus;
+                modifiers.SourceDamage += 0.25f;
 
             if (projectile.hostile)
-                modifiers.SourceDamage -= ZacurrentDirector.HostileProjReduction;
+                modifiers.SourceDamage -= 0.5f;
         }
 
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
@@ -327,23 +339,23 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
             if (currentSurrounding)
             {
-                modifiers.SourceDamage -= ZacurrentDirector.CurrentSurroundingReduction;
+                modifiers.SourceDamage -= 0.5f;
             }
         }
 
         public Rectangle HeadHitBox()
         {
-            return Utils.CenteredRectangle(GetMousePos(), new Vector2(ZacurrentDirector.HeadHitBoxSize, ZacurrentDirector.HeadHitBoxSize));
+            return Utils.CenteredRectangle(GetMousePos(), new Vector2(60f, 60f));
         }
 
         /// <summary>紫伏期扣电：只登记击穿请求，换态由状态基类的 ServerUpdate 经返回值走。</summary>
         private void Modifiers_ModifyHitInfo(ref NPC.HitInfo info)
         {
-            info.Damage = (int)(info.Damage * ZacurrentDirector.PurpleVoltDamageTaken);
+            info.Damage = (int)(info.Damage * 0.05f);
             if (VaultUtils.isClient)
                 return;
 
-            PurpleVoltCount -= info.Damage * ZacurrentDirector.PurpleVoltBreakScale();
+            PurpleVoltCount -= info.Damage * PurpleVoltBreakScale();
             if (PurpleVoltCount < 0)
             {
                 PurpleVoltCount = 0;
@@ -457,19 +469,19 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         public bool CheckTarget()
         {
             if (NPC.target < 0 || NPC.target == 255 || Target.dead || !Target.active
-                || Target.Distance(NPC.Center) > ZacurrentDirector.RetargetDistance || Main.dayTime)
+                || Target.Distance(NPC.Center) > 3000f || Main.dayTime)
             {
                 NPC.TargetClosest();
 
-                if (Target.dead || !Target.active || Target.Distance(NPC.Center) > ZacurrentDirector.DespawnDistance || Main.dayTime)//没有玩家存活时离开
+                if (Target.dead || !Target.active || Target.Distance(NPC.Center) > 4500f || Main.dayTime)//没有玩家存活时离开
                 {
                     NPC.dontTakeDamage = true;
                     canDrawShadows = false;
                     IsDashing = true;
-                    NPC.velocity.X *= ZacurrentDirector.DespawnDampX;
-                    NPC.velocity.Y = ZacurrentDirector.DespawnRiseY;
+                    NPC.velocity.X *= 0.98f;
+                    NPC.velocity.Y = -60f;
                     NPC.rotation = NPC.velocity.ToRotation();
-                    NPC.EncourageDespawn(ZacurrentDirector.DespawnEncourageFrames);
+                    NPC.EncourageDespawn(30);
                     return true;
                 }
             }
@@ -547,7 +559,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             if (VaultUtils.isClient)
                 return;
 
-            int count = red ? ZacurrentDirector.PurpleVoltRedGain() : ZacurrentDirector.PurpleVoltBallGain();
+            int count = red ? PurpleVoltRedGain() : PurpleVoltBallGain();
 
             PurpleVoltCount += count;
             if (PurpleVoltCount > GetPurpleVoltMax())
@@ -556,7 +568,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             NPC.netUpdate = true;
         }
 
-        public int GetPurpleVoltMax() => ZacurrentDirector.PurpleVoltMax();
+        public int GetPurpleVoltMax() => PurpleVoltMax();
 
         #endregion
 
@@ -568,15 +580,15 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             if (VaultUtils.isServer)
                 return;
 
-            for (int i = 0; i < ZacurrentDirector.BurstRingCount; i++)
+            for (int i = 0; i < 30; i++)
             {
-                float factor = i / (float)ZacurrentDirector.BurstRingCount;
-                float length = Helper.Lerp(ZacurrentDirector.BurstRadiusMin, ZacurrentDirector.BurstRadiusMax, factor);
+                float factor = i / (float)30;
+                float length = Helper.Lerp(80f, 600f, factor);
 
-                for (int j = 0; j < ZacurrentDirector.BurstPerRing; j++)
+                for (int j = 0; j < 4; j++)
                     PRTLoader.NewParticle(center + Main.rand.NextVector2CircularEdge(length, length),
                         Vector2.Zero, CoraliteContent.ParticleType<ElectricParticle_Red>(),
-                        Scale: Main.rand.NextFloat(ZacurrentDirector.BurstParticleScaleMin, ZacurrentDirector.BurstParticleScaleMax));
+                        Scale: Main.rand.NextFloat(0.9f, 1.3f));
             }
         }
 
@@ -638,7 +650,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         /// <summary>获取嘴巴的位置（吐息 / 电球的出膛点）。</summary>
         public Vector2 GetMousePos()
-            => NPC.Center + ((NPC.rotation + (NPC.direction * ZacurrentDirector.MouthAngleOffset)).ToRotationVector2() * ZacurrentDirector.MouthDistance * NPC.scale);
+            => NPC.Center + ((NPC.rotation + (NPC.direction * 0.07f)).ToRotationVector2() * 60f * NPC.scale);
 
         public void FlyingFrame()
         {
@@ -658,16 +670,16 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         }
 
         /// <summary>根据 Y 方向速度设置旋转。</summary>
-        public void SetRotationNormally(float rate = ZacurrentDirector.RotationRate)
+        public void SetRotationNormally(float rate = 0.08f)
         {
             if (NPC.spriteDirection != oldSpriteDirection)
                 NPC.rotation += MathHelper.Pi;
-            float targetRot = (NPC.velocity.Y * ZacurrentDirector.RotationPerSpeedY * NPC.spriteDirection) + (NPC.spriteDirection > 0 ? 0 : MathHelper.Pi);
+            float targetRot = (NPC.velocity.Y * 0.05f * NPC.spriteDirection) + (NPC.spriteDirection > 0 ? 0 : MathHelper.Pi);
             NPC.rotation = NPC.rotation.AngleLerp(targetRot, rate);
         }
 
         /// <summary>将身体回正。</summary>
-        public void TurnToNoRot(float rate = ZacurrentDirector.TurnToNoRotRate)
+        public void TurnToNoRot(float rate = 0.2f)
         {
             if (NPC.spriteDirection != oldSpriteDirection)
                 NPC.rotation += MathHelper.Pi;
@@ -675,7 +687,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             NPC.rotation = NPC.rotation.AngleLerp(NPC.spriteDirection > 0 ? 0 : MathHelper.Pi, rate);
         }
 
-        internal void SetSpriteDirectionFoTarget(Vector2? targetPos = null, float limit = ZacurrentDirector.SpriteFlipDeadZone)
+        internal void SetSpriteDirectionFoTarget(Vector2? targetPos = null, float limit = 48f)
         {
             Vector2 p = targetPos ?? Target.Center;
             if (MathF.Abs(p.X - NPC.Center.X) > limit)

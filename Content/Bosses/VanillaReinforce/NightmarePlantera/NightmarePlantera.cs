@@ -5,7 +5,7 @@ using Coralite.Content.ModPlayers;
 using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Configs;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.PRT;
@@ -20,6 +20,7 @@ using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.Graphics.Effects;
 using Terraria.ID;
+using Terraria.Utilities;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 {
@@ -38,7 +39,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         internal NightmarePlanteraContext AiContext;
         internal CoraliteBossStateMachine<NightmarePlanteraContext> StateMachine;
-        internal Random AttackRandom;
+        internal UnifiedRandom AttackRandom;
         private bool aiBootstrapped;
 
         /// <summary>当前平坦状态 id；中途加入的客户端也能直接从 ai[0] 读出来。</summary>
@@ -286,7 +287,6 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
             phase2HeadSlot = Mod.AddBossHeadTexture(AssetDirectory.NightmarePlantera + "Phase2Head", -1);
             phase3HeadSlot = Mod.AddBossHeadTexture(AssetDirectory.NightmarePlantera + "Phase3Head", -1);
-
         }
 
         public override void Unload()
@@ -453,9 +453,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
                     if (Target.dead || !Target.active)
                     {
-                        NPC.EncourageDespawn(NightmarePlanteraDirector.DespawnEncourageFrames);
+                        NPC.EncourageDespawn(10);
                         NPC.dontTakeDamage = true;
-                        NPC.velocity.Y += NightmarePlanteraDirector.DespawnGravity;
+                        NPC.velocity.Y += 0.25f;
                         if (!Main.dedServ)
                         {
                             ((NightmareSky)SkyManager.Instance["NightmareSky"]).Timeleft = NightmarePlanteraDirector.SkyTimeleft;
@@ -576,7 +576,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
             PhaseController.For(StateMachine)
                 .OnCondition(
                     ctx => ctx.Boss.IsInterruptibleForPhase3()
-                        && ctx.Npc.life <= ctx.Npc.lifeMax * NightmarePlanteraDirector.Phase2EndLifeRatio,
+                        && ctx.Npc.life <= ctx.Npc.lifeMax * (1f / 8f),
                     () => VaultStateRegistry<NightmarePlanteraContext>.Create((int)NightmarePlanteraStateId.exchange_P2_P3),
                     ctx => ctx.Boss.OnExchangeToP3(),
                     "NP_P2ToP3")
@@ -593,18 +593,18 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>脱战重新咬人时该回到哪个状态：按血量决定阶段的选招口。</summary>
         internal NightmarePlanteraStateId ResumeStateId()
         {
-            if (!haveBeenPhase2 && NPC.life > NPC.lifeMax * NightmarePlanteraDirector.Phase1EndLifeRatio)
+            if (!haveBeenPhase2 && NPC.life > NPC.lifeMax * (3f / 4f))
             {
                 return NightmarePlanteraStateId.sleeping_P1;
             }
 
-            return NPC.life > NPC.lifeMax * NightmarePlanteraDirector.Phase2EndLifeRatio
+            return NPC.life > NPC.lifeMax * (1f / 8f)
                 ? NightmarePlanteraStateId.dream_P2
                 : NightmarePlanteraStateId.nightemare_P3;
         }
 
         public void RefreshAttackRandom()
-            => AttackRandom = AiContext?.CreateAttackRandom() ?? new Random(NPC.whoAmI + 1);
+            => AttackRandom = AiContext?.Rand() ?? new Terraria.Utilities.UnifiedRandom(NPC.whoAmI + 1);
 
         internal void SyncAttackFields() => AiContext?.SyncAttackFields();
 

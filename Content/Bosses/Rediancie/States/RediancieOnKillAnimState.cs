@@ -28,42 +28,42 @@ namespace Coralite.Content.Bosses.Rediancie.States
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
-            ctx.DeclareHover(RediancieDirector.KillAnimDampX, RediancieDirector.KillAnimAccelY, RediancieDirector.KillAnimLimitY);
+            ctx.DeclareHover(0.96f, -0.05f, -0.5f);
             ctx.DeclareRotation(RediancieRotationMode.Normal);
             ctx.Invulnerable = true;
             ctx.UpdateFollowersSummon(Timer);
 
-            if (Timer < RediancieDirector.KillAnimQuietFrames || Main.dedServ)
+            if (Timer < 30 || Main.dedServ)
             {
                 return;
             }
 
-            if (Timer > RediancieDirector.KillAnimGoreStart && Timer % RediancieDirector.KillAnimGoreInterval == 0)
+            if (Timer > 40 && Timer % 20 == 0)
             {
                 SpawnGore(ctx, "Rediancie_Gore2", new Vector2(0, 1), 1.5f);
                 SpawnGore(ctx, "Rediancie_Gore3", new Vector2(0, 1), 1.5f);
                 SpawnGore(ctx, "Rediancie_Gore4", new Vector2(0, -3), 1.5f);
             }
 
-            if (Timer < RediancieDirector.KillAnimSparkEnd && Timer % RediancieDirector.KillAnimSparkInterval == 0)
+            if (Timer < 230 && Timer % 15 == 0)
             {
-                Helper.RedJadeExplosion(ctx.Npc.Center + Main.rand.NextVector2Circular(RediancieDirector.KillAnimScatterX, RediancieDirector.KillAnimScatterY));
+                Helper.RedJadeExplosion(ctx.Npc.Center + Main.rand.NextVector2Circular(30f, 40f));
             }
 
-            if (Timer == RediancieDirector.KillAnimBoomFrame)
+            if (Timer == 245)
             {
-                Shake(ctx, RediancieDirector.BoomShakeStrength, RediancieDirector.BoomShakeVibration, RediancieDirector.BoomShakeFrames);
+                Shake(ctx, 10, 6f, 20);
             }
         }
 
         protected override IVaultState<RediancieContext> AuthorityUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
-            if (Timer == RediancieDirector.KillAnimBoomFrame)
+            if (Timer == 245)
             {
-                SpawnBigBoom(ctx, ctx.Npc.Center, RediancieDirector.KillAnimBoomDamage, RediancieDirector.KillAnimBoomKnockback);
+                SpawnBigBoom(ctx, ctx.Npc.Center, 55, 8f);
             }
 
-            if (Timer > RediancieDirector.KillAnimEndFrame)
+            if (Timer > 250)
             {
                 ctx.Npc.Kill();
             }
@@ -75,7 +75,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
         private static void SpawnGore(RediancieContext ctx, string goreName, Vector2 baseVelocity, float spread)
         {
             Gore.NewGoreDirect(ctx.Npc.GetSource_Death(),
-                ctx.Npc.Center + Main.rand.NextVector2Circular(RediancieDirector.KillAnimScatterX, RediancieDirector.KillAnimScatterY),
+                ctx.Npc.Center + Main.rand.NextVector2Circular(30f, 40f),
                 baseVelocity.RotatedBy(Main.rand.NextFloat(-spread, spread)),
                 ctx.ModNpc.Mod.Find<ModGore>(goreName).Type);
         }

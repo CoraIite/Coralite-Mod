@@ -322,6 +322,16 @@ Directory: {
 			找到水晶洞并开始你的魔能时代吧！
 			'''
 	}
+
+	ShadowBallKnowledge: {
+		Name: 影子与水银之卷
+		LockTip: 击败赤玉灵后解锁
+		Description:
+			'''
+			记载了来自影之城的守卫相关信息
+			即是守卫也是光源！
+			'''
+	}
 }
 
 Series: {
@@ -954,5 +964,10 @@ Pages: {
 		ForestLensDescription5: 森林透镜需要身后铺满草墙或花墙才能开始工作
 		ForestLensDescription6: 注意！森林透镜是宽 2 格，高 3 格的物块，请确保墙壁完整覆盖它的背后
 		ForestLensDescription7: 多放一些森林透镜！
+	}
+
+	ShadowBallPage: {
+		Title: 影子与水银之卷
+		Description: “编写中”
 	}
 }

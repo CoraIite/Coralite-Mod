@@ -158,6 +158,11 @@ namespace Coralite.Content.WorldGeneration
             }
         }
 
+        public override void ClearWorld()
+        {
+            CleatCrystalCave();
+        }
+
         #region 存储
 
         public override void SaveWorldData(TagCompound tag)

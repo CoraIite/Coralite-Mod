@@ -1,6 +1,6 @@
 using Coralite.Content.NPCs.Crystalline.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
@@ -184,7 +184,7 @@ namespace Coralite.Content.NPCs.Crystalline.States
                     (ctx.Target.Center - ctx.Npc.Center).SafeNormalize(Vector2.Zero),
                     CrystallineSentinelDirector.SwingProjDamage(), CrystallineSentinelDirector.SwingProjKnockback,
                     ctx.Npc.target, ctx.Npc.whoAmI);
-                ctx.MarkDecision();
+                ctx.NetUpdate();
             }
 
             if (AttackTimer < DelayEnd)

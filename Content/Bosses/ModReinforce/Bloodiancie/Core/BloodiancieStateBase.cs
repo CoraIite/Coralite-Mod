@@ -1,5 +1,5 @@
 using Coralite.Content.Bosses.ModReinforce.Bloodiancie.States;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Graphics.CameraModifiers;
@@ -34,7 +34,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core
         magicShoot = 10,
         /// <summary>召唤小血玉灵</summary>
         summon = 11,
-        /// <summary>连接段 + 唯一提交口（新增；<see cref="BloodiancieDirector.HubFrames"/> 为 0 时通常不驻留）</summary>
+        /// <summary>连接段 + 唯一提交口（新增；<c>0</c> 为 0 时通常不驻留）</summary>
         hub = 12,
     }
 
@@ -52,7 +52,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core
         public override int StateId => (int)StateIndex;
 
         /// <summary>超时兜底帧数；演出态可覆盖为更大值。</summary>
-        protected virtual int TimeoutFrames => BloodiancieDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 700;
 
         protected sealed override IVaultState<BloodiancieContext> ServerUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
@@ -81,13 +81,13 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core
         protected static IVaultState<BloodiancieContext> Create(BloodiancieStateId id)
             => VaultStateRegistry<BloodiancieContext>.Create((int)id);
 
-        /// <summary>收招：经 hub 的唯一提交口选下一招（<see cref="BloodiancieDirector.HubFrames"/> = 0 时不多占一帧）。</summary>
+        /// <summary>收招：经 hub 的唯一提交口选下一招（<c>0</c> = 0 时不多占一帧）。</summary>
         protected static IVaultState<BloodiancieContext> EndAttack(BloodiancieContext ctx)
             => BloodiancieHubState.EndAttack(ctx);
 
         /// <summary>本体前方 9 帧位移处（爆炸出生点）。</summary>
         protected static Vector2 Ahead(BloodiancieContext ctx)
-            => ctx.Npc.Center + (ctx.Npc.velocity * BloodiancieDirector.AheadFrames);
+            => ctx.Npc.Center + (ctx.Npc.velocity * 9f);
 
         /// <summary>震屏（纯本地）。</summary>
         protected static void Shake(BloodiancieContext ctx, int strength, float vibration, int frames)
@@ -98,12 +98,12 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core
             }
 
             PunchCameraModifier modifier = new PunchCameraModifier(ctx.Npc.Center, Main.rand.NextVector2CircularEdge(1, 1),
-                strength, vibration, frames, BloodiancieDirector.ShakeFalloffDistance);
+                strength, vibration, frames, 1000f);
             Main.instance.CameraModifiers.Add(modifier);
         }
 
         /// <summary>蓄力宝石尘：count 粒、散布 count×spreadPerCount、缩放 1 + count×scaleGain（各招共用，纯本地）。</summary>
-        protected static void ChargeDust(BloodiancieContext ctx, int count, float scaleGain, float spreadPerCount = BloodiancieDirector.ChargeDustSpreadWide)
+        protected static void ChargeDust(BloodiancieContext ctx, int count, float scaleGain, float spreadPerCount = 4f)
         {
             if (Main.dedServ)
             {

@@ -1,88 +1,102 @@
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Content.Particles;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
-using System.IO;
+using InnoVault.PRT;
 using Terraria;
+using Terraria.Utilities;
 
 namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
-    /// <summary>运动声明模式；宿主 <c>ApplyDeclaredMovement</c> 两端同跑地把它翻译成 velocity。</summary>
+    /// <summary>移动方式</summary>
     public enum ShadowBallMoveMode
     {
-        /// <summary>整体衰减 <c>velocity *= DampFactor</c>。</summary>
-        SlowDown,
-        /// <summary>朝一个点趋近：出死区就向它插值加速，进死区就衰减（旧代码里"保持身位"的通用写法）。</summary>
-        Approach,
-        /// <summary>状态本帧已直接写 velocity，宿主不再动它。</summary>
+        /// <summary>自由控制速度</summary>
         LetItGo,
+        /// <summary>速度逐渐减慢</summary>
+        SlowDown,
+        /// <summary>速度朝向一个位置靠近，小于一定值后逐渐减速</summary>
+        Approach,
     }
 
-    /// <summary>朝向声明模式。</summary>
+    /// <summary>角度方式</summary>
     public enum ShadowBallRotationMode
     {
-        /// <summary>本帧不动 rotation。</summary>
+        /// <summary>自由控制旋转</summary>
         LetItGo,
-        /// <summary>朝 <see cref="ShadowBallContext.RotationTarget"/> 做 AngleLerp。</summary>
+        /// <summary>每帧增加多少多少</summary>
+        Add,
+        /// <summary>朝 <see cref="ShadowBallContext.RotationTarget"/> 做 AngleLerp</summary>
         LerpTo,
-        /// <summary>朝 <see cref="ShadowBallContext.RotationTarget"/> 做 AngleLerp。</summary>
+        /// <summary>朝 <see cref="ShadowBallContext.RotationTarget"/> 做 AngleTowards</summary>
         Towards,
     }
 
-    /// <summary>
-    /// 影子球本体 FSM 上下文：每帧声明总线 + 跨帧事实 + 引力牵引这套公共运动数学。<br/><br/>
-    /// <b>ai 槽归位</b>：旧代码把 <c>SonState</c> 放 ai[1]、<c>Recorder</c> 放 ai[2]、<c>Timer</c> 放 ai[3]，
-    /// 与基座约定（ai[1]=AttackSeed、ai[2]=SonState、ai[3]=SyncTimer）错开一格——基座 <c>OnEnter</c> 的
-    /// <c>RollAttackSeed()</c> 会往 ai[1] 写一个几亿的随机数，正好落在旧 <c>SonState</c> 上。现在全部让位：
-    /// 子拍走状态的 <c>BeatIndex</c>（热槽 Beat），计时器走状态 <c>Timer</c>（热槽 Timer），
-    /// 各招式的 Recorder 走热槽 A..H，ai[1..3] 还给基座。
-    /// </summary>
     public sealed class ShadowBallContext : CoraliteBossContext
     {
         public ShadowBall Boss { get; }
 
-        /// <summary>当前目标玩家（<c>Npc.target</c> 原版同步；无效时指向 255 号占位玩家，不会为 null）。</summary>
+        /// <summary>当前目标玩家</summary>
         public Player Target => Main.player[Npc.target];
+
+        public Vector2 GravityAnchor {
+          get=>  new Vector2(Hot[BossSlots.A], Hot[BossSlots.B]);
+            set
+            {
+                Hot[BossSlots.A] = value.X;
+                Hot[BossSlots.B] = value.Y;
+            }
+        }
+
+        public float CoreOffsetAngle
+        {
+            get => Hot[BossSlots.C];
+            set => Hot[BossSlots.C] = value;
+        }
+        public float CoreOffsetRadius
+        {
+            get => Hot[BossSlots.D];
+            set => Hot[BossSlots.D] = value;
+        }
+
+        public float Recorder1
+        {
+            get => Hot[BossSlots.E];
+            set => Hot[BossSlots.E] = value;
+        }
+        public float Recorder2
+        {
+            get => Hot[BossSlots.F];
+            set => Hot[BossSlots.F] = value;
+        }
+        public float Recorder3_P2Only
+        {
+            get => Hot[BossSlots.A];
+            set => Hot[BossSlots.A] = value;
+        }
+
+        /// <summary>上一个状态</summary>
+        public int LastPickedState
+        {
+            get => (int)Hot[BossSlots.G];
+            set => Hot[BossSlots.G] = value;
+        }
+
+        /// <summary>
+        /// 为true时表示进入一阶段的能够使用水银招式
+        /// </summary>
+        public bool Phase1Mucury => Hot[BossSlots.H] > 1;
 
         public ShadowBallContext(ShadowBall boss) : base(boss.NPC, boss)
         {
             Boss = boss;
-            // 已迁移：关闭 6 px/f 遗留阀，改走决策点 MarkDecision + 45 帧心跳 + 纠偏器。
             UseLegacySpeedValve = false;
         }
 
-        #region 事实
-
-        /// <summary>
-        /// 本次召唤要放出多少个小球。旧代码由 <c>SwitchP1State</c> 写进 ai[2]（<c>Recorder</c>）。
-        /// 客户端要用它跑同一份"挑哪些锁扣弹出"的确定性抽取，所以随 <see cref="WriteFacts"/> 过线。
-        /// </summary>
-        public int SummonCount { get; set; }
-
-        /// <summary>上一手提交的状态 id（-1 无）。只有权威端选招读它。</summary>
-        public int LastPickedState { get; set; } = -1;
-
-        /// <summary>每帧只读事实：面向。旧代码没有独立的索敌/面向段，这里只保证招式体读到的是本帧新值。</summary>
-        public void UpdateFacts()
-        {
-            Npc.direction = Target.Center.X > Npc.Center.X ? 1 : -1;
-            Npc.directionY = Target.Center.Y > Npc.Center.Y ? 1 : -1;
-        }
-
-        /// <summary>小球数量 ≤ 90（天顶 30×3），一个字节装得下。</summary>
-        protected override void WriteFacts(BinaryWriter writer)
-        {
-            writer.Write((byte)Utils.Clamp(SummonCount, 0, byte.MaxValue));
-        }
-
-        protected override void ReadFacts(BinaryReader reader)
-        {
-            SummonCount = reader.ReadByte();
-        }
-
-        #endregion
-
-        #region 声明通道
+        #region 各种值
 
         internal ShadowBallMoveMode MoveMode { get; set; }
+        internal ShadowBallRotationMode RotationMode { get; set; }
+
         /// <summary>Damp / Approach 死区内的衰减系数。</summary>
         public float DampFactor { get; set; }
         /// <summary>Approach 模式：目标点、死区半径、目标速度、每帧插值。</summary>
@@ -91,12 +105,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public float ApproachSpeed { get; set; }
         public float ApproachLerp { get; set; }
 
-        internal ShadowBallRotationMode RotationMode { get; set; }
         /// <summary>LerpTo 模式的目标角与插值系数。</summary>
         public float RotationTarget { get; set; }
         public float RotationF { get; set; }
-
-        public float Recorder { get; set; }
 
         public override void BeginFrameDefaults()
         {
@@ -119,7 +130,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public void SetVelocityLetItGo() 
             => MoveMode = ShadowBallMoveMode.LetItGo;
 
-        /// <summary>朝一点趋近：出死区插值加速、进死区衰减。</summary>
+        /// <summary>朝一点趋近：出死区插值加速、进死区衰减</summary>
         public void SetVelocityApparoch(Vector2 point, float deadZone, float speed, float lerp, float damp)
         {
             MoveMode = ShadowBallMoveMode.Approach;
@@ -128,6 +139,19 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             ApproachSpeed = speed;
             ApproachLerp = lerp;
             DampFactor = damp;
+        }
+
+        /// <summary>不管角度</summary>
+        public void SetRotationLetItGo()
+        {
+            RotationMode = ShadowBallRotationMode.LetItGo;
+        }
+
+        /// <summary>lerp角度</summary>
+        public void SetRotationAdd(float howManyAdd)
+        {
+            RotationMode = ShadowBallRotationMode.Add;
+            RotationTarget = Npc.rotation+howManyAdd;
         }
 
         /// <summary>lerp角度</summary>
@@ -157,18 +181,17 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <param name="slowDownPercent"></param>
         public void GravityMoveReady(Vector2 anchor, float slowDownPercent = 0.5f)
         {
-            FadeGravityRifts();
+            FadeGravityMoveAnchorProj();
 
             Npc.velocity *= slowDownPercent;
+            Npc.netUpdate = true;
             Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled);
 
             if (VaultUtils.isClient)
-            {
                 return;
-            }
 
             Npc.NewProjectileDirectInAI_Server<DragProj>(anchor, Vector2.Zero, 0, 0, ai0: Npc.whoAmI);
-            MarkDecision();
+            NetUpdate();
         }
 
         /// <summary>
@@ -193,7 +216,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
                 speed = maxSpeed;
             }
 
-            Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, Npc.velocity, 0.15f);
+            CoreOffset_SmoothTo(Npc.velocity, 0.15f);
+
             Npc.velocity = dir.SafeNormalize(Vector2.Zero) * speed;
             Npc.rotation = Npc.rotation.AngleLerp(dir.ToRotation(), 0.2f);
 
@@ -203,10 +227,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             }
 
             Npc.velocity = Vector2.Zero;
-            FadeGravityRifts();
+            FadeGravityMoveAnchorProj();
             Boss.LayerAlpha =1;
             Boss.CommonShellBreath(2);
             Boss.CoreOffset = Vector2.Zero;
+            Boss.LockDistancePercent = Helper.Lerp(Boss.LockDistancePercent, 1, 0.15f);
 
             //TODO: 生成到达位置后的粒子
 
@@ -214,10 +239,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         }
 
         /// <summary>
-        /// 让本体名下还在张开的牵引裂隙开始收束（两端同跑，纯表现）。<br/>
-        /// 不按下标找而是扫一遍：弹幕下标在服务端与客户端并不保证一致，本体 NPC 下标才一致。
+        /// 让引力移动的拖拽弹幕消逝
         /// </summary>
-        public void FadeGravityRifts()
+        public void FadeGravityMoveAnchorProj()
         {
             int riftType = ModContent.ProjectileType<DragProj>();
             foreach (Projectile proj in Main.ActiveProjectiles)
@@ -231,5 +255,226 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         }
 
         #endregion
+
+        #region 核心移动
+
+        public void CoreOffset_SmoothTo(Vector2 targetPos,float f)
+        {
+            Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, targetPos, f);
+        }
+
+        /// <summary>
+        /// 使用hotC记录角度，hotD记录长度，跟随NPC速度
+        /// </summary>
+        public void CoreOffset_AngledToVel(float toVelF=0.2f,float coreF=0.15f)
+        {
+            CoreOffsetAngle = Npc.velocity.ToRotation();
+            CoreOffsetRadius = Helper.Lerp(CoreOffsetRadius, Npc.velocity.Length(), 0.2f);
+            CoreOffset_AngledTo(0.15f);
+
+            Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, CoreOffsetAngle.ToRotationVector2() * CoreOffsetRadius, coreF);
+        }
+
+        /// <summary>
+        /// 使用hotC记录角度，hotD记录长度
+        /// </summary>
+        public void CoreOffset_AngledTo(float f)
+        {
+            Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, CoreOffsetAngle.ToRotationVector2() * CoreOffsetRadius, f);
+        }
+
+        /// <summary>
+        /// 使用hotC记录角度，hotD记录长度，角度默认跟随NPC角度
+        /// </summary>
+        public void CoreOffset_AngledTo_P2(float f)
+        {
+            CoreOffsetAngle = CoreOffsetAngle.AngleLerp(Npc.rotation, 1f);
+            Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, CoreOffsetAngle.ToRotationVector2() * CoreOffsetRadius, f);
+        }
+
+        /// <summary>
+        /// 核心归位，注意会设置hotCD
+        /// </summary>
+        /// <param name="f"></param>
+        public void CoreOffset_BackToCenter(float f)
+        {
+            Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, Vector2.Zero, f);
+            CoreOffsetAngle = 0;
+            CoreOffsetRadius = 0;
+        }
+
+        #endregion
+
+        #region 状态切换相关
+
+        private static bool DebugMode = true;
+        private static ShadowBallStates DebugState=ShadowBallStates.ShadowSpike;
+
+        /// <summary>
+        /// 一阶段前半段招式<br/>
+        /// </summary>
+        public WeightedRandom<ShadowBallStates> Phase1EarlyPicker;
+
+        public ShadowBallStates P1EarlyPick()
+        {
+            if (DebugMode)
+                return DebugState;
+
+            Phase1EarlyPicker ??= new WeightedRandom<ShadowBallStates>((int)AttackSeed);
+
+            if (Phase1EarlyPicker.elements.Count < 1)
+            {
+                Phase1EarlyPicker.Add(ShadowBallStates.MeteorShower, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.LunarEclipse, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.RollingLaser, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.Gravity, 1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.ShadowSpike, 1f);
+
+                Phase1EarlyPicker.Add(ShadowBallStates.RedShift, 0.1f);
+                Phase1EarlyPicker.Add(ShadowBallStates.BlueShift, 0.1f);
+            }
+
+            ShadowBallStates state = Phase1EarlyPicker.Get();
+
+            //Main.NewText(Phase1EarlyPicker.elements.Count);
+
+            float distance = Vector2.Distance(Npc.Center, Target.Center);
+            if (distance < 16 * 15 && Phase1EarlyPicker.elements.Find(item => item.Item1 == ShadowBallStates.RedShift) != null)//
+                state = ShadowBallStates.RedShift;
+            else if (distance > 16 * 50 && Phase1EarlyPicker.elements.Find(item => item.Item1 == ShadowBallStates.BlueShift) != null)
+                state = ShadowBallStates.BlueShift;
+
+            Phase1EarlyPicker.elements.RemoveAll(i => i.Item1 == state);
+            Phase1EarlyPicker.needsRefresh = true;
+            return state;
+        }
+
+
+        /// <summary>
+        /// 一阶段后半段招式<br/>
+        /// </summary>
+        public WeightedRandom<ShadowBallStates> Phase1LastPicker;
+
+        public ShadowBallStates P1LastPick()
+        {
+            if (DebugMode)
+                return DebugState;
+
+            Phase1LastPicker ??= new WeightedRandom<ShadowBallStates>((int)AttackSeed);
+
+            if (Phase1LastPicker.elements.Count < 1)
+            {
+                Phase1LastPicker.Add(ShadowBallStates.Starline, 0.5f);
+                Phase1LastPicker.Add(ShadowBallStates.MeteorShower, 0.5f);
+                Phase1LastPicker.Add(ShadowBallStates.LunarEclipse, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.RollingLaser, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.Gravity, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.ShadowSpike, 1f);
+                Phase1LastPicker.Add(ShadowBallStates.GammaRayBurst, 1.5f);
+
+                Phase1LastPicker.Add(ShadowBallStates.RedShift, 0.1f);
+                Phase1LastPicker.Add(ShadowBallStates.BlueShift, 0.1f);
+            }
+
+            ShadowBallStates state = Phase1LastPicker.Get();
+
+            float distance = Vector2.Distance(Npc.Center, Target.Center);
+            if (distance < 16 * 15 && Phase1LastPicker.elements.Find(item => item.Item1 == ShadowBallStates.RedShift) != null)//
+                state = ShadowBallStates.RedShift;
+            else if (distance > 16 * 50 && Phase1LastPicker.elements.Find(item => item.Item1 == ShadowBallStates.BlueShift) != null)
+                state = ShadowBallStates.BlueShift;
+
+            Phase1LastPicker.elements.RemoveAll(i => i.Item1 == state);
+            Phase1LastPicker.needsRefresh = true;
+            return state;
+        }
+
+        /// <summary>
+        /// 2阶段招式
+        /// </summary>
+        public WeightedRandom<ShadowBallStates> Phase2Picker;
+
+        public ShadowBallStates P2Pick()
+        {
+            if (DebugMode)
+                return DebugState;
+
+            Phase2Picker ??= new WeightedRandom<ShadowBallStates>((int)AttackSeed);
+
+            if (Phase2Picker.elements.Count < 1)
+            {
+                Phase2Picker.Add(ShadowBallStates.MucuryBurst, 1f);
+                Phase2Picker.Add(ShadowBallStates.UnstableEruption, 1f);
+                Phase2Picker.Add(ShadowBallStates.MultiEruption, 1f);
+                Phase2Picker.Add(ShadowBallStates.CoronaRing, 1f);
+                Phase2Picker.Add(ShadowBallStates.StarCircles, 1f);
+                Phase2Picker.Add(ShadowBallStates.MucuryBroken, 1f);
+            }
+            ShadowBallStates state = Phase2Picker.Get();
+            Phase2Picker.elements.RemoveAll(i => i.Item1 == state);
+            Phase2Picker.needsRefresh = true;
+            return state;
+        }
+
+        /// <summary>
+        /// 随机不重复
+        /// </summary>
+        public ShadowBallStates Roll()
+        {
+            DebugMode = false;
+            //DebugState = ShadowBallStates.LunarEclipse;
+            //选择招式
+            switch (Boss.GetPhaseByState(LastPickedState))
+            {
+                case ShadowBall.AIPhases.P1_WithSmallBalls://一阶段前半和后半用不同的
+                    if (Phase1Mucury)
+                        return P1LastPick();
+                    else
+                        return P1EarlyPick();
+                case ShadowBall.AIPhases.P2_BigBallSmash:
+                    return P2Pick();
+                default:
+                case ShadowBall.AIPhases.Others://根据情况返回
+                    if (Boss.P2Draw)
+                        goto case ShadowBall.AIPhases.P2_BigBallSmash;
+                    else
+                        goto case ShadowBall.AIPhases.P1_WithSmallBalls;
+            }
+        }
+
+        #endregion
+
+        /// <summary>预警线粒子</summary>
+        public void SpawnAimLine(float targetLength, int spawnTime, int contiunedTime)
+        {
+            if (VaultUtils.isServer)
+                return;
+
+            var p = PRTLoader.NewParticle<BeamShotParticle>(Npc.Center, Vector2.Zero, Coralite.ShadowPurple);
+
+            p.bottomWidth = Npc.width / 3;
+            p.StartTopWidth = Npc.width *2;
+
+            p.targetLength = targetLength;
+            p.followNPCIndex = Npc.whoAmI;
+            p.followEntityRot = true;
+            p.spawnTime = spawnTime;
+            p.contiundTime = contiunedTime;
+            p.Rotation = Npc.rotation;
+        }
+
+        public Vector2 DizzyStarCenter()
+            => Npc.Center + new Vector2(0, -80);
+
+        public void SpawnMucuryDust(Vector2 pos, float rot, float scale = 1)
+        {
+            Particle p = PRTLoader.NewParticle<MucuryBurstParticle>(pos,  Vector2.Zero, Scale: scale);
+            p.Rotation = rot;
+        }
+
+        public void SpawnStarCrown(int time)
+        {
+            Npc.NewProjectileDirectInAI_Server<StarCrown>(Npc.Center, Vector2.Zero, 0, 0, ai0: Npc.whoAmI, ai1: time);
+        }
     }
 }

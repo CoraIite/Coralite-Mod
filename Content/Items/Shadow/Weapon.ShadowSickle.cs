@@ -45,10 +45,10 @@ namespace Coralite.Content.Items.Shadow
 
         public override void AddRecipes()
         {
-            Recipe recipe = CreateRecipe();
-            recipe.AddIngredient(ModContent.ItemType<ShadowCrystal>(), 12);
-            recipe.AddTile(TileID.Anvils);
-            recipe.Register();
+            CreateRecipe()
+                .AddIngredient<ShadowLiquid>( 12)
+                .AddTile(TileID.Anvils)
+                .Register();
         }
 
         //public override int ChoosePrefix(UnifiedRandom rand)

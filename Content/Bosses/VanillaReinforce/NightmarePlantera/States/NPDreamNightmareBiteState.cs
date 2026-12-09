@@ -38,7 +38,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 case Beat.Lunge:
                     ctx.MeleeDamage = true;
                     LungeToSparkleOrTarget(ctx);
-                    if (Timer > NightmarePlanteraDirector.P2BiteLungeFrames)
+                    if (Timer > 66)
                     {
                         SwitchBeat(ctx, (int)Beat.Recover);
                     }
@@ -67,24 +67,24 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// <summary>收招：刹车，第 10 帧起把头缓缓转回玩家。</summary>
         private void RecoverBeat(NightmarePlanteraContext ctx)
         {
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2BiteRecoverDamp);
+            ctx.DeclareDamp(0.9f);
 
-            if (Timer > NightmarePlanteraDirector.P2BiteRecoverRotFrame)
+            if (Timer > 10)
             {
                 ctx.DeclareRotationTowardsTarget(0.04f);
             }
         }
 
-        internal static void Bite(NightmarePlanteraContext ctx, float ai1 = NightmarePlanteraDirector.P2BiteAi1)
+        internal static void Bite(NightmarePlanteraContext ctx, float ai1 = 75f)
         {
             NPC npc = ctx.Npc;
             npc.NewProjectileInAI_Server<NightmareBite>(npc.Center, Vector2.Zero,
                 NightmarePlanteraDirector.P2BiteDamage(), 4, ai0: 0, ai1: ai1, ai2: ctx.Boss.ZenithProjSeed());
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P2BiteRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 20
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

@@ -7,6 +7,7 @@ using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {
@@ -20,10 +21,14 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     [VaultState((int)BloodiancieStateId.dash, typeof(BloodiancieContext))]
     internal sealed class BloodiancieDashState : BloodiancieStateBase
     {
+        private static int DashBoomDamage() => Helper.ScaleValueForDiffMode(20, 30, 35, 30);
+
+        private static int DashBigBoomDamage() => Helper.ScaleValueForDiffMode(100, 100, 90, 80);
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.dash;
 
         /// <summary>瞄准段之后的轮内帧（瞄准段为负值，不会命中任何轮内拍点）。</summary>
-        private int CycleTime => (Timer - BloodiancieDirector.DashAimFrames) % BloodiancieDirector.DashCycleFrames;
+        private int CycleTime => (Timer - BloodiancieDirector.DashAimFrames) % 65;
 
         private bool Aiming => Timer < BloodiancieDirector.DashAimFrames;
 
@@ -38,11 +43,11 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp((ctx.Target.Center - ctx.Npc.Center).ToRotation() + MathHelper.PiOver2,
                     Timer / (float)BloodiancieDirector.DashAimFrames);
 
-                if (Timer % BloodiancieDirector.DashAimStarInterval == 0 && !Main.dedServ)
+                if (Timer % 4 == 0 && !Main.dedServ)
                 {
-                    PRTLoader.NewParticle(ctx.Npc.Center + Main.rand.NextVector2Circular(BloodiancieDirector.DashAimStarSpread, BloodiancieDirector.DashAimStarSpread),
+                    PRTLoader.NewParticle(ctx.Npc.Center + Main.rand.NextVector2Circular(70f, 70f),
                         Vector2.UnitY * -2, CoraliteContent.ParticleType<HorizontalStar>(), Coralite.RedJadeRed,
-                        Main.rand.NextFloat(BloodiancieDirector.DashAimStarScaleMin, BloodiancieDirector.DashAimStarScaleMax));
+                        Main.rand.NextFloat(0.5f, 0.8f));
                 }
 
                 ctx.UpdateFollowersIdle(Timer);
@@ -51,38 +56,38 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
             int realTime = CycleTime;
 
-            if (realTime == BloodiancieDirector.DashCueFrame && !Main.dedServ)
+            if (realTime == 18 && !Main.dedServ)
             {
                 SoundEngine.PlaySound(SoundID.Item4, ctx.Npc.Center);
                 PRTLoader.NewParticle(ctx.Npc.Center + new Vector2(0, -16), Vector2.Zero,
-                    CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.RedJadeRed, BloodiancieDirector.DashCueSparkScale);
+                    CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.RedJadeRed, 1.5f);
             }
 
-            if (realTime < BloodiancieDirector.DashWindupFrames)
+            if (realTime < 20)
             {
-                ctx.DeclareChaseX(BloodiancieDirector.DashWindupSpeedX, BloodiancieDirector.DashWindupAccelX,
-                    BloodiancieDirector.DashWindupTurnX, BloodiancieDirector.DashWindupDamp);
-                ctx.DeclareChaseYWithDeadZone(BloodiancieDirector.DashWindupSpeedY, BloodiancieDirector.DashWindupAccelY,
-                    BloodiancieDirector.DashWindupTurnY, BloodiancieDirector.DashWindupDamp);
+                ctx.DeclareChaseX(5f, 0.2f,
+                    0.3f, 0.97f);
+                ctx.DeclareChaseYWithDeadZone(4f, 0.15f,
+                    0.3f, 0.97f);
             }
-            else if (realTime == BloodiancieDirector.DashLaunchFrame)
+            else if (realTime == 22)
             {
-                ctx.SpawnFollowers(BloodiancieDirector.DashGainFollowers);
-                float offsetY = Timer / BloodiancieDirector.DashAimAlternatePeriod % 2 == 0
-                    ? BloodiancieDirector.DashAimOffsetY
-                    : -BloodiancieDirector.DashAimOffsetY;
-                ctx.Npc.velocity = (ctx.Target.Center + new Vector2(0, offsetY) - ctx.Npc.Center).SafeNormalize(Vector2.One) * BloodiancieDirector.DashSpeed;
+                ctx.SpawnFollowers(3);
+                float offsetY = Timer / 70 % 2 == 0
+                    ? 50f
+                    : -50f;
+                ctx.Npc.velocity = (ctx.Target.Center + new Vector2(0, offsetY) - ctx.Npc.Center).SafeNormalize(Vector2.One) * 14f;
                 ctx.Npc.rotation = ctx.Npc.velocity.ToRotation() + MathHelper.PiOver2;
                 ctx.DeclareDirect();
             }
-            else if (realTime < BloodiancieDirector.DashBoomEnd)
+            else if (realTime < 51)
             {
                 ctx.DeclareKeep();
             }
             else
             {
-                ctx.DeclareDamp(BloodiancieDirector.DashBrakeDamp);
-                ctx.DeclareRotation(BloodiancieRotationMode.LerpToSpeed, BloodiancieDirector.RotationLerpDash);
+                ctx.DeclareDamp(0.97f);
+                ctx.DeclareRotation(BloodiancieRotationMode.LerpToSpeed, 0.1f);
             }
 
             ctx.UpdateFollowersIdle(Timer);
@@ -94,21 +99,21 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
             {
                 int realTime = CycleTime;
 
-                if (realTime >= BloodiancieDirector.DashWindupFrames && realTime < BloodiancieDirector.DashBoomEnd)
+                if (realTime >= 20 && realTime < 51)
                 {
-                    if (realTime % BloodiancieDirector.DashBoomInterval == 0)
+                    if (realTime % 6 == 0)
                     {
                         Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), Ahead(ctx), Vector2.Zero,
-                            ModContent.ProjectileType<Rediancie_Explosion>(), BloodiancieDirector.DashBoomDamage(), BloodiancieDirector.DashBoomKnockback);
+                            ModContent.ProjectileType<Rediancie_Explosion>(), DashBoomDamage(), 5f);
                     }
                 }
-                else if (realTime == BloodiancieDirector.DashBigBoomFrame)
+                else if (realTime == 52)
                 {
-                    SpawnBigBoom(ctx, Ahead(ctx), BloodiancieDirector.DashBigBoomDamage(), BloodiancieDirector.DashBigBoomKnockback);
+                    SpawnBigBoom(ctx, Ahead(ctx), DashBigBoomDamage(), 5f);
                 }
             }
 
-            if (Timer > BloodiancieDirector.DashAimFrames + (BloodiancieDirector.DashCycleFrames * BloodiancieDirector.DashCycleCount))
+            if (Timer > BloodiancieDirector.DashAimFrames + (65 * 5))
             {
                 return EndAttack(ctx);
             }

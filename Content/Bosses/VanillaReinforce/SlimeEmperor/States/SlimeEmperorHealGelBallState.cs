@@ -31,7 +31,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            if (ctx.UpdateJump(SlimeEmperorDirector.HealGelBallJumpY, SlimeEmperorDirector.HealGelBallJumpX) == SlimeJumpEvent.Landed)
+            if (ctx.UpdateJump(2f, 6f) == SlimeJumpEvent.Landed)
             {
                 EnterBeat(ctx, (int)Beat.Idle);
             }

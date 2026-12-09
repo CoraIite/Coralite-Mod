@@ -10,35 +10,14 @@ namespace Coralite.Content.Items.Shadow
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
 
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("倒影");
-
-            // Tooltip.SetDefault("你的倒影将与你一同攻击");
-        }
-
         public override void SetDefaults()
         {
-            Item.width = Item.height = 40;
-            Item.damage = 17;
-            Item.crit = 1;
-            Item.shootSpeed = 15f;
-            Item.useTime = 25;
-            Item.useAnimation = 25;
-            Item.knockBack = 2;
+            Item.SetWeaponValues(24, 4f,2);
+            Item.SetShopValues(Terraria.Enums.ItemRarityColor.Orange3, Item.sellPrice( gold: 3, silver: 50));
+            Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 20, 15, true);
 
-            Item.autoReuse = true;
             Item.useTurn = false;
-            Item.noMelee = true;
-
-            Item.value = Item.sellPrice(0, 3, 50, 0);
-            Item.useStyle = ItemUseStyleID.Shoot;
-            Item.DamageType = DamageClass.Ranged;
-            Item.rare = ItemRarityID.Expert;
             Item.UseSound = SoundID.Item40;
-            Item.useAmmo = AmmoID.Bullet;
-
-            Item.shoot = ProjectileID.Bullet;
         }
 
         public override Vector2? HoldoutOffset()
@@ -51,7 +30,14 @@ namespace Coralite.Content.Items.Shadow
             Projectile.NewProjectile(new EntitySource_ItemUse(player, Item), player.Center, Vector2.Zero, ProjectileType<DrawInvertedPlayerProj>(), damage, knockback, player.whoAmI);
             return base.Shoot(player, source, position, velocity, type, damage, knockback);
         }
+
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient<MucuryHardware>()
+                .AddIngredient<ShadowLiquid>(7)
+                .AddTile(TileID.Anvils)
+                .Register();
+        }
     }
-
-
 }

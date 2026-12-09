@@ -74,7 +74,7 @@ namespace Coralite.Content.Items.Shadow
         {
             CreateRecipe()
                 .AddIngredient<IronSilkKnief>()
-                .AddIngredient<ShadowCrystal>(8)
+                .AddIngredient<ShadowLiquid>(8)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

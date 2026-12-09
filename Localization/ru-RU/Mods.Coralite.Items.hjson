@@ -493,7 +493,7 @@ ShadowCrystal: {
 	Tooltip: Кристаллы теневой энергии
 }
 
-ShadowEnergy: {
+ShadowLiquid: {
 	DisplayName: Теневая энергия
 	Tooltip: Она невидима【не может быть получена нормально, доступна только через преобразование с помощью костяных огней】
 }
@@ -7275,4 +7275,54 @@ JingMoLuckyDiamond: {
 LemonStaff: {
 	// DisplayName: Lemon Staff
 	// Tooltip: Fires juicy lemon slices that inflict a damage-over-time effect on hit
+}
+
+NightsEdgeREa4: {
+	// DisplayName: Nights Edge R Ea4
+	// Tooltip: ""
+}
+
+NightsEdgeREa5: {
+	// DisplayName: Nights Edge R Ea5
+	// Tooltip: ""
+}
+
+Tanghulu: {
+	// DisplayName: Tanghulu
+	// Tooltip: ""
+}
+
+ShadowBallBossBag: {
+	// DisplayName: Shadow Ball Boss Bag
+	// Tooltip: ""
+}
+
+MucuryHardware: {
+	// DisplayName: Mucury Hardware
+	// Tooltip: ""
+}
+
+ShadowBallRelic: {
+	// DisplayName: Shadow Ball Relic
+	// Tooltip: ""
+}
+
+NightsEdgeREa6: {
+	// DisplayName: Nights Edge R Ea6
+	// Tooltip: ""
+}
+
+ShadowBallMask: {
+	// DisplayName: Shadow Ball Mask
+	// Tooltip: ""
+}
+
+ShadowBallTrophy: {
+	// DisplayName: Shadow Ball Trophy
+	// Tooltip: ""
+}
+
+MucuryWick: {
+	// DisplayName: Mucury Wick
+	// Tooltip: ""
 }

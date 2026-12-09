@@ -50,8 +50,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     break;
                 default:
                     ctx.Boss.DoRotation(0.3f);
-                    CircleMovement(ctx, Timer, NightmarePlanteraDirector.TpSparkleCircleDistance, NightmarePlanteraDirector.TpSparkleCircleSpeed,
-                        NightmarePlanteraDirector.TpSparkleCircleAccel, NightmarePlanteraDirector.TpSparkleCircleRolling);
+                    CircleMovement(ctx, Timer, 340f, 16f,
+                        0.25f, 180f);
                     ctx.Boss.NormallySetTentacle();
                     break;
             }
@@ -65,7 +65,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             if (!FadeTickP3(ctx,
                 () => ctx.TargetCenter + (new Vector2(-direction, 0)
-                    * boss.NextAttackFloat(NightmarePlanteraDirector.TpSparkleOpenDistMin, NightmarePlanteraDirector.TpSparkleOpenDistMax)),
+                    * boss.NextAttackFloat(300, 400)),
                 onTeleport: () => npc.rotation = boss.NextAttackFloat(MathHelper.TwoPi)))
             {
                 boss.NormallySetTentacle();
@@ -82,25 +82,25 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            float rampFactor = Math.Clamp(Timer / (float)NightmarePlanteraDirector.TpSparkleRampFrames, 0, 1);
-            npc.rotation += rampFactor * NightmarePlanteraDirector.TpSparkleRotStep;
+            float rampFactor = Math.Clamp(Timer / (float)120, 0, 1);
+            npc.rotation += rampFactor * 0.35f;
 
             Fog(ctx);
 
-            int delay = NightmarePlanteraDirector.TpSparkleBaseDelay - (int)(rampFactor * NightmarePlanteraDirector.TpSparkleDelayCut);
+            int delay = 30 - (int)(rampFactor * 20);
             if (Timer % delay == 0)
             {
                 SparkleRing(ctx);
             }
 
-            SpinTentacles(ctx, Timer / (float)NightmarePlanteraDirector.TpSparkleFrames);
+            SpinTentacles(ctx, Timer / (float)360);
 
-            if (Timer % NightmarePlanteraDirector.TpSparkleReTeleportInterval == 0)
+            if (Timer % 100 == 0)
             {
                 ReTeleport(ctx);
             }
 
-            if (Timer <= NightmarePlanteraDirector.TpSparkleFrames)
+            if (Timer <= 360)
             {
                 return;
             }
@@ -110,8 +110,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             boss.canDrawWarp = false;
             int direction = Math.Sign(ctx.TargetCenter.X - npc.Center.X);
             npc.Center = ctx.TargetCenter
-                + new Vector2(direction * boss.AttackRandom.Next(NightmarePlanteraDirector.TpSparkleEndDistMin, NightmarePlanteraDirector.TpSparkleEndDistMax),
-                    NightmarePlanteraDirector.TpSparkleEndHeight);
+                + new Vector2(direction * boss.AttackRandom.Next(400, 600),
+                    -600f);
             npc.rotation = MathHelper.PiOver2;
             boss.ResetTentaclesTo(npc.Center, npc.rotation);
             SwitchBeat(ctx, (int)Beat.Recover);
@@ -123,13 +123,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
             int damage = NightmarePlanteraDirector.P3BiteDamage();
 
-            for (int i = 0; i < NightmarePlanteraDirector.TpSparklePerVolley; i++)
+            for (int i = 0; i < 5; i++)
             {
-                Vector2 dir = (npc.rotation + (i * MathHelper.TwoPi / NightmarePlanteraDirector.TpSparklePerVolley)).ToRotationVector2();
+                Vector2 dir = (npc.rotation + (i * MathHelper.TwoPi / 5)).ToRotationVector2();
                 npc.NewProjectileInAI_Server<NightmareSparkle_Red>(npc.Center, dir, damage, 0);
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
 
             if (!Main.dedServ)
             {
@@ -151,7 +151,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             Vector2 away = (npc.Center - ctx.TargetCenter).SafeNormalize(Vector2.Zero);
             npc.Center = ctx.TargetCenter
-                + (away * boss.AttackRandom.Next(NightmarePlanteraDirector.TpSparkleReTeleportMin, NightmarePlanteraDirector.TpSparkleReTeleportMax));
+                + (away * boss.AttackRandom.Next(550, 650));
 
             for (int i = 0; i < NightmarePlanteraDirector.P3FadeDustCount; i++)
             {
@@ -182,9 +182,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             for (int i = 0; i < 3; i++)
             {
                 RotateTentacle tentacle = boss.rotateTentacles[i];
-                float targetRot = (factor * MathHelper.TwoPi * NightmarePlanteraDirector.TpSparkleTentacleSpinTurns) + (i * MathHelper.TwoPi / 3);
+                float targetRot = (factor * MathHelper.TwoPi * 10f) + (i * MathHelper.TwoPi / 3);
                 Vector2 selfPos = Vector2.Lerp(tentacle.pos,
-                    center + (NightmarePlanteraDirector.TpSparkleTentacleRadius * targetRot.ToRotationVector2()), 0.2f);
+                    center + (170f * targetRot.ToRotationVector2()), 0.2f);
                 tentacle.SetValue(selfPos, center, targetRot);
                 tentacle.UpdateTentacle(Vector2.Distance(tentacle.pos, tentacle.targetPos) / 20, 0.7f);
             }
@@ -195,7 +195,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NightmarePlantera boss = ctx.Boss;
 
-            for (int i = 0; i < NightmarePlanteraDirector.TpSparkleFogPerFrame; i++)
+            for (int i = 0; i < 2; i++)
             {
                 Color color = boss.AttackRandom.Next(0, 2) switch
                 {
@@ -210,7 +210,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
         {
-            if (CurrentBeat != Beat.Recover || Timer <= NightmarePlanteraDirector.TpSparkleRecoverFrames)
+            if (CurrentBeat != Beat.Recover || Timer <= 45)
             {
                 return null;
             }

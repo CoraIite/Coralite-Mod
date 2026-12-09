@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.ThunderveinDragon.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -34,6 +34,21 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             /// <summary>后摇（旧 P1 的 4 / P2 的 8）</summary>
             Recover = 4,
         }
+
+        /// <summary>吐息持续 P1 45 / P2 30 帧；追击最长 P1 180 / P2 150 帧，横向小于 400 且纵向小于 100 即起手。沿用旧值 AI.LightningBreath.cs:14,201,23,210,53</summary>
+        private static int BreathBurstFrames(int phase) => phase == 1 ? 45 : 30;
+
+        private static int BreathChaseFrames(int phase) => phase == 1 ? 180 : 150;
+
+        /// <summary>瞄准：前 P1 10 / P2 20 帧锁向，翅膀帧到 4 后再计 P1 35 / P2 45 帧；期间速度 0.9 衰减。沿用旧值 AI.LightningBreath.cs:91-121,283-308</summary>
+        private static int BreathAimLockFrames(int phase) => phase == 1 ? 10 : 20;
+
+        private static int BreathAimFrames(int phase) => phase == 1 ? 35 : 45;
+
+        /// <summary>P1 吐息弹幕伤害 70/80/90，起点在瞄准线 1800 px 处，ai2 85；P2 电磁炮 100/130/180，起点 2000 px。沿用旧值 AI.LightningBreath.cs:130-134,317-321</summary>
+        private static int BreathDamage() => Helper.GetProjDamage(70, 80, 90);
+
+        private static int BreathCannonDamage() => Helper.GetProjDamage(100, 130, 180);
 
         private Beat CurrentBeat => (Beat)BeatIndex;
 
@@ -76,15 +91,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         private void UpdateChase(ThunderveinDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            Vector2 targetPos = ctx.Target.Center + new Vector2(0, ThunderveinDirector.BreathChaseOffsetY);
+            Vector2 targetPos = ctx.Target.Center + new Vector2(0, -300f);
             npc.direction = npc.spriteDirection = targetPos.X > npc.Center.X ? 1 : -1;
             npc.directionY = targetPos.Y > npc.Center.Y ? 1 : -1;
             ctx.DeclareRotationNormal();
             ctx.DeclareChase(targetPos, ThunderveinDirector.BreathChase);
 
             ctx.Boss.GetLengthToTargetPos(targetPos, out float xLength, out float yLength);
-            bool close = xLength < ThunderveinDirector.BreathChaseExitX && yLength < ThunderveinDirector.BreathChaseExitY;
-            if (Timer <= ThunderveinDirector.BreathChaseFrames(ctx.Phase) && !close)
+            bool close = xLength < 400f && yLength < 100f;
+            if (Timer <= BreathChaseFrames(ctx.Phase) && !close)
             {
                 return;
             }
@@ -92,7 +107,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.DashFrame();
             ctx.Boss.ResetAllOldCaches();
             npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero)
-                .RotatedBy(-npc.direction * MathHelper.PiOver2) * ThunderveinDirector.RollSpeed;
+                .RotatedBy(-npc.direction * MathHelper.PiOver2) * 20f;
             ctx.DeclareDirect();
             SwitchBeat(ctx, (int)Beat.Roll);
         }
@@ -105,11 +120,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.ShadowScale = ThunderveinDirector.DashShadowScale;
             ctx.Boss.UpdateAllOldCaches();
 
-            npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / ThunderveinDirector.RollTurnDivisor);
+            npc.velocity = npc.velocity.RotatedBy(-npc.spriteDirection * MathHelper.TwoPi / 60f);
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
-            if (Timer > ThunderveinDirector.BreathRollFrames)
+            if (Timer > 45)
             {
                 ctx.DeclareNoRot();
                 SwitchBeat(ctx, (int)Beat.Aim);
@@ -122,9 +137,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             NPC npc = ctx.Npc;
             ctx.DrawShadows = true;
             ctx.CurrentSurrounding = true;
-            ctx.DeclareDamp(ThunderveinDirector.AimDamp);
+            ctx.DeclareDamp(0.9f);
 
-            if (T < ThunderveinDirector.BreathAimLockFrames(ctx.Phase))
+            if (T < BreathAimLockFrames(ctx.Phase))
             {
                 npc.QuickSetDirection();
                 ctx.DeclareNoRot();
@@ -141,7 +156,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            if (Timer <= ThunderveinDirector.BreathAimFrames(ctx.Phase))
+            if (Timer <= BreathAimFrames(ctx.Phase))
             {
                 return;
             }
@@ -169,16 +184,16 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             if (ctx.Phase == 1)
             {
-                Shake(ctx, aimAngle.ToRotationVector2(), ThunderveinDirector.BreathShakeStrength,
-                    ThunderveinDirector.BreathShakeVibration, ThunderveinDirector.BreathShakeFrames);
+                Shake(ctx, aimAngle.ToRotationVector2(), 20,
+                    20f, 20);
             }
             else
             {
-                Shake(ctx, aimAngle.ToRotationVector2() * ThunderveinDirector.CannonShakeDirScale, ThunderveinDirector.CannonShakeStrength,
-                    ThunderveinDirector.BreathShakeVibration, ThunderveinDirector.BreathShakeFrames);
+                Shake(ctx, aimAngle.ToRotationVector2() * 2f, 24,
+                    20f, 20);
             }
 
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.BreathSkyLight, ThunderveinDirector.BreathBurstFrames(ctx.Phase) / 2);
+            ThunderveinDragon.SetBackgroundLight(0.3f, BreathBurstFrames(ctx.Phase) / 2);
         }
 
         /// <summary>吐息：一阶段定格张嘴，二阶段持续追瞄并每 10 帧抖一下。旧 :153-185 / :340-383</summary>
@@ -189,7 +204,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.CurrentSurrounding = true;
             ctx.DeclareKeep();
             ctx.Boss.UpdateAllOldCaches();
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.BreathBurstFrames(ctx.Phase), ThunderveinDirector.BreathShadowScaleTo);
+            BurstShadowEnvelope(ctx, T / (float)BreathBurstFrames(ctx.Phase), 2f);
 
             if (ctx.Phase == 1)
             {
@@ -198,24 +213,24 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             else
             {
                 ctx.Boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out _);
-                if (xLength > ThunderveinDirector.BreathTrackFaceX)
+                if (xLength > 500f)
                 {
                     npc.QuickSetDirection();
                 }
 
                 ctx.DeclareNoRot(1f);
                 ctx.Boss.FlyingFrame(true);
-                aimAngle = aimAngle.AngleTowards((ctx.Target.Center - ctx.Boss.GetMousePos()).ToRotation(), ThunderveinDirector.BreathTrackRate);
+                aimAngle = aimAngle.AngleTowards((ctx.Target.Center - ctx.Boss.GetMousePos()).ToRotation(), 0.015f);
                 ctx.AimAngle = aimAngle;
 
-                if (!Main.dedServ && T > ThunderveinDirector.BreathBurstShakeStart && T % ThunderveinDirector.BreathBurstShakeInterval == 0)
+                if (!Main.dedServ && T > 10 && T % 10 == 0)
                 {
-                    Shake(ctx, Helper.NextVec2Dir(), ThunderveinDirector.BurstShakeStrength,
-                        ThunderveinDirector.BurstShakeVibration, ThunderveinDirector.BreathBurstShakeFrames);
+                    Shake(ctx, Helper.NextVec2Dir(), 7,
+                        12f, 10);
                 }
             }
 
-            if (Timer <= ThunderveinDirector.BreathBurstFrames(ctx.Phase))
+            if (Timer <= BreathBurstFrames(ctx.Phase))
             {
                 return;
             }
@@ -230,8 +245,8 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            bool again = ctx.AttackRandBool(ThunderveinDirector.BreathContinueNum, ThunderveinDirector.BreathContinueDen);
-            SwitchBeat(ctx, again && burstCount < ThunderveinDirector.BreathMaxBursts ? (int)Beat.Aim : (int)Beat.Recover);
+            bool again = ctx.AttackRandBool(5, 7);
+            SwitchBeat(ctx, again && burstCount < 3 ? (int)Beat.Aim : (int)Beat.Recover);
         }
 
         protected override void OnBeatAdopted(ThunderveinDragonContext ctx, int previousBeat)
@@ -248,7 +263,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             if (fireThisFrame)
             {
                 fireThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 Fire(ctx);
             }
 
@@ -268,15 +283,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             if (ctx.Phase == 1)
             {
-                npc.NewProjectileDirectInAI<LightingBreath>(mouth + (aimAngle.ToRotationVector2() * ThunderveinDirector.BreathSpawnDistance), mouth,
-                    ThunderveinDirector.BreathDamage(), 0, npc.target,
-                    ThunderveinDirector.BreathBurstFrames(ctx.Phase), npc.whoAmI, ThunderveinDirector.BreathProjAi2);
+                npc.NewProjectileDirectInAI<LightingBreath>(mouth + (aimAngle.ToRotationVector2() * 1800f), mouth,
+                    BreathDamage(), 0, npc.target,
+                    BreathBurstFrames(ctx.Phase), npc.whoAmI, 85f);
                 return;
             }
 
-            npc.NewProjectileDirectInAI<ElectromagneticCannon>(mouth + (aimAngle.ToRotationVector2() * ThunderveinDirector.BreathCannonSpawnDistance), mouth,
-                ThunderveinDirector.BreathCannonDamage(), 0, npc.target,
-                ThunderveinDirector.BreathBurstFrames(ctx.Phase), npc.whoAmI, ThunderveinDirector.BreathProjAi2);
+            npc.NewProjectileDirectInAI<ElectromagneticCannon>(mouth + (aimAngle.ToRotationVector2() * 2000f), mouth,
+                BreathCannonDamage(), 0, npc.target,
+                BreathBurstFrames(ctx.Phase), npc.whoAmI, 85f);
         }
 
         protected override void WriteSlots(ThunderveinDragonContext ctx)

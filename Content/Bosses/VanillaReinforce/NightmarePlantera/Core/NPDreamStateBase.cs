@@ -114,40 +114,40 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
             Vector2 pos = TargetOrSparkle(ctx);
             npc.rotation = npc.rotation.AngleTowards((pos - npc.Center).ToRotation(), 0.3f);
 
-            if (Vector2.Distance(npc.Center, pos) > NightmarePlanteraDirector.P2LungeDistance)
+            if (Vector2.Distance(npc.Center, pos) > 220f)
             {
-                float speed = npc.velocity.Length() + NightmarePlanteraDirector.P2LungeAccel;
-                if (speed > NightmarePlanteraDirector.P2LungeMaxSpeed)
+                float speed = npc.velocity.Length() + 0.65f;
+                if (speed > 26f)
                 {
-                    speed = NightmarePlanteraDirector.P2LungeMaxSpeed;
+                    speed = 26f;
                 }
 
                 npc.velocity = npc.velocity.ToRotation().AngleTowards(npc.rotation, 0.3f).ToRotationVector2() * speed;
                 return;
             }
 
-            npc.velocity *= NightmarePlanteraDirector.P2LungeDamp;
+            npc.velocity *= 0.8f;
         }
 
         /// <summary>梦境战斗里的扑击：比常规二阶段更急（加速 0.85、刹车 0.78、头转 0.5），距离阈值各招不同。</summary>
         protected static void DreamingChase(NightmarePlanteraContext ctx, Vector2 pos, float distance)
         {
             NPC npc = ctx.Npc;
-            npc.rotation = npc.rotation.AngleTowards((pos - npc.Center).ToRotation(), NightmarePlanteraDirector.P2DreamingRotateStep);
+            npc.rotation = npc.rotation.AngleTowards((pos - npc.Center).ToRotation(), 0.5f);
 
             if (Vector2.Distance(npc.Center, pos) > distance)
             {
-                float speed = npc.velocity.Length() + NightmarePlanteraDirector.P2DreamingLungeAccel;
-                if (speed > NightmarePlanteraDirector.P2DreamingLungeMaxSpeed)
+                float speed = npc.velocity.Length() + 0.85f;
+                if (speed > 26f)
                 {
-                    speed = NightmarePlanteraDirector.P2DreamingLungeMaxSpeed;
+                    speed = 26f;
                 }
 
                 npc.velocity = npc.velocity.ToRotation().AngleTowards(npc.rotation, 0.3f).ToRotationVector2() * speed;
                 return;
             }
 
-            npc.velocity *= NightmarePlanteraDirector.P2DreamingLungeDamp;
+            npc.velocity *= 0.78f;
         }
 
         /// <summary>梦境盯梢：半透明地绕着美梦光公转，本体无敌，等 <c>ShootCount</c> 帧。</summary>
@@ -157,15 +157,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
             NPC npc = ctx.Npc;
 
             // 纯表现的呼吸式半透明，读的是绘制时钟而不是 AI 时钟（C8）。
-            boss.alpha = NightmarePlanteraDirector.P2DreamingAlphaBase
-                + (MathF.Sin(Main.GlobalTimeWrappedHourly * NightmarePlanteraDirector.P2DreamingAlphaSpeed) * NightmarePlanteraDirector.P2DreamingAlphaWave);
+            boss.alpha = 0.6f
+                + (MathF.Sin(Main.GlobalTimeWrappedHourly * 2f) * 0.35f);
 
             ctx.Invulnerable = true;
 
-            float currentRot = ctx.ShootCount + (Timer / NightmarePlanteraDirector.P2DreamOrbitPeriod * MathHelper.TwoPi);
-            ctx.DeclareApproach(TargetOrSparkle(ctx) + (currentRot.ToRotationVector2() * NightmarePlanteraDirector.P2DreamingStalkRadius),
-                NightmarePlanteraDirector.P2DreamOrbitTurn, NightmarePlanteraDirector.P2DreamOrbitMaxSpeed,
-                NightmarePlanteraDirector.P2DreamOrbitBlend, NightmarePlanteraDirector.P2DreamOrbitSpeedRange);
+            float currentRot = ctx.ShootCount + (Timer / 400f * MathHelper.TwoPi);
+            ctx.DeclareApproach(TargetOrSparkle(ctx) + (currentRot.ToRotationVector2() * 350f),
+                0.08f, 34f,
+                0.85f, 450f);
             // 旧代码在写完 velocity 之后紧跟着 AngleLerp 到新速度方向，这里交给声明总线做，顺序一致。
             ctx.DeclareRotationTowardsVelocity(0.3f);
         }
@@ -174,7 +174,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
 
         /// <summary>自旋时把触手甩成一个绕锚点的三叉风车。</summary>
         protected static void SpinTentacles(NightmarePlanteraContext ctx, Vector2 center, Vector2 anchor, float factor,
-            float turns = NightmarePlanteraDirector.P2RollingTentacleSpinTurns)
+            float turns = 10f)
         {
             RotateTentacle[] tentacles = ctx.Boss.rotateTentacles;
             for (int i = 0; i < 3; i++)
@@ -182,7 +182,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
                 RotateTentacle tentacle = tentacles[i];
                 float targetRot = (factor * MathHelper.TwoPi * turns) + (i * MathHelper.TwoPi / 3);
                 Vector2 selfPos = Vector2.Lerp(tentacle.pos,
-                    center + (NightmarePlanteraDirector.P2RollingTentacleRadius * targetRot.ToRotationVector2()), 0.2f);
+                    center + (170f * targetRot.ToRotationVector2()), 0.2f);
                 tentacle.SetValue(selfPos, anchor, targetRot);
                 tentacle.UpdateTentacle(Vector2.Distance(tentacle.pos, tentacle.targetPos) / 20, 0.7f);
             }
@@ -192,7 +192,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         protected static void SpinFog(NightmarePlanteraContext ctx)
         {
             NightmarePlantera boss = ctx.Boss;
-            for (int i = 0; i < NightmarePlanteraDirector.P2RollingFogPerFrame; i++)
+            for (int i = 0; i < 1; i++)
             {
                 Color color = boss.AttackRandom.Next(0, 2) switch
                 {
@@ -211,7 +211,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         protected void SpinFadeOut(NightmarePlanteraContext ctx, int rollingFrames, Vector2 dustCenter)
         {
             NightmarePlantera boss = ctx.Boss;
-            int fadeTime = NightmarePlanteraDirector.P2RollingFadeFrames;
+            int fadeTime = 45;
 
             if (Timer <= rollingFrames - fadeTime)
             {

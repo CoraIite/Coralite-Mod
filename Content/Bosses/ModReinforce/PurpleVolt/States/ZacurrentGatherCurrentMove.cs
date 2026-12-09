@@ -28,6 +28,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Recover = 2,
         }
 
+        /// <summary>红电球伤害。沿用旧值 AI.GatherCurrent.cs:112</summary>
+        private static int GatherRedBallDamage() => Helper.GetProjDamage(200, 250, 300);
+
         /// <summary>返回 true 表示整招结束。</summary>
         public static bool Run(ZacurrentDragonContext ctx)
         {
@@ -41,7 +44,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     ctx.Boss.SetSpriteDirectionFoTarget();
                     ctx.Boss.TurnToNoRot();
                     ctx.Timer++;
-                    return ctx.Timer > ZacurrentDirector.GatherRecoverFrames;
+                    return ctx.Timer > 30;
                 default:
                     UpdateCharge(ctx);
                     return false;
@@ -59,7 +62,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ctx.Timer = 1;
             }
 
-            npc.velocity *= ZacurrentDirector.ChargeDamp;
+            npc.velocity *= 0.8f;
             ctx.DeclareDirect();
             boss.SetSpriteDirectionFoTarget();
             boss.SetRotationNormally(ZacurrentDirector.ChargeRotRate);
@@ -85,7 +88,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.currentSurrounding = true;
             npc.velocity = Vector2.Zero;
             ctx.Invulnerable = true;
-            ctx.MarkDecision();
+            ctx.NetUpdate();
 
             if (!VaultUtils.isServer)
             {
@@ -103,23 +106,23 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ZacurrentDragon boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            float factor = ctx.Timer / ZacurrentDirector.GatherMaxFrames;
-            boss.shadowScale = Helper.Lerp(1f, ZacurrentDirector.GatherShadowScaleMax, factor * ZacurrentDirector.GatherShadowCycles % 1);
-            boss.shadowAlpha = Helper.Lerp(1f, 0f, factor * ZacurrentDirector.GatherShadowCycles % 1);
+            float factor = ctx.Timer / ((60 * 5) + (24 * 10));
+            boss.shadowScale = Helper.Lerp(1f, 2.5f, factor * 20f % 1);
+            boss.shadowAlpha = Helper.Lerp(1f, 0f, factor * 20f % 1);
 
             ctx.Timer++;
 
             // 撒球结束前 60 帧解除无敌：这一段是明确给玩家的反击窗口
-            ctx.Invulnerable = ctx.Timer < ZacurrentDirector.GatherSpawnFrames - ZacurrentDirector.GatherInvulEndLead;
+            ctx.Invulnerable = ctx.Timer < (24 * 10) - 60;
 
             SpawnDust(ctx);
 
-            if (ctx.Timer < ZacurrentDirector.GatherSpawnFrames)
+            if (ctx.Timer < (24 * 10))
             {
-                if (ctx.Timer % ZacurrentDirector.GatherVoltBallInterval == 0)
+                if (ctx.Timer % 10 == 0)
                 {
-                    ctx.Recorder += ZacurrentDirector.GatherVoltBallAngleStep;
-                    int length = ctx.AttackRandom.Next(ZacurrentDirector.GatherVoltBallRadiusMin, ZacurrentDirector.GatherVoltBallRadiusMax);
+                    ctx.Recorder += ((MathHelper.TwoPi / 6) + 0.15f);
+                    int length = ctx.AttackRandom.Next(800, 900);
                     Vector2 pos = npc.Center + (ctx.Recorder.ToRotationVector2() * length);
 
                     if (!VaultUtils.isClient)
@@ -128,13 +131,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     }
                 }
 
-                if (ctx.Timer % (ZacurrentDirector.GatherVoltBallInterval * ZacurrentDirector.GatherRedBallIntervalMul) == 0)
+                if (ctx.Timer % (10 * 4) == 0)
                 {
-                    ctx.Recorder2 += ZacurrentDirector.GatherRedBallAngleStep;
-                    int length = ctx.AttackRandom.Next(ZacurrentDirector.GatherRedBallRadiusMin, ZacurrentDirector.GatherRedBallRadiusMax);
+                    ctx.Recorder2 += ((MathHelper.TwoPi / 3) + 0.3f);
+                    int length = ctx.AttackRandom.Next(550, 800);
                     Vector2 pos = npc.Center + (ctx.Recorder2.ToRotationVector2() * length);
 
-                    npc.NewProjectileInAI_Server<RedVoltBall>(pos, Vector2.Zero, ZacurrentDirector.GatherRedBallDamage(), 0, npc.target, npc.whoAmI);
+                    npc.NewProjectileInAI_Server<RedVoltBall>(pos, Vector2.Zero, GatherRedBallDamage(), 0, npc.target, npc.whoAmI);
 
                     if (!VaultUtils.isServer)
                     {
@@ -143,7 +146,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 }
             }
 
-            if (ctx.Timer <= ZacurrentDirector.GatherMaxFrames)
+            if (ctx.Timer <= ((60 * 5) + (24 * 10)))
             {
                 return;
             }
@@ -152,7 +155,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Timer = 0;
             boss.canDrawShadows = false;
             boss.OpenMouse = false;
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>纯表现：向内收束的电尘，半径随进度一路缩小，视觉上"把整片场地的电吸过来"。</summary>
@@ -164,32 +167,32 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             NPC npc = ctx.Npc;
-            float progress = ctx.Timer / ZacurrentDirector.GatherMaxFrames;
+            float progress = ctx.Timer / ((60 * 5) + (24 * 10));
 
-            if (ctx.Timer % ZacurrentDirector.GatherDustInterval == 0)
+            if (ctx.Timer % 3 == 0)
             {
-                float radius = ZacurrentDirector.GatherDustRadius - (progress * ZacurrentDirector.GatherDustRadiusShrink);
+                float radius = 800f - (progress * 600f);
                 Vector2 dir = Helper.NextVec2Dir();
-                Dust dust = Dust.NewDustPerfect(npc.Center + (dir * (radius + Main.rand.Next(1, ZacurrentDirector.GatherDustJitter))),
-                    DustID.PortalBoltTrail, -dir * Main.rand.NextFloat(ZacurrentDirector.GatherDustSpeedMin, ZacurrentDirector.GatherDustSpeedMax),
+                Dust dust = Dust.NewDustPerfect(npc.Center + (dir * (radius + Main.rand.Next(1, 80))),
+                    DustID.PortalBoltTrail, -dir * Main.rand.NextFloat(4f, 8f),
                     newColor: ZacurrentDragon.ZacurrentDustRed,
-                    Scale: Main.rand.NextFloat(ZacurrentDirector.GatherDustScaleMin, ZacurrentDirector.GatherDustScaleMax));
+                    Scale: Main.rand.NextFloat(1.5f, 2f));
                 dust.noGravity = true;
             }
 
-            if (ctx.Timer % ZacurrentDirector.GatherRingInterval != 0)
+            if (ctx.Timer % 30 != 0)
             {
                 return;
             }
 
-            float ringRadius = ZacurrentDirector.GatherDustRadius - (progress * ZacurrentDirector.GatherRingRadiusShrink);
-            for (int i = 0; i < ZacurrentDirector.GatherRingDustCount; i++)
+            float ringRadius = 800f - (progress * 700f);
+            for (int i = 0; i < 70; i++)
             {
-                Vector2 dir = (i * MathHelper.TwoPi / ZacurrentDirector.GatherRingDustCount).ToRotationVector2();
-                Dust dust = Dust.NewDustPerfect(npc.Center + (dir * (ringRadius + Main.rand.Next(1, ZacurrentDirector.GatherDustJitter))),
-                    DustID.PortalBoltTrail, -dir * Main.rand.NextFloat(ZacurrentDirector.GatherRingDustSpeedMin, ZacurrentDirector.GatherRingDustSpeedMax),
+                Vector2 dir = (i * MathHelper.TwoPi / 70).ToRotationVector2();
+                Dust dust = Dust.NewDustPerfect(npc.Center + (dir * (ringRadius + Main.rand.Next(1, 80))),
+                    DustID.PortalBoltTrail, -dir * Main.rand.NextFloat(2f, 5f),
                     newColor: ZacurrentDragon.ZacurrentDustPurple,
-                    Scale: Main.rand.NextFloat(ZacurrentDirector.GatherRingDustScaleMin, ZacurrentDirector.GatherRingDustScaleMax));
+                    Scale: Main.rand.NextFloat(1f, 1.5f));
                 dust.noGravity = true;
             }
         }

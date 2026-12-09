@@ -2,6 +2,7 @@ using Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core;
 using InnoVault.StateMachines;
 using Terraria;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {
@@ -31,12 +32,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 4,
         }
 
+        /// <summary>射出 2/2/2/4 发黏黏凝胶（伤害 75/95/115、速度 8、以连线反向为基准散 ±2 弧度）。沿用旧值 AI.StickyGel.cs:27-37</summary>
+        private static int StickyCount() => Helper.ScaleValueForDiffMode(2, 2, 2, 4);
+
+        private static int StickyDamage() => Helper.GetProjDamage(75, 95, 115);
+
         protected override void SharedUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
         {
             switch ((Beat)BeatIndex)
             {
                 case Beat.Ground:
-                    if (ctx.UpdateJump(SlimeEmperorDirector.GroundJumpY, SlimeEmperorDirector.GroundJumpX) == SlimeJumpEvent.Landed)
+                    if (ctx.UpdateJump(2f, 8f) == SlimeJumpEvent.Landed)
                     {
                         EnterBeat(ctx, (int)Beat.Flatten);
                     }
@@ -44,7 +50,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Flatten:
-                    ScaleBeat(ctx, SlimeEmperorDirector.SpikeFlatX, SlimeEmperorDirector.SpikeFlatY, SlimeEmperorDirector.StickySlowLerp,
+                    ScaleBeat(ctx, SlimeEmperorDirector.SpikeFlatX, SlimeEmperorDirector.SpikeFlatY, 0.05f,
                         ctx.Scale.X > SlimeEmperorDirector.SpikeFlatDone, (int)Beat.Rebound);
                     break;
 
@@ -54,7 +60,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Restore:
-                    if (ScaleBeat(ctx, 1f, 1f, SlimeEmperorDirector.StickySlowLerp, ctx.ScaleRestored(), (int)Beat.Done))
+                    if (ScaleBeat(ctx, 1f, 1f, 0.05f, ctx.ScaleRestored(), (int)Beat.Done))
                     {
                         ctx.Scale = Vector2.One;
                     }
@@ -77,14 +83,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             NPC npc = ctx.Npc;
             Vector2 targetDir = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero);
-            int count = SlimeEmperorDirector.StickyCount();
-            int damage = SlimeEmperorDirector.StickyDamage();
+            int count = StickyCount();
+            int damage = StickyDamage();
 
             for (int i = 0; i < count; i++)
             {
-                Vector2 velocity = -targetDir.RotatedBy(Main.rand.NextFloat(-SlimeEmperorDirector.StickySpread, SlimeEmperorDirector.StickySpread))
-                    * SlimeEmperorDirector.StickySpeed;
-                ctx.SpawnHostile<StickyGel>(npc.GetSource_FromAI(), ProjSpawnPos(ctx), velocity, damage, SlimeEmperorDirector.StickyKnockback, npc.target);
+                Vector2 velocity = -targetDir.RotatedBy(Main.rand.NextFloat(-2f, 2f))
+                    * 8f;
+                ctx.SpawnHostile<StickyGel>(npc.GetSource_FromAI(), ProjSpawnPos(ctx), velocity, damage, 4f, npc.target);
             }
         }
     }

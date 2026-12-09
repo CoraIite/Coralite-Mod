@@ -15,11 +15,14 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     [VaultState((int)BloodiancieStateId.pulse, typeof(BloodiancieContext))]
     internal sealed class BloodianciePulseState : BloodiancieStateBase
     {
+        /// <summary>弹幕：伤害 60/80/120、速度 12、瞄准散布 48 px、击退 5。沿用旧值 AI.cs:247-250</summary>
+        private static int PulseDamage() => Helper.GetProjDamage(60, 80, 120);
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.pulse;
 
         /// <summary>开火拍：100 帧起每 45 帧（两端同算）。</summary>
         private bool FireBeat => Timer >= BloodiancieDirector.PulseChargeFrames
-            && (Timer - BloodiancieDirector.PulseChargeFrames) % BloodiancieDirector.PulseCycleFrames == 0;
+            && (Timer - BloodiancieDirector.PulseChargeFrames) % 45 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
@@ -34,32 +37,32 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 if (!ctx.FollowersEmpty)
                 {
                     ctx.UpdateFollowersPulse(Timer, muzzle, targetDir, factor, -1f,
-                        BloodiancieDirector.AimRingLerpBase + (BloodiancieDirector.AimRingLerpGain * Timer / BloodiancieDirector.PulseRampFrames));
+                        0.1f + (0.5f * Timer / 60));
                 }
 
-                MuzzleDust(ctx, muzzle, targetDir, BloodiancieDirector.PulseChargeDustCount, BloodiancieDirector.PulseDustScale);
+                MuzzleDust(ctx, muzzle, targetDir, 2, 1.1f);
                 return;
             }
 
-            if (Timer < BloodiancieDirector.PulseFireEnd)
+            if (Timer < 255)
             {
                 if (!ctx.FollowersEmpty)
                 {
-                    ctx.UpdateFollowersPulse(Timer, muzzle, targetDir, factor, realTime % BloodiancieDirector.PulseCycleFrames);
+                    ctx.UpdateFollowersPulse(Timer, muzzle, targetDir, factor, realTime % 45);
                 }
 
-                float scale = BloodiancieDirector.PulseDustScale + (BloodiancieDirector.PulseDustScaleGain
-                    * (realTime % BloodiancieDirector.PulseDustScalePeriod) / BloodiancieDirector.PulseRecoilNorm);
+                float scale = 1.1f + (2f
+                    * (realTime % 65) / 65f);
                 MuzzleDust(ctx, muzzle, targetDir, 1, scale);
             }
             else
             {
-                ctx.UpdateFollowersIdle(Timer, BloodiancieDirector.PulseIdleLerp);
+                ctx.UpdateFollowersIdle(Timer, 0.08f);
             }
 
             if (FireBeat && ctx.CanDespawnFollower() && !Main.dedServ)
             {
-                Helper.PlayPitched("RedJade/RedJadeBeam", BloodiancieDirector.BeamSoundVolume, 0f, ctx.Npc.Center);
+                Helper.PlayPitched("RedJade/RedJadeBeam", 0.13f, 0f, ctx.Npc.Center);
             }
         }
 
@@ -70,7 +73,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 return ctx.FollowersEmpty ? EndAttack(ctx) : null;
             }
 
-            if (Timer < BloodiancieDirector.PulseFireEnd && ctx.FollowersEmpty)
+            if (Timer < 255 && ctx.FollowersEmpty)
             {
                 return EndAttack(ctx);
             }
@@ -84,11 +87,11 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
                 ctx.AimGeometry(out _, out _, out Vector2 muzzle);
                 Vector2 velocity = (ctx.Target.Center - ctx.Npc.Center
-                    + Main.rand.NextVector2CircularEdge(BloodiancieDirector.PulseSpread, BloodiancieDirector.PulseSpread))
-                    .SafeNormalize(Vector2.UnitY) * BloodiancieDirector.PulseSpeed;
+                    + Main.rand.NextVector2CircularEdge(48f, 48f))
+                    .SafeNormalize(Vector2.UnitY) * 12f;
                 // owner 传的是目标玩家序号（旧代码的第 7 个实参），原样保留
                 Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), muzzle, velocity,
-                    ModContent.ProjectileType<RedPulse>(), BloodiancieDirector.PulseDamage(), BloodiancieDirector.PulseKnockback, ctx.Npc.target);
+                    ModContent.ProjectileType<RedPulse>(), PulseDamage(), 5f, ctx.Npc.target);
 
                 if (!ctx.DespawnFollowers(1))
                 {
@@ -96,7 +99,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 }
             }
 
-            if (Timer > BloodiancieDirector.PulseEndFrame)
+            if (Timer > 275)
             {
                 return EndAttack(ctx);
             }
@@ -114,8 +117,8 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
             for (int i = 0; i < count; i++)
             {
-                Helper.SpawnTrailDust(muzzle + Main.rand.NextVector2Circular(BloodiancieDirector.PulseDustSpread, BloodiancieDirector.PulseDustSpread),
-                    DustID.GemRuby, (d) => -targetDir * BloodiancieDirector.PulseDustSpeed, Scale: scale);
+                Helper.SpawnTrailDust(muzzle + Main.rand.NextVector2Circular(7f, 7f),
+                    DustID.GemRuby, (d) => -targetDir * 6f, Scale: scale);
             }
         }
     }

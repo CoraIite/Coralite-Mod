@@ -39,6 +39,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 7,
         }
 
+        /// <summary>变王冠瞬间在原地撒 1/2/4/6 个弹力球。沿用旧值 AI.CrownStrike.cs:56-64</summary>
+        private static int CrownStrikeBallCount() => Helper.ScaleValueForDiffMode(1, 2, 4, 6);
+
+        /// <summary>大师模式收招时向上喷 2/2/3/4 发尖刺凝胶球（伤害 70/95/115、速度 10、散角 ±0.3）。沿用旧值 AI.CrownStrike.cs:167-174</summary>
+        private static int CrownStrikeSpikeCount() => Helper.ScaleValueForDiffMode(2, 2, 3, 4);
+
+        private static int CrownStrikeSpikeDamage() => Helper.GetProjDamage(70, 95, 115);
+
         protected override void SharedUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
         {
             switch ((Beat)BeatIndex)
@@ -60,8 +68,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 
                 case Beat.Restore:
                     CrownShrinkStep(ctx);
-                    if (ScaleBeat(ctx, 1f, 1f, SlimeEmperorDirector.CrownStrikeRestoreLerp,
-                        ctx.Scale.X > SlimeEmperorDirector.CrownStrikeRestoreDone, (int)Beat.Done))
+                    if (ScaleBeat(ctx, 1f, 1f, 0.15f,
+                        ctx.Scale.X > 0.97f, (int)Beat.Done))
                     {
                         ctx.Scale = Vector2.One;
                     }
@@ -74,7 +82,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         private void UpdateCircle(SlimeEmperorContext ctx)
         {
             bool fast = ctx.Dangerous(Slime1Knowledge.Dangerous.SpeedBonus2_1);
-            int frames = fast ? SlimeEmperorDirector.CrownStrikeCircleFramesFast : SlimeEmperorDirector.CrownStrikeCircleFrames;
+            int frames = fast ? 40 : 100;
 
             if (Timer >= frames)
             {
@@ -83,47 +91,47 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            float accel = fast ? SlimeEmperorDirector.CrownStrikeAccelFast : SlimeEmperorDirector.CrownStrikeAccel;
-            float maxSpeed = fast ? SlimeEmperorDirector.CrownStrikeMaxSpeedFast : SlimeEmperorDirector.CrownStrikeMaxSpeed;
-            KeepDistance(ctx, ctx.Target.Center, SlimeEmperorDirector.CrownStrikeKeepRadius, accel, maxSpeed);
+            float accel = fast ? 0.9f : 0.5f;
+            float maxSpeed = fast ? 14f : 8f;
+            KeepDistance(ctx, ctx.Target.Center, 400f, accel, maxSpeed);
         }
 
         /// <summary>蓄力 → 出手 → 冲撞 → 刹车。</summary>
         private void UpdateDash(SlimeEmperorContext ctx)
         {
             bool fast = ctx.Dangerous(Slime1Knowledge.Dangerous.SpeedBonus2_1);
-            int waitFrames = fast ? SlimeEmperorDirector.CrownStrikeWaitFramesFast : SlimeEmperorDirector.CrownStrikeWaitFrames;
-            int dashFrames = fast ? SlimeEmperorDirector.CrownStrikeDashFramesFast : SlimeEmperorDirector.CrownStrikeDashFrames;
-            float dashSpeed = fast ? SlimeEmperorDirector.CrownStrikeDashSpeedFast : SlimeEmperorDirector.CrownStrikeDashSpeed;
+            int waitFrames = fast ? 20 : 30;
+            int dashFrames = fast ? 50 : 70;
+            float dashSpeed = fast ? 15f : 10f;
 
             //蓄力：静止不动，这是唯一的躲避窗
             if (Timer < waitFrames)
             {
-                ctx.DeclareDamp(SlimeEmperorDirector.CrownStrikeDamp);
+                ctx.DeclareDamp(0.96f);
                 return;
             }
 
             //出手两帧：锁向 + 爆散尘；速度由原版同步带给客户端，MarkDecision 保证这一包立刻出门
-            if (Timer < waitFrames + SlimeEmperorDirector.CrownStrikeLaunchFrames)
+            if (Timer < waitFrames + 2)
             {
                 Vector2 dir = (ctx.Target.Center - ctx.Npc.Center).SafeNormalize(Vector2.Zero);
                 PlaySound(CoraliteSoundID.SlimeMount_Item81, ctx);
                 SpawnLaunchDust(ctx, dir);
                 ctx.Npc.velocity = dir * dashSpeed;
                 ctx.DeclareDirect();
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 return;
             }
 
             SpawnTrailDust(ctx);
 
-            if (Timer <= waitFrames + dashFrames + SlimeEmperorDirector.CrownStrikeBrakeDelay)
+            if (Timer <= waitFrames + dashFrames + 5)
             {
                 return;
             }
 
-            ctx.DeclareDamp(SlimeEmperorDirector.CrownStrikeDamp);
-            if (Timer <= waitFrames + dashFrames + SlimeEmperorDirector.CrownStrikeEndDelay)
+            ctx.DeclareDamp(0.96f);
+            if (Timer <= waitFrames + dashFrames + 15)
             {
                 return;
             }
@@ -139,15 +147,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             //缩进四拍跑完、刚变成王冠：在脚下撒一圈弹力球
             if (EnteredBeat == (int)Beat.Circle)
             {
-                SpawnElasticBalls(ctx, ctx.Npc.Center, SlimeEmperorDirector.CrownStrikeBallCount(),
+                SpawnElasticBalls(ctx, ctx.Npc.Center, CrownStrikeBallCount(),
                     () => Helper.NextVec2Dir(SlimeEmperorDirector.BallScatterSpeedMin, SlimeEmperorDirector.BallScatterSpeedMax));
             }
 
             //大师模式收招时向上喷一束尖刺球
             if (EnteredBeat == (int)Beat.Done && Main.masterMode)
             {
-                ShootUpward<SpikeGelBall>(ctx, SlimeEmperorDirector.CrownStrikeSpikeCount(), SlimeEmperorDirector.CrownStrikeSpikeDamage(),
-                    SlimeEmperorDirector.CrownStrikeSpikeSpeed, SlimeEmperorDirector.CrownStrikeSpikeSpread, SlimeEmperorDirector.SpikeKnockback);
+                ShootUpward<SpikeGelBall>(ctx, CrownStrikeSpikeCount(), CrownStrikeSpikeDamage(),
+                    10f, 0.3f, 4f);
             }
 
             return ReadyToFinish((int)Beat.Done) ? EndAttack(ctx) : null;
@@ -163,13 +171,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            for (int i = 0; i < SlimeEmperorDirector.CrownStrikeLaunchDustCount; i++)
+            for (int i = 0; i < 12; i++)
             {
                 Dust dust = Dust.NewDustPerfect(
                     ctx.Npc.Center + Main.rand.NextVector2Circular(SlimeEmperorDirector.CrownStrikeDustScatter, SlimeEmperorDirector.CrownStrikeDustScatter),
                     DustID.TintableDust,
-                    -dir * Main.rand.NextFloat(SlimeEmperorDirector.CrownStrikeLaunchDustSpeedMin, SlimeEmperorDirector.CrownStrikeLaunchDustSpeedMax),
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.CrownStrikeDustScale);
+                    -dir * Main.rand.NextFloat(0.2f, 4f),
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 2f);
                 dust.noGravity = true;
             }
         }
@@ -182,13 +190,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            for (int i = 0; i < SlimeEmperorDirector.CrownStrikeTrailDustCount; i++)
+            for (int i = 0; i < 2; i++)
             {
                 Helper.SpawnTrailDust(
                     ctx.Npc.Center + Main.rand.NextVector2Circular(SlimeEmperorDirector.CrownStrikeDustScatter, SlimeEmperorDirector.CrownStrikeDustScatter),
                     DustID.TintableDust,
-                    _ => -ctx.Npc.velocity * Main.rand.NextFloat(SlimeEmperorDirector.CrownStrikeTrailSpeedMin, SlimeEmperorDirector.CrownStrikeTrailSpeedMax),
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.CrownStrikeDustScale);
+                    _ => -ctx.Npc.velocity * Main.rand.NextFloat(0.2f, 0.4f),
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 2f);
             }
         }
 

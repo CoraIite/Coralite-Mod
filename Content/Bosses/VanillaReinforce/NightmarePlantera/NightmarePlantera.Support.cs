@@ -6,7 +6,6 @@ using ReLogic.Content;
 using System;
 using System.Linq;
 using Terraria;
-using Terraria.ID;
 using static Terraria.ModLoader.ModContent;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
@@ -104,11 +103,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>三阶段的帧动画（与一阶段的 <c>UpdateFrameNormally</c> 同参数，只是分开命名以对齐旧代码）。</summary>
         public void UpdateFrame_P3()
         {
-            if (++NPC.frameCounter > NightmarePlanteraDirector.FrameInterval)
+            if (++NPC.frameCounter > 7)
             {
                 NPC.frameCounter = 0;
                 NPC.frame.X++;
-                if (NPC.frame.X >= NightmarePlanteraDirector.FrameCount)
+                if (NPC.frame.X >= 4)
                 {
                     NPC.frame.X = 0;
                 }
@@ -136,7 +135,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                 }
             }
 
-            for (; count < NightmarePlanteraDirector.HookCount; count++)
+            for (; count < 3; count++)
             {
                 NPC.NewNpcInAI_Server<NightmareHook>(NPC.Center, NPC.whoAmI);
             }
@@ -159,7 +158,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                     targetX += Main.npc[i].Center.X;
                     targetY += Main.npc[i].Center.Y;
                     hookCount++;
-                    if (hookCount >= NightmarePlanteraDirector.HookCount)
+                    if (hookCount >= 3)
                     {
                         break;
                     }
@@ -175,38 +174,38 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
             targetX /= hookCount;
             targetY /= hookCount;
 
-            float speedMax = NightmarePlanteraDirector.P1SpeedBase;
-            float accel = NightmarePlanteraDirector.P1AccelBase;
+            float speedMax = 2.5f;
+            float accel = 0.05f;
             if (NPC.life < NPC.lifeMax * NightmarePlanteraDirector.P1Tier1LifeRatio)
             {
-                speedMax = NightmarePlanteraDirector.P1SpeedTier1;
-                accel = NightmarePlanteraDirector.P1AccelTier1;
+                speedMax = 5f;
+                accel = 0.075f;
             }
 
             if (NPC.life < NPC.lifeMax * NightmarePlanteraDirector.P1Tier2LifeRatio)
             {
-                speedMax = NightmarePlanteraDirector.P1SpeedTier2;
+                speedMax = 7f;
             }
 
             if (Main.expertMode)
             {
-                speedMax += NightmarePlanteraDirector.P1ExpertSpeedAdd;
-                speedMax *= NightmarePlanteraDirector.P1ExpertSpeedMul;
-                accel += NightmarePlanteraDirector.P1ExpertAccelAdd;
-                accel *= NightmarePlanteraDirector.P1ExpertAccelMul;
+                speedMax += 1f;
+                speedMax *= 1.1f;
+                accel += 0.03f;
+                accel *= 1.2f;
             }
 
             if (Main.getGoodWorld)
             {
-                speedMax *= NightmarePlanteraDirector.P1GoodSpeedMul;
-                accel *= NightmarePlanteraDirector.P1GoodAccelMul;
+                speedMax *= 1.15f;
+                accel *= 1.3f;
             }
 
             // 钩爪重心朝玩家延伸，但不超过最大延伸距离
-            int maxReach = NightmarePlanteraDirector.P1MaxReach;
+            int maxReach = 800;
             if (Main.expertMode)
             {
-                maxReach += NightmarePlanteraDirector.P1ExpertReachAdd;
+                maxReach += 250;
             }
 
             float toTargetX = Target.Center.X - targetX;
@@ -345,11 +344,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>一 / 二阶段的帧动画。沿用旧 <c>UpdateFrameNormally</c>（Phase.P2_Dream.cs:170-179）。</summary>
         public void UpdateFrameNormally()
         {
-            if (++NPC.frameCounter > NightmarePlanteraDirector.FrameInterval)
+            if (++NPC.frameCounter > 7)
             {
                 NPC.frameCounter = 0;
                 NPC.frame.X++;
-                if (NPC.frame.X >= NightmarePlanteraDirector.FrameCount)
+                if (NPC.frame.X >= 4)
                 {
                     NPC.frame.X = 0;
                 }
@@ -404,7 +403,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                 }
             }
 
-            if (howmany >= NightmarePlanteraDirector.P2DreamingKillCap)
+            if (howmany >= 7)
             {
                 SummonFantasyGod(howmany);
                 return;
@@ -489,7 +488,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
             fantasyKillCount++;
 
-            if (fantasyKillCount <= NightmarePlanteraDirector.P2DreamingKillCap)
+            if (fantasyKillCount <= 7)
             {
                 return;
             }
@@ -524,7 +523,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         {
             MoveCount = 0;
             NPC.dontTakeDamage = false;
-            NPC.defense = NPC.defDefense + NightmarePlanteraDirector.P3ExtraDefense;
+            NPC.defense = NPC.defDefense + 10;
 
             for (int i = 0; i < Main.maxNPCs; i++)
             {

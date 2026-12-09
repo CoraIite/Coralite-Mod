@@ -1,7 +1,7 @@
 using Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States;
 using Coralite.Content.Particles;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
@@ -111,7 +111,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         public override int StateId => (int)StateIndex;
 
         /// <summary>超时兜底帧数；演出态覆盖为更大值。</summary>
-        protected virtual int TimeoutFrames => NightmarePlanteraDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => (60 * 40);
 
         public override void OnEnter(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
         {
@@ -364,7 +364,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
 
             npc.Center = teleportPos();
 
-            for (int i = 0; i < NightmarePlanteraDirector.P3TeleportFogCount; i++)
+            for (int i = 0; i < 8; i++)
             {
                 Color color = boss.AttackRandom.Next(0, 2) switch
                 {
@@ -394,7 +394,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         }
 
         /// <summary>三阶段配色的淡出瞬移（红）。</summary>
-        protected bool FadeTickP3(NightmarePlanteraContext ctx, Func<Vector2> teleportPos, int fadeTime = NightmarePlanteraDirector.P3FadeFrames,
+        protected bool FadeTickP3(NightmarePlanteraContext ctx, Func<Vector2> teleportPos, int fadeTime = 30,
             Action onTeleport = null, Action postTeleport = null)
             => FadeTick(ctx, fadeTime, NightmarePlantera.nightmareRed, NightmarePlantera.nightmareRed, teleportPos, onTeleport, postTeleport);
 

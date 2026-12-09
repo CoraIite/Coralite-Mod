@@ -1,7 +1,8 @@
 ﻿using Coralite.Core;
 using Coralite.Core.Loaders;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -10,10 +11,10 @@ using Terraria;
 namespace Coralite.Content.Bosses.ShadowBalls
 {
     /// <summary>
-    /// 使用ai0传入持有者,ai1传入射击时间
+    /// 使用ai0传入持有者,ai1传入射击时间，ai2传入基础长度
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class SmallLaser : CoraliteBossHostileProj/*, IShadowBallPrimitive*/
+    public class SmallLaser : CoraliteBossHostileProj, IShadowBallProj, IDrawNonPremultiplied
     {
         public override string Texture => AssetDirectory.Lasers + "MultLines";
 
@@ -21,6 +22,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         protected ref float OwnerIndex => ref Projectile.ai[0];
         protected ref float ShootTime => ref Projectile.ai[1];
+        protected ref float BaseLength => ref Projectile.ai[2];
+
         protected ref float LaserWidth => ref Projectile.localAI[0];
         protected ref float Random => ref Projectile.localAI[1];
 
@@ -28,11 +31,13 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public static ATex LaserGradient { get; private set; }
 
+        public PRTGroup group; 
+
         public override void SetDefaults()
         {
             Projectile.hostile = true;
             Projectile.tileCollide = false;
-            Projectile.width = Projectile.height = 200;
+            Projectile.width = Projectile.height = 60;
             Projectile.timeLeft = 300;
             Projectile.penetrate = -1;
         }
@@ -67,46 +72,25 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Projectile.rotation = owner.rotation;
             Vector2 dir = owner.rotation.ToRotationVector2();
             Projectile.Center = owner.Center + (dir * owner.width / 2);
+            group ??= new PRTGroup();
 
 
             if (timer < 8)
             {
+                if (timer != 0)
+                    SpawnParticle();
+
                 LaserWidth += 50 / 8f;
                 UpdateCachesNormally(dir, Projectile.Center);
 
-                //if (Main.rand.NextBool())
-                //{
-                //    float rot = Projectile.rotation+Main.rand.NextFloat(-0.3f,0.3f);
-                //    Vector2 vel = rot.ToRotationVector2() * Main.rand.NextFloat(10, 18);
-                //    byte hue = (byte)(0.85f * 255f);
-                //    for (int i = 0; i < 4; i++)
-                //    ParticleOrchestrator.RequestParticleSpawn(clientOnly: true, ParticleOrchestraType.ChlorophyteLeafCrystalShot, new ParticleOrchestraSettings
-                //    {
-                //        PositionInWorld = Projectile.Center,
-                //        MovementVector = vel*Main.rand.NextFloat(0.9f,1.1f),
-                //        UniqueInfoPiece = hue
-                //    });
-                //}
             }
             else if (timer < (ShootTime - 12))
             {
+                if (timer < ShootTime - 20)
+                    SpawnParticle();
+
                 LaserWidth = Helper.Lerp(LaserWidth, maxLaserWidth, 0.5f);
                 UpdateCachesNormally(dir, Projectile.Center);
-
-                //if (Main.rand.NextBool())
-                //{
-                //    float rot = Projectile.rotation + Main.rand.NextFloat(-0.3f, 0.3f);
-                //    Vector2 vel = rot.ToRotationVector2() * Main.rand.NextFloat(8, 12);
-                //    byte hue = (byte)(0.85f * 255f);
-                //    for (int i = 0; i < 4; i++)
-                //        ParticleOrchestrator.RequestParticleSpawn(clientOnly: true, ParticleOrchestraType.ChlorophyteLeafCrystalShot, new ParticleOrchestraSettings
-                //    {
-                //        PositionInWorld = Projectile.Center,
-                //        MovementVector = vel * Main.rand.NextFloat(0.9f, 1.1f),
-                //        UniqueInfoPiece = hue
-                //    });
-
-                //}
             }
             else
             {
@@ -121,8 +105,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 for (int i = 0; i < 100; i++)
                 {
-                    Vector2 currentPos = Projectile.Center + (dir * i * 12) + (offset * MathF.Sin(Random + (i * 0.1f) + (timer / 4)));
-                    if (Helper.PointInTile(currentPos))
+                    float currLength = i * 14;
+
+                    Vector2 currentPos = Projectile.Center + (dir * currLength) + (offset * MathF.Sin(Random + (i * 0.1f) + (timer / 4)));
+                    if (currLength> BaseLength && Helper.PointInTile(currentPos))
                         break;
 
                     laserTrailPoints.Add(currentPos);
@@ -130,6 +116,33 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
 
             timer++;
+            UpdateParticle();
+        }
+
+        private void SpawnParticle()
+        {
+            float r = Projectile.rotation + Main.rand.NextFloat(-0.7f, 0.7f);
+
+            int type = Main.rand.NextFromList(0, 0, 0, 1, 1, 1, 2);
+            type = type switch
+            {
+                0 => PRTLoader.GetParticleID<SmallBlackBall>(),
+                1 => PRTLoader.GetParticleID<MiddleBlackBall>(),
+                _ => PRTLoader.GetParticleID<BigBlackBall>(),
+            };
+
+            group.NewParticle(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 10), (Projectile.rotation + Main.rand.NextFloat(-0.6f, 0.6f)).ToRotationVector2() * Main.rand.NextFloat(1f, 7f), type, Color.White, Scale: 1);
+        }
+
+        public void UpdateParticle()
+        {
+            if (group == null)
+                return;
+
+            group.Update();
+            Vector2 dir = Projectile.position - Projectile.oldPosition;
+            foreach (var p in group)
+                p.Position += dir;
         }
 
         public void UpdateCachesNormally(Vector2 dir, Vector2 originPos)
@@ -138,16 +151,19 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             for (int i = 0; i < 100; i++)
             {
-                Vector2 currentPos = originPos + (dir * i * 12);
-                if (Helper.PointInTile(currentPos))
+                float currLength = i * 14;
+
+                Vector2 currentPos = originPos + (dir * currLength);
+                if (currLength > BaseLength && Helper.PointInTile(currentPos))
                 {
-                    for (int j = 0; j < 12; j++)
+                    for (int j = 0; j < 14; j++)
                     {
                         if (Helper.PointInTile(currentPos))
                             currentPos -= dir;
                         else
                             break;
                     }
+
                     laserTrailPoints.Add(currentPos);
                     break;
                 }
@@ -164,14 +180,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
             var pos = laserTrailPoints[^1] - Main.screenPosition;
             var origin = mainTex.Size() / 2;
             Color c = new(189, 109, 255, 0);
-            c.A = 0;
 
             Vector2 scale = new(LaserWidth / 90, LaserWidth / 130);
 
             Main.spriteBatch.Draw(mainTex, pos, null, c, Projectile.rotation, origin, scale, 0, 0);
             Main.spriteBatch.Draw(mainTex, pos, null, c, Projectile.rotation, origin, scale * 0.75f, 0, 0);
             Main.spriteBatch.Draw(mainTex, pos, null, c, Projectile.rotation, origin, scale * 0.5f, 0, 0);
-
             return false;
         }
 
@@ -227,132 +241,22 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 }
             }
         }
+
+        public void StopAttack()
+        {
+            if (timer < 8)
+            {
+                Projectile.Kill();
+            }
+            else if (timer < ShootTime - 12)
+            {
+                timer = ShootTime - 12;
+            }
+        }
+
+        public void DrawNonPremultiplied(SpriteBatch spriteBatch)
+        {
+            group?.Draw(Main.spriteBatch);
+        }
     }
-
-    /// <summary>
-    /// 激光预判线，通过ai0传入持有者,ai1传入蓄力时间
-    /// </summary>
-    //public class SmallLaserPredictionLine : SmallLaser
-    //{
-    //    public override string Texture => AssetDirectory.Lasers + "Body";
-
-    //    float alpha;
-    //    ref float ChannelTime => ref Projectile.ai[1];
-
-    //    public static Asset<Texture2D> gradientTex2;
-
-    //    public override void Load()
-    //    {
-    //        if (!Main.dedServ)
-    //        {
-    //            gradientTex2 = ModContent.Request<Texture2D>(AssetDirectory.ShadowBalls + "PredictionGradient");
-    //        }
-    //    }
-
-    //    public override void Unload()
-    //    {
-    //        if (!Main.dedServ)
-    //        {
-    //            gradientTex2 = null;
-    //        }
-    //    }
-
-    //    public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => false;
-    //    public override bool? CanDamage() => false;
-
-    //    public override void Initialize()
-    //    {
-    //        Projectile.timeLeft = (int)ChannelTime;
-    //    }
-
-    //    public override void AI()
-    //    {
-    //        if (!OwnerIndex.GetNPCOwner<SmallShadowBall>(out NPC owner))
-    //            return;
-
-    //        if (timer < ChannelTime / 2)
-    //        {
-    //            LaserWidth = 16;
-    //            if (alpha < 0.8f)
-    //            {
-    //                alpha += 0.8f / (ChannelTime / 2);
-    //            }
-    //        }
-    //        else
-    //        {
-    //            LaserWidth -= 16 / (ChannelTime / 2);
-    //        }
-
-    //        timer++;
-
-    //        //始终朝向面朝方向
-    //        laserTrailPoints.Clear();
-
-    //        Projectile.rotation = owner.rotation;
-    //        Vector2 dir = owner.rotation.ToRotationVector2();
-    //        Vector2 originPos = owner.Center + (dir * owner.width / 2);
-    //        laserTrailPoints.Add(originPos);
-
-    //        for (int i = 0; i < 300; i++)
-    //        {
-    //            Vector2 currentPos = originPos + (dir * i * 8);
-    //            if (Helper.PointInTile(currentPos))
-    //            {
-    //                laserTrailPoints.Add(currentPos);
-    //                break;
-    //            }
-
-    //            laserTrailPoints.Add(currentPos);
-    //        }
-    //    }
-
-    //    public override bool PreDraw(ref Color lightColor)
-    //    {
-    //        return false;
-    //    }
-
-    //    public override void DrawPrimitive(SpriteBatch spriteBatch)
-    //    {
-    //        RasterizerState originalState = Main.graphics.GraphicsDevice.RasterizerState;
-    //        List<VertexPositionColorTexture> bars = new();
-    //        float count = laserTrailPoints.Count;
-    //        Vector2 dir = (Projectile.rotation + 1.57f).ToRotationVector2();
-    //        for (int i = 0; i < count; i++)
-    //        {
-    //            float factor = 1f - (i / count);
-    //            Vector2 Center = laserTrailPoints[i];
-    //            Vector2 width = GetWidh(1f - factor) * dir;
-    //            Vector2 Top = Center + width;
-    //            Vector2 Bottom = Center - width;
-
-    //            var color = Color.Lerp(Color.White * alpha, Color.Transparent, 1 - factor);
-    //            bars.Add(new(Top.Vec3(), color, new Vector2(factor, 0)));
-    //            bars.Add(new(Bottom.Vec3(), color, new Vector2(factor, 1)));
-    //        }
-
-    //        if (bars.Count > 2)
-    //        {
-    //            Effect effect = ShaderLoader.GetShader("ShadowLaser");
-
-    //            Matrix world = Matrix.CreateTranslation(-Main.screenPosition.Vec3());
-    //            Matrix view = Main.GameViewMatrix.TransformationMatrix;
-    //            Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
-
-    //            effect.Parameters["uTime"].SetValue(Random + (Main.GlobalTimeWrappedHourly / 5));
-    //            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-    //            effect.Parameters["sampleTexture"].SetValue(Projectile.GetTextureValue());
-    //            effect.Parameters["gradientTexture"].SetValue(gradientTex2.Value);
-    //            effect.Parameters["extTexture"].SetValue(CoraliteAssets.Laser.VanillaFlowA.Value);
-
-    //            Main.graphics.GraphicsDevice.SamplerStates[0] = SamplerState.PointWrap;
-    //            foreach (EffectPass pass in effect.CurrentTechnique.Passes) //应用shader，并绘制顶点
-    //            {
-    //                pass.Apply();
-    //                Main.graphics.GraphicsDevice.DrawUserPrimitives(PrimitiveType.TriangleStrip, bars.ToArray(), 0, bars.Count - 2);
-    //            }
-
-    //            Main.graphics.GraphicsDevice.RasterizerState = originalState;
-    //        }
-    //    }
-    //}
 }

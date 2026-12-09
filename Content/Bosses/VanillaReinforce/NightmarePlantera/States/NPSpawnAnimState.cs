@@ -28,7 +28,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.onSpawnAnmi_P0;
 
-        protected override int TimeoutFrames => NightmarePlanteraDirector.CinematicTimeoutFrames;
+        protected override int TimeoutFrames => (60 * 60);
 
         private Beat CurrentBeat => (Beat)BeatIndex;
 
@@ -58,7 +58,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 if (Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera) && camera.factor < 1)
                 {
                     camera.useScreenMove = true;
-                    camera.factor += NightmarePlanteraDirector.SpawnCameraZoomInStep;
+                    camera.factor += 0.03f;
                     if (camera.factor > 1)
                     {
                         camera.factor = 1;
@@ -68,7 +68,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 SpawnFog(ctx, 2, 32f, 1, 3f, 0.5f, 1f);
             }
 
-            if (Timer > NightmarePlanteraDirector.SpawnAbsorbFrames)
+            if (Timer > 60)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.ShieldDestroyed_NPCDeath58, ctx.Npc.Center);
                 ctx.Boss.canDrawWarp = true;
@@ -88,21 +88,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     new Vector2(0, Main.rand.NextFromList(-1, 1) * 4), newColor: new Color(153, 88, 156, 230), Scale: Main.rand.NextFloat(1f, 4f));
             }
 
-            if (Timer < NightmarePlanteraDirector.SpawnFormFogFrames)
+            if (Timer < 60)
             {
                 if (!Main.dedServ)
                 {
                     SpawnFog(ctx, 2, 32f, 1, 3f, 0.5f, 1f);
                 }
 
-                boss.warpScale += NightmarePlanteraDirector.SpawnFormWarpStep;
+                boss.warpScale += (1f / 60f);
                 return;
             }
 
-            if (Timer < NightmarePlanteraDirector.SpawnFormAlphaEndFrame)
+            if (Timer < 100)
             {
-                boss.alpha += NightmarePlanteraDirector.SpawnFormAlphaStep;
-                npc.rotation += NightmarePlanteraDirector.SpawnFormRotStep;
+                boss.alpha += (0.75f / 60f);
+                npc.rotation += 0.02f;
                 return;
             }
 
@@ -121,23 +121,23 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 }
             }
 
-            if (Timer < NightmarePlanteraDirector.SpawnFormDustEndFrame)
+            if (Timer < 140)
             {
                 return;
             }
 
-            if (Timer < NightmarePlanteraDirector.SpawnFormFrames)
+            if (Timer < 200)
             {
-                boss.warpScale -= NightmarePlanteraDirector.SpawnFormWarpStep;
+                boss.warpScale -= (1f / 60f);
             }
         }
 
         private void SettleBeat(NightmarePlanteraContext ctx)
         {
             NightmarePlantera boss = ctx.Boss;
-            boss.alpha += NightmarePlanteraDirector.SpawnSettleAlphaStep;
-            boss.warpScale += NightmarePlanteraDirector.SpawnSettleWarpStep;
-            ctx.Npc.rotation += NightmarePlanteraDirector.SpawnSettleRotStep;
+            boss.alpha += (0.75f / 20f);
+            boss.warpScale += 0.3f;
+            ctx.Npc.rotation += 0.04f;
 
             if (Main.dedServ)
             {
@@ -147,14 +147,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera) && camera.factor > 0)
             {
                 camera.useScreenMove = true;
-                camera.factor -= NightmarePlanteraDirector.SpawnSettleCameraStep;
+                camera.factor -= (1f / 20f);
                 if (camera.factor < 0)
                 {
                     camera.factor = 0;
                 }
             }
 
-            SpawnFog(ctx, NightmarePlanteraDirector.SpawnSettleFogPerFrame, 64f, 8, 26f, 0.5f, 2f);
+            SpawnFog(ctx, 6, 64f, 8, 26f, 0.5f, 2f);
         }
 
         /// <summary>出生演出用的紫灰双色浓雾（纯本地）。</summary>
@@ -180,25 +180,25 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             switch (CurrentBeat)
             {
                 case Beat.Absorb:
-                    if (Timer > 2 && Timer % NightmarePlanteraDirector.SpawnEnergyInterval == 0)
+                    if (Timer > 2 && Timer % 8 == 0)
                     {
-                        SpawnEnergyRing(ctx, NightmarePlanteraDirector.SpawnEnergyMinDistance, NightmarePlanteraDirector.SpawnEnergyMaxDistance);
+                        SpawnEnergyRing(ctx, 400, 600);
                     }
 
                     break;
 
                 case Beat.Form:
-                    if (Timer < NightmarePlanteraDirector.SpawnFormFogFrames)
+                    if (Timer < 60)
                     {
-                        if (Timer % NightmarePlanteraDirector.SpawnFormEnergyInterval == 0)
+                        if (Timer % 15 == 0)
                         {
-                            SpawnEnergyRing(ctx, NightmarePlanteraDirector.SpawnFormEnergyMinDistance, NightmarePlanteraDirector.SpawnFormEnergyMaxDistance);
+                            SpawnEnergyRing(ctx, 200, 300);
                         }
 
                         break;
                     }
 
-                    if (Timer > NightmarePlanteraDirector.SpawnFormFrames)
+                    if (Timer > 200)
                     {
                         Burst(ctx);
                         SwitchBeat(ctx, (int)Beat.Settle);
@@ -207,7 +207,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     break;
 
                 default:
-                    if (Timer > NightmarePlanteraDirector.SpawnSettleFrames)
+                    if (Timer > 20)
                     {
                         if (!Main.dedServ && Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera))
                         {
@@ -227,7 +227,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
             float angle = Main.rand.NextFloat(MathHelper.TwoPi);
-            int howMany = Main.rand.Next(NightmarePlanteraDirector.SpawnEnergyMaxCount);
+            int howMany = Main.rand.Next(6);
             for (int i = 0; i < howMany; i++)
             {
                 float distance = Main.rand.Next(minDistance, maxDistance);
@@ -243,25 +243,25 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Helper.PlayPitched(CoraliteSoundID.BigBOOM_Item62, npc.Center, pitch: -0.5f);
 
             float angle = Main.rand.NextFloat(6.282f);
-            for (int i = 0; i < NightmarePlanteraDirector.SpawnBurstMainCount; i++)
+            for (int i = 0; i < 3; i++)
             {
                 npc.NewProjectileDirectInAI_Server<NightmareBurst>(npc.Center,
-                    angle.ToRotationVector2() * NightmarePlanteraDirector.SpawnBurstMainSpeed, 1, 1, -1, angle);
-                angle += MathHelper.TwoPi / NightmarePlanteraDirector.SpawnBurstMainCount;
+                    angle.ToRotationVector2() * 48f, 1, 1, -1, angle);
+                angle += MathHelper.TwoPi / 3;
             }
 
-            for (int i = 0; i < NightmarePlanteraDirector.SpawnBurstExtraCount; i++)
+            for (int i = 0; i < 12; i++)
             {
                 float tor = Main.rand.NextFloat(6.282f);
                 npc.NewProjectileDirectInAI_Server<NightmareBurst>(npc.Center,
-                    tor.ToRotationVector2() * Main.rand.Next(NightmarePlanteraDirector.SpawnBurstExtraSpeedMin, NightmarePlanteraDirector.SpawnBurstExtraSpeedMax),
+                    tor.ToRotationVector2() * Main.rand.Next(10, 20),
                     1, 1, -1, tor);
             }
 
             if (!Main.dedServ && Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera))
             {
                 camera.useShake = true;
-                camera.shakeLevel = NightmarePlanteraDirector.SpawnShakeLevel;
+                camera.shakeLevel = 5f;
                 camera.ShakeVec2 = Helper.NextVec2Dir();
             }
 

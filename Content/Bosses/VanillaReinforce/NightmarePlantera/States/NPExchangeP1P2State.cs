@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.exchange_P1_P2;
 
-        protected override int TimeoutFrames => NightmarePlanteraDirector.CinematicTimeoutFrames;
+        protected override int TimeoutFrames => (60 * 60);
 
         private Beat CurrentBeat => (Beat)BeatIndex;
 
@@ -60,17 +60,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     ChargeBeat(ctx);
                     // 旧代码这里只 State++ 不清 Timer，第一次炸开的长度是“到第 140 帧”而不是“140 帧”；
                     // 换拍必须保留这个共享计时，否则这一段会凭空长一倍（Phase.Exchange_P1_P2.cs:47-64）。
-                    if (Timer > NightmarePlanteraDirector.ExchangeChargeFrames)
+                    if (Timer > 80)
                     {
                         BeatIndex = (int)Beat.Burst1;
-                        ctx.MarkDecision();
+                        ctx.NetUpdate();
                         FirstBurst(ctx);
                     }
 
                     break;
                 case Beat.Burst1:
                     Burst1Beat(ctx);
-                    if (Timer > NightmarePlanteraDirector.ExchangeBurst1Frames)
+                    if (Timer > 140)
                     {
                         SwitchBeat(ctx, (int)Beat.Burst2);
                         SecondBurst(ctx);
@@ -79,7 +79,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     break;
                 case Beat.Burst2:
                     Burst2Beat(ctx);
-                    if (Timer > NightmarePlanteraDirector.ExchangeBurst2Frames)
+                    if (Timer > 100)
                     {
                         SwitchBeat(ctx, (int)Beat.Title);
                         OpenTitle(ctx);
@@ -94,7 +94,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         private static void ChargeBeat(NightmarePlanteraContext ctx)
         {
-            ctx.DeclareDamp(NightmarePlanteraDirector.ExchangeDamp);
+            ctx.DeclareDamp(0.9f);
 
             if (Main.dedServ || !Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera) || camera.factor >= 1)
             {
@@ -102,7 +102,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             camera.useScreenMove = true;
-            camera.factor += NightmarePlanteraDirector.ExchangeCameraStep;
+            camera.factor += 0.02f;
             if (camera.factor > 1)
             {
                 camera.factor = 1;
@@ -126,7 +126,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 dir * Main.rand.NextFloat(2f, 4f), Scale: Main.rand.NextFloat(1f, 2f));
             dust.noGravity = true;
 
-            if (Timer % NightmarePlanteraDirector.ExchangeDustInterval != 0)
+            if (Timer % 3 != 0)
             {
                 return;
             }
@@ -151,12 +151,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 return;
             }
 
-            if (Timer % NightmarePlanteraDirector.ExchangeSoundInterval == 0)
+            if (Timer % 8 == 0)
             {
                 Helper.PlayPitched(CoraliteSoundID.FireBallExplosion_Item74, ctx.Npc.Center, volumeAdjust: -0.4f, pitchAdjust: -0.4f);
             }
 
-            for (int i = 0; i < NightmarePlanteraDirector.ExchangeFogPerFrame; i++)
+            for (int i = 0; i < 3; i++)
             {
                 Color color = Main.rand.Next(0, 2) switch
                 {
@@ -175,16 +175,16 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             ctx.DeclareDamp(0f);
 
-            if (boss.nameScale < NightmarePlanteraDirector.ExchangeNameScaleMax)
+            if (boss.nameScale < 16f)
             {
-                boss.nameScale += NightmarePlanteraDirector.ExchangeNameScaleStep;
+                boss.nameScale += 1f;
             }
 
             // 淡出两端同跑：收招条件读 nameAlpha，服务器上不推进就会卡在演出里直到超时兜底。
-            if (Timer >= NightmarePlanteraDirector.ExchangeTitleFrames)
+            if (Timer >= 120)
             {
-                boss.nameAlpha -= NightmarePlanteraDirector.ExchangeNameAlphaStep;
-                if (boss.nameAlpha < NightmarePlanteraDirector.ExchangeNameAlphaEnd)
+                boss.nameAlpha -= 0.05f;
+                if (boss.nameAlpha < 0.06f)
                 {
                     boss.StopNameCard();
                 }
@@ -197,7 +197,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             if (Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera) && camera.factor > 0)
             {
-                camera.factor -= NightmarePlanteraDirector.ExchangeCameraStep;
+                camera.factor -= 0.02f;
                 if (camera.factor < 0)
                 {
                     camera.factor = 0;
@@ -205,7 +205,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 }
             }
 
-            if (Timer == NightmarePlanteraDirector.ExchangeSkyFrame && !SkyManager.Instance["NightmareSky"].IsActive())
+            if (Timer == 30 && !SkyManager.Instance["NightmareSky"].IsActive())
             {
                 SkyManager.Instance.Activate("NightmareSky");
                 ((NightmareSky)SkyManager.Instance["NightmareSky"]).color = NightmarePlantera.lightPurple;
@@ -217,8 +217,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// <summary>扭曲圈外扩到上限后自己关掉。</summary>
         private static void GrowWarp(NightmarePlantera boss)
         {
-            boss.warpScale += NightmarePlanteraDirector.ExchangeWarpStep;
-            if (boss.warpScale > NightmarePlanteraDirector.ExchangeWarpMax)
+            boss.warpScale += 0.3f;
+            if (boss.warpScale > 10f)
             {
                 boss.canDrawWarp = false;
                 boss.warpScale = 0;
@@ -230,8 +230,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             // 换拍与演出都在 SharedUpdate 里按 Timer 确定性推进（客户端也要看到爆炸与标题）；
             // 这里只剩"演出播完了 → 交给二阶段"这一个换态决定。
             if (CurrentBeat != Beat.Title
-                || Timer < NightmarePlanteraDirector.ExchangeTitleFrames
-                || ctx.Boss.nameAlpha >= NightmarePlanteraDirector.ExchangeNameAlphaEnd)
+                || Timer < 120
+                || ctx.Boss.nameAlpha >= 0.06f)
             {
                 return null;
             }
@@ -254,8 +254,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera))
             {
                 camera.useShake = true;
-                camera.shakeLevel = NightmarePlanteraDirector.ExchangeShake1;
-                camera.shakeDelay = NightmarePlanteraDirector.ExchangeShake1Delay;
+                camera.shakeLevel = 3f;
+                camera.shakeDelay = 2;
             }
 
             Helper.PlayPitched(CoraliteSoundID.BigBOOM_Item62, ctx.Npc.Center, pitch: -0.5f);
@@ -276,8 +276,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Helper.PlayPitched(CoraliteSoundID.BigBOOM_Item62, ctx.Npc.Center, pitch: -0.5f);
             if (Main.LocalPlayer.TryGetModPlayer(out NightmarePlayerCamera camera))
             {
-                camera.shakeLevel = NightmarePlanteraDirector.ExchangeShake2;
-                camera.shakeDelay = NightmarePlanteraDirector.ExchangeShake2Delay;
+                camera.shakeLevel = 8f;
+                camera.shakeDelay = 3;
                 camera.useShake = true;
             }
         }

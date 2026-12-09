@@ -1,7 +1,7 @@
 using Coralite.Content.Bosses.BabyIceDragon.Core;
 using Coralite.Content.Particles;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
 using System;
@@ -41,7 +41,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private float chargeLength;
 
         /// <summary>刹车段帧数：旧代码 76~85 共 10 帧。</summary>
-        private static int BrakeFrames => BabyIceDragonDirector.DashEndFrame - BabyIceDragonDirector.DashBrakeStart;
+        private static int BrakeFrames => 85 - 75;
 
         public override void WriteHot(BabyIceDragonContext ctx)
         {
@@ -63,7 +63,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             {
                 case Beat.Dash:
                     BabyIceDragonHorizontalDashState.UpdateDashBody(ctx, Timer, false);
-                    if (BabyIceDragonHorizontalDashState.DashShouldBrake(ctx, Timer, BabyIceDragonDirector.DoubleDashPassDistance))
+                    if (BabyIceDragonHorizontalDashState.DashShouldBrake(ctx, Timer, 180f))
                     {
                         ChangeBeat(ctx, (int)Beat.Brake);
                     }
@@ -93,7 +93,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             switch ((Beat)BeatIndex)
             {
                 case Beat.Breath:
-                    if (Timer >= BabyIceDragonDirector.DoubleBreathFireEnd)
+                    if (Timer >= 61)
                     {
                         return EnterRest(ctx, BabyIceDragonDirector.RestFramesAfterBreath());
                     }
@@ -105,7 +105,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
                     break;
                 case Beat.Charge:
-                    if (Timer > BabyIceDragonDirector.DoubleDashEndFrame)
+                    if (Timer > 55)
                     {
                         return EndAttack(ctx);
                     }
@@ -115,7 +115,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 case Beat.Brake:
                     break;
                 default:
-                    if (Timer > BabyIceDragonDirector.DashApproachTimeout)
+                    if (Timer > 400)
                     {
                         return EndAttack(ctx);
                     }
@@ -129,7 +129,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// <summary>刹车并在 10 帧后按目标方位选后手。旧 AI.DoubleDash.cs:87-105</summary>
         private void UpdateBrake(BabyIceDragonContext ctx)
         {
-            ctx.DeclareDamp(BabyIceDragonDirector.DashBrakeDamp);
+            ctx.DeclareDamp(0.93f);
             ctx.DeclareFlyingFrame(1);
 
             if (Timer <= BrakeFrames)
@@ -144,7 +144,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
             float angle = (ctx.Target.Center - npc.Center).ToRotation();
             float abs = Math.Abs(angle);
-            bool charge = abs < BabyIceDragonDirector.DoubleDashChargeAngle || abs > MathHelper.Pi - BabyIceDragonDirector.DoubleDashChargeAngle;
+            bool charge = abs < (MathHelper.Pi / 6f) || abs > MathHelper.Pi - (MathHelper.Pi / 6f);
             ChangeBeat(ctx, (int)(charge ? Beat.Charge : Beat.Breath));
         }
 
@@ -153,28 +153,28 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             ctx.DeclareFlyingFrame(1);
 
-            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) > BabyIceDragonDirector.BreathKeepDistance)
+            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) > 200f)
             {
                 ctx.FaceTarget();
-                ctx.DeclareHoverY(BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathDeadZoneY,
+                ctx.DeclareHoverY(BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathHoverY, 50f,
                     BabyIceDragonDirector.BreathFollowSpeed, BabyIceDragonDirector.BreathFollowAccel, BabyIceDragonDirector.BreathFollowTurn,
                     BabyIceDragonDirector.BreathApproachDamp);
-                ctx.DeclareApproachX(BabyIceDragonDirector.BreathFollowDeadZoneX, BabyIceDragonDirector.BreathFollowSpeed,
+                ctx.DeclareApproachX(160f, BabyIceDragonDirector.BreathFollowSpeed,
                     BabyIceDragonDirector.BreathFollowAccel, BabyIceDragonDirector.BreathFollowTurn,
-                    BabyIceDragonDirector.BreathApproachDamp, BabyIceDragonDirector.BreathApproachIdleDampX);
+                    BabyIceDragonDirector.BreathApproachDamp, 0.98f);
             }
             else
             {
                 ctx.DeclareKeep();
             }
 
-            if (CueDue(BabyIceDragonDirector.BreathChargeCueFrame))
+            if (CueDue(10))
             {
                 ChargeCue(ctx);
             }
 
-            if (Timer >= BabyIceDragonDirector.BreathFireStart && Timer < BabyIceDragonDirector.DoubleBreathFireEnd
-                && Timer % BabyIceDragonDirector.DoubleBreathFireInterval == 0 && !Main.dedServ)
+            if (Timer >= BabyIceDragonDirector.BreathFireStart && Timer < 61
+                && Timer % 10 == 0 && !Main.dedServ)
             {
                 SoundEngine.PlaySound(SoundID.DD2_BetsyFlameBreath, ctx.Npc.Center);
             }
@@ -183,8 +183,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// <summary>每 10 帧两发吐息、每 15 帧一枚冰锥，都瞄向目标 ±30 px 的散布点。旧 AI.DoubleDash.cs:149-172</summary>
         private void Fire(BabyIceDragonContext ctx)
         {
-            bool breath = Timer % BabyIceDragonDirector.DoubleBreathFireInterval == 0;
-            bool icicle = Timer % BabyIceDragonDirector.DoubleBreathIcicleInterval == 0;
+            bool breath = Timer % 10 == 0;
+            bool icicle = Timer % 15 == 0;
             if (!breath && !icicle)
             {
                 return;
@@ -201,20 +201,20 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 for (int i = -1; i < 1; i++)
                 {
                     ctx.SpawnHostile<IceBreath>(npc.GetSource_FromAI(), mouth,
-                        targetDir.RotatedBy(i * BabyIceDragonDirector.DoubleBreathSpreadStep) * BabyIceDragonDirector.BreathSpeed,
-                        damage, BabyIceDragonDirector.BreathKnockback);
+                        targetDir.RotatedBy(i * 0.02f) * 10f,
+                        damage, 5f);
                 }
             }
 
             if (icicle)
             {
                 ctx.SpawnHostile<IcicleProj_Hostile>(npc.GetSource_FromAI(), mouth,
-                    targetDir.RotatedBy(Main.rand.NextFloat(-BabyIceDragonDirector.DoubleBreathIcicleSpread, BabyIceDragonDirector.DoubleBreathIcicleSpread))
-                        * BabyIceDragonDirector.DoubleBreathIcicleSpeed,
-                    damage, BabyIceDragonDirector.DoubleBreathIcicleKnockback);
+                    targetDir.RotatedBy(Main.rand.NextFloat(-0.2f, 0.2f))
+                        * 12f,
+                    damage, 8f);
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>短程锁向冲撞：首帧锁角度与冲程（冲程 = 距离 + 100，钳 120~400）→ 15 帧起冲 → 35 帧后刹车 → 55 帧收招。旧 AI.DoubleDash.cs:181-239</summary>
@@ -223,31 +223,31 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             NPC npc = ctx.Npc;
             ctx.DeclareKeep();
 
-            if (Timer < BabyIceDragonDirector.DoubleDashLockFrames)
+            if (Timer < 2)
             {
                 ctx.FaceTarget();
                 chargeAngle = (ctx.Target.Center - npc.Center).ToRotation();
-                chargeLength = Math.Clamp(npc.Distance(ctx.Target.Center) + BabyIceDragonDirector.DoubleDashLengthBonus,
-                    BabyIceDragonDirector.DoubleDashLengthMin, BabyIceDragonDirector.DoubleDashLengthMax);
-                ctx.MarkDecision();
+                chargeLength = Math.Clamp(npc.Distance(ctx.Target.Center) + 100f,
+                    120f, 400f);
+                ctx.NetUpdate();
                 ChargeCue(ctx);
             }
 
-            if (Timer < BabyIceDragonDirector.DoubleDashLaunchFrame)
+            if (Timer < 15)
             {
                 ctx.DeclareFlyingFrame();
                 return;
             }
 
-            if (Timer == BabyIceDragonDirector.DoubleDashLaunchFrame)
+            if (Timer == 15)
             {
-                npc.velocity = chargeAngle.ToRotationVector2() * chargeLength / BabyIceDragonDirector.DoubleDashLengthToSpeed;
+                npc.velocity = chargeAngle.ToRotationVector2() * chargeLength / 20f;
                 ctx.DeclareDirect();
                 ctx.DrawShadows = true;
                 return;
             }
 
-            if (Timer < BabyIceDragonDirector.DoubleDashFlightEnd)
+            if (Timer < 35)
             {
                 ctx.DrawShadows = true;
                 ctx.DeclareFlyingFrame(1);
@@ -255,26 +255,26 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            if (Timer > BabyIceDragonDirector.DoubleDashFlightEnd)
+            if (Timer > 35)
             {
                 ctx.DeclareFlyingFrame();
-                ctx.DeclareDamp(BabyIceDragonDirector.DoubleDashBrakeDamp);
+                ctx.DeclareDamp(0.97f);
             }
         }
 
         /// <summary>冲撞速度线（纯本地）。旧 AI.DoubleDash.cs:218-220</summary>
         private void SpeedLines(BabyIceDragonContext ctx)
         {
-            if (Main.dedServ || Timer % BabyIceDragonDirector.SpeedLineInterval != 0)
+            if (Main.dedServ || Timer % 2 != 0)
             {
                 return;
             }
 
             NPC npc = ctx.Npc;
-            PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.SpeedLineSpread, BabyIceDragonDirector.SpeedLineSpread),
-                -npc.velocity * Main.rand.NextFloat(BabyIceDragonDirector.SpeedLineSpeedMin, BabyIceDragonDirector.SpeedLineSpeedMax),
+            PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2Circular(32f, 32f),
+                -npc.velocity * Main.rand.NextFloat(0.2f, 0.5f),
                 CoraliteContent.ParticleType<SpeedLine>(), Coralite.IcicleCyan,
-                Main.rand.NextFloat(BabyIceDragonDirector.SpeedLineScaleMin, BabyIceDragonDirector.SpeedLineScaleMax));
+                Main.rand.NextFloat(0.1f, 0.4f));
         }
     }
 }

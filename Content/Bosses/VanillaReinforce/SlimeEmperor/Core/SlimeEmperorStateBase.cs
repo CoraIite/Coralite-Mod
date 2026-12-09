@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -23,7 +23,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         public override int StateId => (int)StateIndex;
 
         /// <summary>超时兜底帧数；演出态可覆盖。</summary>
-        protected virtual int TimeoutFrames => SlimeEmperorDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 900;
 
         /// <summary>
         /// 入场拍的计时修正。基座在招式体之前自增 Timer，招式体首帧读到 1；
@@ -175,8 +175,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         /// <summary>弹幕出生位：本体中心附近 (宽/3, 高/3) 的随机抖动。沿用旧值 AI.GelShoot.cs:33</summary>
         protected static Vector2 ProjSpawnPos(SlimeEmperorContext ctx)
             => ctx.Npc.Center + Main.rand.NextVector2Circular(
-                ctx.Npc.width / SlimeEmperorDirector.ProjSpawnJitterDiv,
-                ctx.Npc.height / SlimeEmperorDirector.ProjSpawnJitterDiv);
+                ctx.Npc.width / 3,
+                ctx.Npc.height / 3);
 
         /// <summary>
         /// 向上喷一组弹幕（以 −Y 为基准对称散角，速度固定）；仅权威端。
@@ -208,7 +208,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
             {
                 Point pos = center.ToPoint();
                 pos.X += Main.rand.Next(-boss.width, boss.width);
-                pos.Y += Main.rand.Next(-SlimeEmperorDirector.BallScatterOffsetY, SlimeEmperorDirector.BallScatterOffsetY);
+                pos.Y += Main.rand.Next(-32, 32);
                 NPC ball = NPC.NewNPCDirect(boss.GetSource_FromAI(), pos.X, pos.Y, ModContent.NPCType<ElasticGelBall>());
                 ball.velocity = velocity();
                 ball.netUpdate = true;
@@ -238,13 +238,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
             }
 
             NPC npc = ctx.Npc;
-            float width = SlimeEmperorDirector.TeleportChargeWidth - (factor * SlimeEmperorDirector.TeleportChargeShrink);
-            for (int i = 0; i < SlimeEmperorDirector.TeleportChargeDustCount; i++)
+            float width = 80f - (factor * 60f);
+            for (int i = 0; i < 6; i++)
             {
                 Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(width, width), DustID.Teleporter,
-                    -npc.velocity * Main.rand.NextFloat(SlimeEmperorDirector.TeleportChargeDustSpeedMin, SlimeEmperorDirector.TeleportChargeDustSpeedMax),
+                    -npc.velocity * Main.rand.NextFloat(0.2f, 0.4f),
                     newColor: Coralite.MagicCrystalPink,
-                    Scale: Main.rand.NextFloat(SlimeEmperorDirector.TeleportDustScaleMin, SlimeEmperorDirector.TeleportDustScaleMax));
+                    Scale: Main.rand.NextFloat(1f, 1.5f));
                 dust.noGravity = true;
             }
         }
@@ -261,28 +261,28 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
             float length = (from - npc.Center).Length();
             Vector2 dir = (npc.Center - from).SafeNormalize(Vector2.Zero);
 
-            for (int i = 0; i < length; i += SlimeEmperorDirector.TeleportTrailStep)
+            for (int i = 0; i < length; i += 8)
             {
-                int type = Main.rand.Next(SlimeEmperorDirector.TeleportTrailTeleporterOdds) switch
+                int type = Main.rand.Next(3) switch
                 {
                     0 => DustID.Teleporter,
                     _ => DustID.TintableDust
                 };
-                Dust dust = Dust.NewDustPerfect(from + (dir * i) + Main.rand.NextVector2Circular(SlimeEmperorDirector.TeleportTrailScatter, SlimeEmperorDirector.TeleportTrailScatter),
-                    type, dir * Main.rand.NextFloat(SlimeEmperorDirector.TeleportTrailSpeedMin, SlimeEmperorDirector.TeleportTrailSpeedMax),
+                Dust dust = Dust.NewDustPerfect(from + (dir * i) + Main.rand.NextVector2Circular(48f, 48f),
+                    type, dir * Main.rand.NextFloat(0.2f, 3f),
                     SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor,
-                    Main.rand.NextFloat(SlimeEmperorDirector.TeleportTrailScaleMin, SlimeEmperorDirector.TeleportTrailScaleMax));
+                    Main.rand.NextFloat(1.5f, 2f));
                 dust.noGravity = true;
             }
 
-            for (int i = 0; i < SlimeEmperorDirector.TeleportRingDustCount; i++)
+            for (int i = 0; i < 24; i++)
             {
-                Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(SlimeEmperorDirector.TeleportRingScatter, SlimeEmperorDirector.TeleportRingScatter),
+                Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(80f, 80f),
                     DustID.Teleporter,
-                    (i * (MathHelper.TwoPi / SlimeEmperorDirector.TeleportRingDustCount)).ToRotationVector2()
-                        * Main.rand.NextFloat(SlimeEmperorDirector.TeleportRingSpeedMin, SlimeEmperorDirector.TeleportRingSpeedMax),
+                    (i * (MathHelper.TwoPi / 24)).ToRotationVector2()
+                        * Main.rand.NextFloat(6f, 8f),
                     newColor: Coralite.MagicCrystalPink,
-                    Scale: Main.rand.NextFloat(SlimeEmperorDirector.TeleportDustScaleMin, SlimeEmperorDirector.TeleportDustScaleMax));
+                    Scale: Main.rand.NextFloat(1f, 1.5f));
                 dust.noGravity = true;
             }
         }
@@ -296,15 +296,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
             }
 
             NPC npc = ctx.Npc;
-            int width = (int)(npc.width * ctx.Scale.X * SlimeEmperorDirector.SplitDustBoxScale);
-            int height = (int)(npc.height * ctx.Scale.Y * SlimeEmperorDirector.SplitDustBoxScale);
-            for (int i = 0; i < SlimeEmperorDirector.SplitDustCount; i++)
+            int width = (int)(npc.width * ctx.Scale.X * 0.7f);
+            int height = (int)(npc.height * ctx.Scale.Y * 0.7f);
+            for (int i = 0; i < 6; i++)
             {
                 Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(width, height), DustID.TintableDust,
-                    Helper.NextVec2Dir(SlimeEmperorDirector.SplitDustSpeedMin, SlimeEmperorDirector.SplitDustSpeedMax),
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.SplitDustScale);
+                    Helper.NextVec2Dir(0.2f, 1f),
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 2f);
                 dust.noGravity = true;
-                dust.velocity *= SlimeEmperorDirector.SplitDustSlow;
+                dust.velocity *= 0.5f;
             }
         }
 
@@ -316,7 +316,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         protected static void CrownShrinkStep(SlimeEmperorContext ctx)
         {
             NPC npc = ctx.Npc;
-            ctx.DeclareDamp(SlimeEmperorDirector.CrownShrinkDamp);
+            ctx.DeclareDamp(0.96f);
             ctx.Boss.PinCrownToBody();
             SpawnSplitGelDust(ctx);
             AdvanceRollingFrame(npc);
@@ -326,14 +326,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         protected static void AdvanceRollingFrame(NPC npc)
         {
             npc.frameCounter++;
-            if (npc.frameCounter <= SlimeEmperorDirector.JumpFrameInterval)
+            if (npc.frameCounter <= 4)
             {
                 return;
             }
 
             npc.frameCounter = 0;
             npc.frame.Y++;
-            if (npc.frame.Y > SlimeEmperorDirector.CrownShrinkFrameMax)
+            if (npc.frame.Y > 3)
             {
                 npc.frame.Y = 0;
             }
@@ -355,10 +355,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
             CrownShrinkStep(ctx);
 
             float axis = SlimeEmperorDirector.CrownShrinkDoneByY[beat] ? ctx.Scale.Y : ctx.Scale.X;
-            bool done = axis < SlimeEmperorDirector.CrownShrinkDone[beat] || timer > SlimeEmperorDirector.CrownShrinkBeatTimeout;
+            bool done = axis < SlimeEmperorDirector.CrownShrinkDone[beat] || timer > 20;
 
             Vector2 target = SlimeEmperorDirector.CrownShrinkTargets[beat];
-            ctx.ScaleTo(target.X, target.Y, SlimeEmperorDirector.CrownShrinkLerp);
+            ctx.ScaleTo(target.X, target.Y, 0.1f);
 
             if (!done)
             {

@@ -1,7 +1,9 @@
 ﻿using Coralite.Content.WorldGeneration;
 using Terraria;
+using Terraria.Chat;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 
 namespace Coralite.Content.Bosses.BabyIceDragon
 {
@@ -27,7 +29,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             recheck -= Main.desiredWorldEventsUpdateRate;
             if (recheck < 0)
                 recheck = 0;
-
+            //TrySpawning(1, 1);
             if (delay == 0 && recheck == 0)
             {
                 recheck = recheckStart;
@@ -53,7 +55,14 @@ namespace Coralite.Content.Bosses.BabyIceDragon
         public static void TrySpawning(int x, int y)
         {
             if (CheckEgg(x, y) && !WorldGen.PlayerLOS(x - 6, y) && !WorldGen.PlayerLOS(x + 6, y))
+            {
+                if (Main.netMode == NetmodeID.SinglePlayer)
+                    Main.NewText(Language.GetTextValue(IceDragonEgg.SpawnText.Key), Coralite.IcicleCyan);
+                else if (VaultUtils.isServer)
+                    ChatHelper.BroadcastChatMessage(NetworkText.FromKey(IceDragonEgg.SpawnText.Key), Coralite.IcicleCyan);
+
                 NPC.NewNPC(new EntitySource_WorldEvent(), (x * 16) + 8, ((y - 4) * 16) - 8, ModContent.NPCType<IceDragonEgg>());
+            }
         }
 
         private static bool CheckEgg(int x, int y)

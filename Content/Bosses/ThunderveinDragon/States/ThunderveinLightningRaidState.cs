@@ -32,6 +32,25 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             BigDash = 3,
         }
 
+        /// <summary>乱窜单段 P1 12 / P2 14 帧，三段共 3×t−2 帧；长冲 25 帧。沿用旧值 AI.LightningRaid.cs:14-15,213-214,118</summary>
+        private static int RaidZigFrames(int phase) => phase == 1 ? 12 : 14;
+
+        /// <summary>乱窜弹幕伤害 20/30/70（ai2 55）；长冲 P1 50/60/120、P2 60/70/140（ai2 75）。沿用旧值 AI.LightningRaid.cs:74,152,349</summary>
+        private static int RaidZigDamage() => Helper.GetProjDamage(20, 30, 70);
+
+        private static int RaidBigDamage(int phase) => phase == 1 ? Helper.GetProjDamage(50, 60, 120) : Helper.GetProjDamage(60, 70, 140);
+
+        /// <summary>
+        /// 向后扇翅时长：旧代码从 frame.Y=4 起每 8 帧（P2 6 帧）推进一帧，超过第 7 帧起跳，即 4×8 = 32 / 4×6 = 24 帧。
+        /// 改为按 Timer 判定（客户端可重建），翅膀帧仍按同一节奏推进。AI.LightningRaid.cs:143-148,340-345
+        /// </summary>
+        private static int RaidFlapFrames(int phase) => phase == 1 ? 32 : 24;
+
+        private static int RaidFlapFrameTicks(int phase) => phase == 1 ? 8 : 6;
+
+        /// <summary>长冲后后摇 P1 40 / P2 35 帧，FTW 15。沿用旧值 AI.LightningRaid.cs:201-203,409-411</summary>
+        private static int RaidDelayFrames(int phase) => Main.getGoodWorld ? 15 : (phase == 1 ? 40 : 35);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         /// <summary>本帧起了一段乱窜，权威端同帧出短冲判定弹幕。</summary>
@@ -69,10 +88,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareRotationNormal();
 
             ctx.Boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out float yLength);
-            bool ready = xLength > ThunderveinDirector.RaidChaseExitX
-                && yLength < ThunderveinDirector.RaidChaseExitY
-                && Timer > ThunderveinDirector.RaidChaseMinFrames;
-            if (Timer <= ThunderveinDirector.RaidChaseFrames && !ready)
+            bool ready = xLength > 350f
+                && yLength < 250f
+                && Timer > 20;
+            if (Timer <= 180 && !ready)
             {
                 return;
             }
@@ -90,7 +109,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.ShadowScale = ThunderveinDirector.DashShadowScale;
             ctx.DeclareDirect();
 
-            int zigFrames = ThunderveinDirector.RaidZigFrames(ctx.Phase);
+            int zigFrames = RaidZigFrames(ctx.Phase);
             if (T == 0 || T % zigFrames == 0)
             {
                 npc.TargetClosest();
@@ -99,14 +118,14 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 float targetRot = (ctx.Target.Center - npc.Center).ToRotation();
                 // 偏角无条件抽取（两端 RNG 同序推进），只有 700 px 内才真正应用
                 float offset = T == 0
-                    ? ctx.AttackRandSign() * ctx.AttackRandFloat(ThunderveinDirector.RaidZigFirstOffsetMin, ThunderveinDirector.RaidZigFirstOffsetMax)
-                    : (T / zigFrames > 1 ? -1 : 1) * ctx.AttackRandFloat(ThunderveinDirector.RaidZigOffsetMin, ThunderveinDirector.RaidZigOffsetMax);
-                if (ctx.TargetDistance < ThunderveinDirector.RaidZigOffsetDistance)
+                    ? ctx.AttackRandSign() * ctx.AttackRandFloat(0.9f, 1.1f)
+                    : (T / zigFrames > 1 ? -1 : 1) * ctx.AttackRandFloat(0.6f, 1.1f);
+                if (ctx.TargetDistance < 700f)
                 {
                     targetRot += offset;
                 }
 
-                npc.velocity = targetRot.ToRotationVector2() * (T == 0 ? ThunderveinDirector.RaidZigFirstSpeed : ThunderveinDirector.RaidZigSpeed);
+                npc.velocity = targetRot.ToRotationVector2() * (T == 0 ? 35f : 30f);
                 npc.rotation = npc.velocity.ToRotation();
                 npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
 
@@ -118,7 +137,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             ctx.Boss.UpdateAllOldCaches();
 
-            if (Timer <= (zigFrames * ThunderveinDirector.RaidZigCount) - ThunderveinDirector.RaidZigEndEarly)
+            if (Timer <= (zigFrames * 3) - 2)
             {
                 return;
             }
@@ -143,25 +162,25 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.CurrentSurrounding = true;
             ctx.ShadowScale = ThunderveinDirector.DashShadowScale;
             npc.QuickSetDirection();
-            ctx.DeclareRotationNormal(ThunderveinDirector.RaidWindupRotRate);
+            ctx.DeclareRotationNormal(0.2f);
 
-            if (npc.velocity.Length() < ThunderveinDirector.RaidWindupBackSpeed)
+            if (npc.velocity.Length() < 8f)
             {
-                npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ThunderveinDirector.RaidWindupBackAccel;
+                npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * 0.65f;
             }
 
             ctx.DeclareDirect();
             ctx.Boss.UpdateAllOldCaches();
-            npc.frame.Y = Math.Min(4 + (Timer / ThunderveinDirector.RaidFlapFrameTicks(ctx.Phase)), 7);
+            npc.frame.Y = Math.Min(4 + (Timer / RaidFlapFrameTicks(ctx.Phase)), 7);
 
-            if (Timer < ThunderveinDirector.RaidFlapFrames(ctx.Phase))
+            if (Timer < RaidFlapFrames(ctx.Phase))
             {
                 return;
             }
 
             ctx.Boss.DashFrame();
             Vector2 dir = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero);
-            npc.velocity = dir * ThunderveinDirector.RaidBigDashSpeed;
+            npc.velocity = dir * 40f;
             npc.rotation = npc.velocity.ToRotation();
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
             bigDashThisFrame = true;
@@ -177,10 +196,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
 
             SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, ctx.Npc.Center);
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.RaidSkyLight,
-                ThunderveinDirector.RaidBigDashFrames - ThunderveinDirector.RaidSkyLightFadeOffset, ThunderveinDirector.RaidSkyLightExchange);
-            Shake(ctx, dir * ThunderveinDirector.RaidShakeDirScale, ThunderveinDirector.RaidShakeStrength,
-                ThunderveinDirector.RaidShakeVibration, ThunderveinDirector.RaidShakeFrames);
+            ThunderveinDragon.SetBackgroundLight(0.4f,
+                ThunderveinDirector.RaidBigDashFrames - 3, 8);
+            Shake(ctx, dir * 2.3f, 14,
+                5f, 20);
         }
 
         /// <summary>长冲 25 帧 → 刹车 → 后摇。旧 :178-207 / :375-415</summary>
@@ -208,9 +227,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            ctx.DeclareDamp(ThunderveinDirector.RaidBrakeDamp);
+            ctx.DeclareDamp(0.8f);
             ctx.Boss.FlyingFrame();
-            if (Math.Abs(npc.velocity.X) < ThunderveinDirector.RaidBrakeStopX)
+            if (Math.Abs(npc.velocity.X) < 2f)
             {
                 npc.QuickSetDirection();
                 npc.rotation = LevelRotation(npc);
@@ -232,33 +251,33 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             if (zigThisFrame)
             {
                 zigThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 int type = ctx.Phase == 1 ? ModContent.ProjectileType<LightningDash>() : ModContent.ProjectileType<StrongLightningDash>();
-                npc.NewProjectileDirectInAI(npc.Center, Vector2.Zero, type, ThunderveinDirector.RaidZigDamage(), 0,
-                    -1, ThunderveinDirector.RaidZigFrames(ctx.Phase), npc.whoAmI, ThunderveinDirector.RaidZigProjAi2);
+                npc.NewProjectileDirectInAI(npc.Center, Vector2.Zero, type, RaidZigDamage(), 0,
+                    -1, RaidZigFrames(ctx.Phase), npc.whoAmI, 55f);
             }
 
             if (bigDashThisFrame)
             {
                 bigDashThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 int type = ctx.Phase == 1 ? ModContent.ProjectileType<LightningDash>() : ModContent.ProjectileType<StrongLightningDash>();
                 // 一阶段长冲的 owner 是目标玩家，二阶段是 -1（沿用旧值 AI.LightningRaid.cs:155-156 / :352-353）
-                npc.NewProjectileDirectInAI(npc.Center, Vector2.Zero, type, ThunderveinDirector.RaidBigDamage(ctx.Phase), 0,
-                    ctx.Phase == 1 ? npc.target : -1, ThunderveinDirector.RaidBigDashFrames, npc.whoAmI, ThunderveinDirector.RaidBigProjAi2);
+                npc.NewProjectileDirectInAI(npc.Center, Vector2.Zero, type, RaidBigDamage(ctx.Phase), 0,
+                    ctx.Phase == 1 ? npc.target : -1, ThunderveinDirector.RaidBigDashFrames, npc.whoAmI, 75f);
             }
 
             // 二阶段长冲途中每 9 帧留一颗交错电球
             if (ctx.Phase != 1 && CurrentBeat == Beat.BigDash && T < ThunderveinDirector.RaidBigDashFrames
-                && T % ThunderveinDirector.RaidTrailBallInterval == 0)
+                && T % 9 == 0)
             {
                 npc.NewProjectileDirectInAI<StrongerCrossLightingBall>(npc.Center, Vector2.Zero,
-                    ThunderveinDirector.RaidBigDamage(ctx.Phase), 0, -1, npc.whoAmI,
-                    npc.rotation + MathHelper.PiOver4 + (T / ThunderveinDirector.RaidTrailBallAngleDivisor * MathHelper.PiOver2)
-                        + ThunderveinDirector.RaidTrailBallAngleEpsilon);
+                    RaidBigDamage(ctx.Phase), 0, -1, npc.whoAmI,
+                    npc.rotation + MathHelper.PiOver4 + (T / 20f * MathHelper.PiOver2)
+                        + 0.001f);
             }
 
-            if (CurrentBeat == Beat.BigDash && Timer > ThunderveinDirector.RaidBigDashFrames + ThunderveinDirector.RaidDelayFrames(ctx.Phase))
+            if (CurrentBeat == Beat.BigDash && Timer > ThunderveinDirector.RaidBigDashFrames + RaidDelayFrames(ctx.Phase))
             {
                 return EndAttack(ctx);
             }

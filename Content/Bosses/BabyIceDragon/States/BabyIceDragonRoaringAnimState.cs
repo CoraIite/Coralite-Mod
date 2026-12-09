@@ -15,26 +15,26 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
-            ctx.DeclareDamp(BabyIceDragonDirector.RoarAnimDamp);
+            ctx.DeclareDamp(0.98f);
 
-            if (Timer == BabyIceDragonDirector.RoarAnimStopFrame)
+            if (Timer == 20)
             {
                 ctx.SetFrameY(BabyIceDragonDirector.SpawnFrameY);
                 ctx.Npc.velocity = Vector2.Zero;
                 ctx.DeclareDirect();
             }
 
-            if (Timer < BabyIceDragonDirector.RoarAnimRoarFrame)
+            if (Timer < 40)
             {
                 return;
             }
 
-            if (CueDue(BabyIceDragonDirector.RoarAnimRoarFrame))
+            if (CueDue(40))
             {
                 RoarCue(ctx);
             }
 
-            if (Timer < BabyIceDragonDirector.RoarAnimEndFrame)
+            if (Timer < 80)
             {
                 RoarParticles(ctx);
             }
@@ -42,7 +42,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
 
         protected override IVaultState<BabyIceDragonContext> AuthorityUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
-            if (Timer >= BabyIceDragonDirector.RoarAnimEndFrame)
+            if (Timer >= 80)
             {
                 return EndAttack(ctx);
             }

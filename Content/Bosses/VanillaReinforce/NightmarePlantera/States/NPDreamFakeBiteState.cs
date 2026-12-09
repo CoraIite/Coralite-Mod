@@ -29,6 +29,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Orbit,
         }
 
+        /// <summary>二阶段荆棘刺 / 尖刺类弹幕的伤害档位。沿用旧值 Phase.P2_Dream.cs:457 等</summary>
+        private static int P2SpikeDamage() => Helper.ScaleValueForDiffMode(30, 20, 15, 15);
+
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.fakeBite;
 
         private Beat CurrentBeat => (Beat)BeatIndex;
@@ -58,9 +61,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 {
                     npc.NewProjectileInAI_Server<NightmareBite>(npc.Center, Vector2.Zero,
                         NightmarePlanteraDirector.P2BiteDamage(), 4,
-                        ai0: NightmarePlanteraDirector.P2FakeBiteAi0, ai1: NightmarePlanteraDirector.P2FakeBiteAi1,
+                        ai0: 4f, ai1: 65f,
                         ai2: ctx.Boss.ZenithProjSeed());
-                    ctx.MarkDecision();
+                    ctx.NetUpdate();
                 },
                 postTeleport: () => npc.rotation = (TargetOrSparkle(ctx) - npc.Center).ToRotation()))
             {
@@ -74,20 +77,20 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
 
-            if (Timer == NightmarePlanteraDirector.P2FakeBiteSoundFrame && !Main.dedServ)
+            if (Timer == 10 && !Main.dedServ)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.DeathCalling_Item103, npc.Center);
             }
 
-            if (Timer < NightmarePlanteraDirector.P2FakeBiteSpeedLineFrames
-                && Timer % NightmarePlanteraDirector.P2FakeBiteSpeedLineInterval == 0)
+            if (Timer < 50
+                && Timer % 3 == 0)
             {
                 SpeedLines(ctx);
             }
 
             LungeToSparkleOrTarget(ctx);
 
-            if (Timer <= NightmarePlanteraDirector.P2FakeBiteBodyFrames)
+            if (Timer <= 65)
             {
                 return;
             }
@@ -110,8 +113,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 };
 
                 PRTLoader.NewParticle(ctx.Npc.Center + Main.rand.NextVector2Circular(32, 32),
-                    (ctx.Npc.rotation + (i * NightmarePlanteraDirector.P2SpeedLineSideAngle)).ToRotationVector2()
-                        * boss.NextAttackFloat(NightmarePlanteraDirector.P2SpeedLineSpeedMin, NightmarePlanteraDirector.P2SpeedLineSpeedMax),
+                    (ctx.Npc.rotation + (i * 2.6f)).ToRotationVector2()
+                        * boss.NextAttackFloat(12f, 24f),
                     CoraliteContent.ParticleType<SpeedLine>(), c, boss.NextAttackFloat(0.3f, 0.5f));
             }
         }
@@ -121,19 +124,19 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
             NightmarePlantera boss = ctx.Boss;
-            int damage = NightmarePlanteraDirector.P2SpikeDamage();
+            int damage = P2SpikeDamage();
             float baseAngle = ctx.ShootCount;
 
             npc.NewProjectileInAI_Server<VineSpike>(npc.Center,
-                (baseAngle + NightmarePlanteraDirector.P2FakeBiteSpikeSideAngle).ToRotationVector2(), damage, 8, npc.target,
-                boss.ZenithProjSeed0(), baseAngle + NightmarePlanteraDirector.P2FakeBiteSpikeAngle,
-                NightmarePlanteraDirector.P2FakeBiteSpikeTimeA);
+                (baseAngle + 2f).ToRotationVector2(), damage, 8, npc.target,
+                boss.ZenithProjSeed0(), baseAngle + 0.9f,
+                35);
             npc.NewProjectileInAI_Server<VineSpike>(npc.Center,
-                (baseAngle - NightmarePlanteraDirector.P2FakeBiteSpikeSideAngle).ToRotationVector2(), damage, 8, npc.target,
-                boss.ZenithProjSeed0(), baseAngle - NightmarePlanteraDirector.P2FakeBiteSpikeAngle,
-                NightmarePlanteraDirector.P2FakeBiteSpikeTimeB);
+                (baseAngle - 2f).ToRotationVector2(), damage, 8, npc.target,
+                boss.ZenithProjSeed0(), baseAngle - 0.9f,
+                65);
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>收招绕行：半径 450 的半圆锚点 + 正弦摆动，把本体带离玩家，给刺留出表演空间。</summary>
@@ -142,14 +145,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             ctx.Boss.DoRotation(0.3f);
 
             float angle = ctx.ShootCount
-                + (MathHelper.PiOver4 / 4 * MathF.Sin(Timer * NightmarePlanteraDirector.P2FakeBiteOrbitWave));
-            ctx.DeclareApproach(ctx.TargetCenter + (angle.ToRotationVector2() * NightmarePlanteraDirector.P2FakeBiteOrbitRadius),
-                NightmarePlanteraDirector.P2FakeBiteOrbitTurn, NightmarePlanteraDirector.P2FakeBiteOrbitMaxSpeed,
-                NightmarePlanteraDirector.P2FakeBiteOrbitBlend, NightmarePlanteraDirector.P2FakeBiteOrbitSpeedRange);
+                + (MathHelper.PiOver4 / 4 * MathF.Sin(Timer * 0.0314f));
+            ctx.DeclareApproach(ctx.TargetCenter + (angle.ToRotationVector2() * 450f),
+                0.5f, 56f,
+                0.15f, 400f);
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Orbit && Timer > NightmarePlanteraDirector.P2FakeBiteOrbitFrames
+            => CurrentBeat == Beat.Orbit && Timer > 80
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

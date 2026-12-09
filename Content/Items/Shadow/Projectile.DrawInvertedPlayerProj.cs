@@ -8,6 +8,7 @@ using static Terraria.ModLoader.ModContent;
 
 namespace Coralite.Content.Items.Shadow
 {
+    [VaultLoaden(AssetDirectory.ShadowItems)]
     public class DrawInvertedPlayerProj : BaseHeldProj
     {
         public override string Texture => AssetDirectory.ShadowItems + "InvertedShadow";
@@ -17,6 +18,8 @@ namespace Coralite.Content.Items.Shadow
         public Player Shadow;
 
         public ref float DrawPlayerOffsetY => ref Projectile.localAI[1];
+
+        public static ATex InvertedShadowGunFlame { get; private set; }
 
         public float shadow = 0.001f;
 
@@ -36,11 +39,13 @@ namespace Coralite.Content.Items.Shadow
         public override void Initialize()
         {
             //初始化这个影子玩家
-            Shadow = new Player();
-            Shadow.hair = Owner.hair;
-            Shadow.skinColor = Owner.skinColor;
-            Shadow.skinVariant = Owner.skinVariant;
-            Shadow.Male = Owner.Male;
+            Shadow = new Player
+            {
+                hair = Owner.hair,
+                skinColor = Owner.skinColor,
+                skinVariant = Owner.skinVariant,
+                Male = Owner.Male
+            };
 
             for (int i = 0; i < 3; i++)
             {
@@ -65,10 +70,15 @@ namespace Coralite.Content.Items.Shadow
 
             Shadow.position = new Vector2(Owner.position.X + Owner.width, Owner.position.Y + (Owner.height * 2) + DrawPlayerOffsetY);
             Vector2 shadowCenter = Shadow.position - new Vector2(Shadow.width / 2, Shadow.height / 2);
-            Projectile.NewProjectile(Projectile.GetSource_FromAI(), shadowCenter, (Main.MouseWorld - shadowCenter).SafeNormalize(Vector2.UnitX) * 15f, ProjectileType<InvertedShadowBullet>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+
+            Projectile.rotation = (Main.MouseWorld - Shadow.Center-new Vector2(0,Shadow.height)).ToRotation();
+
+
+            Projectile.NewProjectileFromThis<InvertedShadowBullet>( shadowCenter, (Main.MouseWorld - shadowCenter).SafeNormalize(Vector2.UnitX) * 15f, Projectile.damage, Projectile.knockBack);
 
             //Shadow.ResetEffects();    //<--由于不明原因可能会导致闪退，原因是什么初始化海盗船失败，总之很莫名其妙所以还是别用了吧
             Shadow.ResetVisibleAccessories();
+            Shadow.PlayerFrame();
 
             Projectile.velocity *= 0;
             Projectile.rotation = (Main.MouseWorld - shadowCenter).ToRotation() + (Owner.direction > 0 ? 3.141f : 0);
@@ -76,16 +86,25 @@ namespace Coralite.Content.Items.Shadow
 
         public override void AI()
         {
+            if (++Projectile.frameCounter > 1)
+            {
+                Projectile.frame++;
+                Projectile.frameCounter = 0;
+            }
+
             //同步这个影子玩家
             Shadow.itemTime = Shadow.itemAnimation = 2;
             Shadow.direction = -Owner.direction;
-            Shadow.itemRotation = Owner.itemRotation;
             Shadow.position = new Vector2(Owner.position.X + Owner.width, Owner.position.Y + (Owner.height * 2) + DrawPlayerOffsetY);
 
+            Shadow.legFrame = Owner.legFrame;
+            Shadow.bodyFrame = Owner.bodyFrame;
+            Shadow.headFrame = Owner.headFrame;
+
             //控制透明度
-            if (Projectile.timeLeft < 19)
+            if (Projectile.timeLeft < 9)
             {
-                float factor = 1 - (Projectile.timeLeft / 18f);
+                float factor = 1 - (Projectile.timeLeft / 8f);
                 shadow = Helper.BezierEase(factor);
                 if (shadow > 1)
                     shadow = 1;
@@ -97,7 +116,6 @@ namespace Coralite.Content.Items.Shadow
             Shadow.UpdateDyes();
             //Shadow.DisplayDollUpdate();
             Shadow.UpdateSocialShadow();
-            Shadow.PlayerFrame();
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -119,7 +137,32 @@ namespace Coralite.Content.Items.Shadow
             lightColor.A = (byte)((1 - shadow) * 255);
 
             sb.Draw(mainTex, shadowCenter - Main.screenPosition - (Projectile.rotation.ToRotationVector2() * Owner.direction * 18f), mainTex.Frame(), lightColor, Projectile.rotation, mainTex.Size() / 2, 1f, effects, 0);
+
+            //绘制本体和影子的枪口焰
+            DrawGunFlame();
+
             return false;
+        }
+
+        public void DrawGunFlame()
+        {
+            if (Projectile.frame>4)
+                return;
+
+            Texture2D tex = InvertedShadowGunFlame.Value;
+
+            Rectangle frameBox = tex.Frame(2, 5, 1, Projectile.frame);
+
+            float r = Owner.itemRotation + (Owner.direction > 0 ? 0 : MathHelper.Pi);
+
+            //绘制玩家身上的
+            Main.spriteBatch.Draw(tex, Owner.MountedCenter - Main.screenPosition + r.ToRotationVector2() * 54, frameBox, Color.White, r, new Vector2(0, frameBox.Height / 2), 1, 0, 0);
+
+            frameBox = tex.Frame(2, 5, 0, Projectile.frame);
+
+            r = Projectile.rotation + (Owner.direction > 0 ? MathHelper.Pi : 0);
+            //绘制影子
+            Main.spriteBatch.Draw(tex, Shadow.position - new Vector2(Shadow.width / 2, Shadow.height / 2) - Main.screenPosition + r.ToRotationVector2() * 54, frameBox, Color.White, r, new Vector2(0, frameBox.Height / 2), 1, 0, 0);
         }
     }
 }

@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -75,11 +75,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
 
             if (!FadeTickP2(ctx,
-                () => boss.PickTargetTeleportOffset(NightmarePlanteraDirector.P2GhostTeleportMin, NightmarePlanteraDirector.P2GhostTeleportMax),
+                () => boss.PickTargetTeleportOffset(750f, 900f),
                 onTeleport: () =>
                 {
                     float targetRot = (ctx.TargetCenter - npc.Center).ToRotation() + MathHelper.PiOver4;
-                    npc.velocity = targetRot.ToRotationVector2() * NightmarePlanteraDirector.P2GhostDashSpeed;
+                    npc.velocity = targetRot.ToRotationVector2() * 36f;
                     npc.rotation = targetRot;
                 },
                 postTeleport: () => SpawnSlit(ctx)))
@@ -95,13 +95,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
 
-            if (Timer > NightmarePlanteraDirector.P2GhostDashBrakeFrame)
+            if (Timer > 8)
             {
-                ctx.DeclareDamp(NightmarePlanteraDirector.P2GhostDashDamp);
+                ctx.DeclareDamp(0.94f);
                 ctx.DeclareRotationTowardsTarget(0.3f);
             }
 
-            if (Timer <= NightmarePlanteraDirector.P2GhostDashFrames)
+            if (Timer <= 17)
             {
                 return;
             }
@@ -116,21 +116,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             StopSlit(ctx);
 
             // 第 8 段只减速不再起跳（旧 `if (SonState < 8)`），第 9 段才收招。
-            if (dashIndex > NightmarePlanteraDirector.P2GhostDashCount)
+            if (dashIndex > 8)
             {
                 SwitchBeat(ctx, (int)Beat.Recover);
                 return;
             }
 
-            if (dashIndex >= NightmarePlanteraDirector.P2GhostDashCount)
+            if (dashIndex >= 8)
             {
                 SwitchBeat(ctx, (int)Beat.Zigzag);
                 return;
             }
 
             float targetRot = (ctx.TargetCenter - npc.Center).ToRotation()
-                + ((dashIndex % 2 == 0 ? -1 : 1) * NightmarePlanteraDirector.P2GhostTurnAngle);
-            npc.velocity = targetRot.ToRotationVector2() * NightmarePlanteraDirector.P2GhostDashSpeed;
+                + ((dashIndex % 2 == 0 ? -1 : 1) * 0.45f);
+            npc.velocity = targetRot.ToRotationVector2() * 36f;
             npc.rotation = targetRot;
 
             SpawnSlit(ctx);
@@ -139,16 +139,16 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
         private void RecoverBeat(NightmarePlanteraContext ctx)
         {
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2GhostRecoverDamp);
+            ctx.DeclareDamp(0.93f);
             ctx.Boss.DoRotation(0.3f);
 
-            if (Timer == NightmarePlanteraDirector.P2GhostExplodeFrame)
+            if (Timer == 30)
             {
                 GhostSlit.Exposion();
             }
 
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2GhostCircleDistance, NightmarePlanteraDirector.P2GhostCircleSpeed,
-                NightmarePlanteraDirector.P2GhostCircleAccel, NightmarePlanteraDirector.P2GhostCircleRolling);
+            CircleMovement(ctx, Timer, 540f, 16f,
+                0.25f, 360f);
         }
 
         /// <summary>裂缝索引存在 <c>ShootCount</c> 里（旧代码的用法），客户端拿到的是 -1 直到同步包到达。</summary>
@@ -157,7 +157,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
             ctx.ShootCount = npc.NewProjectileInAI_Server<GhostSlit>(npc.Center, Vector2.Zero,
                 NightmarePlanteraDirector.P2SparkleDamage(), 0, npc.target, ai1: ctx.Boss.ZenithProjSeed());
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P2GhostRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 110
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -69,7 +69,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// <summary>本轮的落点：玩家左右两侧交替，距离 700~800。</summary>
         private Vector2 SideAnchor(NightmarePlanteraContext ctx)
             => ctx.TargetCenter + ((round % 2 * MathHelper.Pi).ToRotationVector2()
-                * ctx.Boss.NextAttackFloat(NightmarePlanteraDirector.TripleTeleportMin, NightmarePlanteraDirector.TripleTeleportMax));
+                * ctx.Boss.NextAttackFloat(700, 800));
 
         /// <summary>开一轮：定绕行方向与朝向，并在 120° 外放出另两条手臂。</summary>
         private void OpenRound(NightmarePlanteraContext ctx)
@@ -91,17 +91,17 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
             int damage = NightmarePlanteraDirector.P3BiteDamage();
 
-            for (int i = 1; i < NightmarePlanteraDirector.TripleSpikeArms; i++)
+            for (int i = 1; i < 3; i++)
             {
-                float armRot = baseRot + (i * MathHelper.TwoPi / NightmarePlanteraDirector.TripleSpikeArms);
+                float armRot = baseRot + (i * MathHelper.TwoPi / 3);
                 npc.NewProjectileInAI_Server<IllusionSpikeHell>(
                     ctx.TargetCenter + (armRot.ToRotationVector2()
-                        * ctx.Boss.NextAttackFloat(NightmarePlanteraDirector.TripleTeleportMin, NightmarePlanteraDirector.TripleTeleportMax)),
+                        * ctx.Boss.NextAttackFloat(700, 800)),
                     (armRot + (ctx.ShootCount * MathHelper.PiOver2)).ToRotationVector2(),
                     damage, 0, npc.target, armRot, ctx.ShootCount);
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>绕行 120 帧丢尖刺洞，之后 25 帧收束并瞬移到对侧；共用一个计时，与旧代码的拍点一致。</summary>
@@ -123,21 +123,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             float currentRot = baseRot
                 + (ctx.ShootCount * Timer / (float)NightmarePlanteraDirector.TripleRollingFrames * MathHelper.TwoPi);
 
-            ctx.DeclareApproach(ctx.TargetCenter + (currentRot.ToRotationVector2() * NightmarePlanteraDirector.TripleOrbitRadius),
-                NightmarePlanteraDirector.TripleOrbitTurn, NightmarePlanteraDirector.TripleOrbitMaxSpeed,
-                NightmarePlanteraDirector.TripleOrbitBlend, NightmarePlanteraDirector.TripleOrbitSpeedRange);
+            ctx.DeclareApproach(ctx.TargetCenter + (currentRot.ToRotationVector2() * 800f),
+                0.08f, 56f,
+                0.85f, 300f);
             ctx.DeclareRotationTowardsVelocity(0.3f);
 
-            if (Timer % NightmarePlanteraDirector.TripleHoleInterval != 0)
+            if (Timer % 7 != 0)
             {
                 return;
             }
 
             Vector2 toTarget = (ctx.TargetCenter - npc.Center).SafeNormalize(Vector2.Zero);
-            npc.NewProjectileInAI_Server<ConfusionHole>(npc.Center - (toTarget * NightmarePlanteraDirector.TripleHoleOffset),
+            npc.NewProjectileInAI_Server<ConfusionHole>(npc.Center - (toTarget * 200f),
                 toTarget, NightmarePlanteraDirector.P3BiteDamage(), 0, npc.target,
-                NightmarePlanteraDirector.TripleHoleAi1, ctx.Boss.ZenithProjSeedNeg2(), NightmarePlanteraDirector.TripleHoleAi3);
-            ctx.MarkDecision();
+                40f, ctx.Boss.ZenithProjSeedNeg2(), 1100f);
+            ctx.NetUpdate();
         }
 
         /// <summary>收束：刹车转头，扭曲圈脉动，第 18 帧一次星尘爆，到点瞬移到对侧开下一轮。</summary>
@@ -145,7 +145,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
-            int fadeTime = NightmarePlanteraDirector.TripleFadeFrames;
+            int fadeTime = 25;
 
             if (Timer == NightmarePlanteraDirector.TripleRollingFrames && !Main.dedServ)
             {
@@ -153,7 +153,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             boss.DoRotation(0.3f);
-            ctx.DeclareDamp(NightmarePlanteraDirector.TripleCloseDamp);
+            ctx.DeclareDamp(0.93f);
 
             // 旧代码这里写的是 alpha -= 1 / fadeTime，整数除法结果是 0，所以本体实际并不淡出；
             // 照搬这个行为以保持表现不变，判断见报告"遗留与建议"。
@@ -181,7 +181,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             npc.rotation = baseRot + (ctx.ShootCount * MathHelper.PiOver2);
             npc.velocity = npc.rotation.ToRotationVector2();
 
-            if (round <= NightmarePlanteraDirector.TripleRounds)
+            if (round <= 3)
             {
                 SpawnArms(ctx, baseRot);
             }
@@ -211,7 +211,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => round > NightmarePlanteraDirector.TripleRounds ? NPNightmareP3State.Commit(ctx) : null;
+            => round > 3 ? NPNightmareP3State.Commit(ctx) : null;
 
         public override void WriteHot(NightmarePlanteraContext ctx)
         {

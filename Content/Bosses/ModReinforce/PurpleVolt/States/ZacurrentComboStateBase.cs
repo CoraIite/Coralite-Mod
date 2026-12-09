@@ -6,14 +6,14 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
     /// 连段态基类。连段是一条固定序列，不是随机轮换：<see cref="ZacurrentDragonContext.Combo"/> 记当前第几手，
     /// 每手复用与单招完全相同的招式体（<c>Zacurrent*Move.Run</c>），返回 true 就过手。<br/><br/>
     /// 两件事与单招不同：<br/>
-    /// · 超时兜底放宽到 <see cref="ZacurrentDirector.ComboTimeoutFrames"/>——整段比任何单招长一个量级，用单招的阈值会误杀。<br/>
+    /// · 超时兜底放宽到 <c>9000</c>——整段比任何单招长一个量级，用单招的阈值会误杀。<br/>
     /// · 过手时只清招内量（子拍 / 计时 / 记录位）而<b>不清 Combo</b>，否则整段会从头开始。<br/><br/>
     /// 连段整段作为一个顶层状态出门，所以它和单招一样经 hub 的 <see cref="ZacurrentHubState.Commit"/> 提交、一样记账（D4）。
     /// </summary>
     public abstract class ZacurrentComboStateBase : ZacurrentAttackState
     {
         /// <inheritdoc/>
-        protected override int TimeoutFrames => ZacurrentDirector.ComboTimeoutFrames;
+        protected override int TimeoutFrames => (60 * 150);
 
         /// <summary>
         /// 过手：子招没结束就继续，结束了就清招内量（保留 Combo）并跳到 <paramref name="nextCombo"/>。
@@ -28,7 +28,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             ctx.ResetAttackFields(false);
             ctx.Combo = nextCombo;
-            ctx.MarkDecision();
+            ctx.NetUpdate();
             return false;
         }
 

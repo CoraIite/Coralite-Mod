@@ -16,14 +16,14 @@ namespace Coralite.Content.Bosses.Rediancie.States
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
             // 第 1 帧起下沉（Direct 写一次），之后 Keep 保持匀速，120 帧后缓慢衰减
-            if (Timer == RediancieDirector.SpawnAnimNameLineFrame)
+            if (Timer == 1)
             {
-                ctx.Npc.velocity = new Vector2(0, RediancieDirector.SpawnAnimSinkSpeed);
+                ctx.Npc.velocity = new Vector2(0, 1.5f);
                 ctx.DeclareDirect();
             }
-            else if (Timer > RediancieDirector.SpawnAnimSlowFrame)
+            else if (Timer > 120)
             {
-                ctx.DeclareDamp(RediancieDirector.SpawnAnimSlowDamp);
+                ctx.DeclareDamp(0.998f);
             }
             else
             {
@@ -31,16 +31,16 @@ namespace Coralite.Content.Bosses.Rediancie.States
             }
 
             // 出生第 1 帧到解除帧之间无敌（旧代码 Timer==1 置位、270 帧解除）
-            ctx.Invulnerable = Timer >= RediancieDirector.SpawnAnimNameLineFrame && Timer < RediancieDirector.SpawnAnimEndFrame;
+            ctx.Invulnerable = Timer >= 1 && Timer < 270;
 
-            if (Timer % RediancieDirector.SpawnAnimDustInterval == 0)
+            if (Timer % 5 == 0)
             {
-                ChargeDust(ctx, Timer / RediancieDirector.SpawnAnimDustPerFrames, RediancieDirector.SpawnAnimDustScaleGain);
+                ChargeDust(ctx, Timer / 25, 0.2f);
             }
 
-            if (Timer == RediancieDirector.SpawnAnimBoomFrame)
+            if (Timer == 260)
             {
-                Shake(ctx, RediancieDirector.BoomShakeStrength, RediancieDirector.BoomShakeVibration, RediancieDirector.BoomShakeFrames);
+                Shake(ctx, 10, 6f, 20);
             }
 
             ctx.DeclareRotation(RediancieRotationMode.Normal);
@@ -49,17 +49,17 @@ namespace Coralite.Content.Bosses.Rediancie.States
 
         protected override IVaultState<RediancieContext> AuthorityUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
-            if (Timer == RediancieDirector.SpawnAnimNameLineFrame)
+            if (Timer == 1)
             {
                 ctx.Npc.NewProjectileDirectInAI_Server<Rediancie_OnSpawnAnim>(ctx.Npc.Center, Vector2.Zero, 0, 0);
             }
 
-            if (Timer == RediancieDirector.SpawnAnimBoomFrame)
+            if (Timer == 260)
             {
-                SpawnBigBoom(ctx, ctx.Npc.Center, RediancieDirector.SpawnAnimBoomDamage, RediancieDirector.SpawnAnimBoomKnockback);
+                SpawnBigBoom(ctx, ctx.Npc.Center, 55, 8f);
             }
 
-            if (Timer == RediancieDirector.SpawnAnimEndFrame)
+            if (Timer == 270)
             {
                 return RediancieHubState.CommitFixed(ctx, RediancieStateId.explosion);
             }

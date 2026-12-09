@@ -2,6 +2,7 @@ using Coralite.Content.Bosses.Rediancie.Core;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -12,29 +13,31 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.accumulate, typeof(RediancieContext))]
     internal sealed class RediancieAccumulateState : RediancieStateBase
     {
+        private static int AccumulateBoomDamage() => Helper.GetProjDamage(30, 45, 70);
+
         public override RediancieStateId StateIndex => RediancieStateId.accumulate;
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
-            if (Timer < RediancieDirector.AccumulateChaseFrames)
+            if (Timer < 325)
             {
-                ctx.DeclareChaseX(RediancieDirector.AccumulateSpeedX, RediancieDirector.AccumulateAccelX, RediancieDirector.AccumulateTurnX, RediancieDirector.AccumulateDamp);
-                ctx.DeclareChaseYWithDeadZone(RediancieDirector.AccumulateSpeedY, RediancieDirector.AccumulateAccelY, RediancieDirector.AccumulateTurnY, RediancieDirector.AccumulateDamp);
+                ctx.DeclareChaseX(7.5f, 0.12f, 0.15f, 0.97f);
+                ctx.DeclareChaseYWithDeadZone(4.5f, 0.06f, 0.08f, 0.97f);
 
-                if (Timer % RediancieDirector.AccumulateDustInterval == 0)
+                if (Timer % 5 == 0)
                 {
-                    ChargeDust(ctx, Timer / RediancieDirector.SpawnAnimDustPerFrames, RediancieDirector.SpawnAnimDustScaleGain);
+                    ChargeDust(ctx, Timer / 25, 0.2f);
                 }
             }
             else
             {
-                ctx.DeclareDamp(RediancieDirector.AccumulateSettleDamp);
+                ctx.DeclareDamp(0.995f);
             }
 
-            if (Timer == RediancieDirector.AccumulateBoomFrame)
+            if (Timer == 330)
             {
-                Shake(ctx, RediancieDirector.BoomShakeStrength, RediancieDirector.BoomShakeVibration, RediancieDirector.BoomShakeFrames);
-                ctx.SpawnFollowers(RediancieDirector.AccumulateGainFollowers);
+                Shake(ctx, 10, 6f, 20);
+                ctx.SpawnFollowers(6);
             }
 
             ctx.DeclareRotation(RediancieRotationMode.Normal);
@@ -44,17 +47,17 @@ namespace Coralite.Content.Bosses.Rediancie.States
         protected override IVaultState<RediancieContext> AuthorityUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
             if (Array.IndexOf(RediancieDirector.AccumulateSlamCheckFrames, Timer) >= 0
-                && AboveTarget(ctx) && Main.rand.NextBool(RediancieDirector.AccumulateSlamChance))
+                && AboveTarget(ctx) && Main.rand.NextBool(2))
             {
                 return Create(RediancieStateId.slamDown);
             }
 
-            if (Timer == RediancieDirector.AccumulateBoomFrame)
+            if (Timer == 330)
             {
-                SpawnBigBoom(ctx, Ahead(ctx), RediancieDirector.AccumulateBoomDamage(), RediancieDirector.AccumulateBoomKnockback);
+                SpawnBigBoom(ctx, Ahead(ctx), AccumulateBoomDamage(), 8f);
             }
 
-            if (Timer > RediancieDirector.AccumulateEndFrame)
+            if (Timer > 340)
             {
                 return EndAttack(ctx);
             }

@@ -14,10 +14,13 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.magicShoot, typeof(RediancieContext))]
     internal sealed class RediancieMagicShootState : RediancieStateBase
     {
+        /// <summary>激光：伤害 20/25/30、速度 10、击退 5。沿用旧值 Rediancie.cs:844-845</summary>
+        private static int MagicDamage() => Helper.GetProjDamage(20, 25, 30);
+
         public override RediancieStateId StateIndex => RediancieStateId.magicShoot;
 
         /// <summary>出手拍：60 帧起每 35 帧（两端同算）。</summary>
-        private bool FireBeat => Timer >= RediancieDirector.MagicChargeFrames && Timer % RediancieDirector.MagicInterval == 0;
+        private bool FireBeat => Timer >= RediancieDirector.MagicChargeFrames && Timer % 35 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
@@ -26,12 +29,12 @@ namespace Coralite.Content.Bosses.Rediancie.States
 
             ctx.AimGeometry(out Vector2 targetDir, out float factor, out Vector2 muzzle);
 
-            if (Timer % RediancieDirector.MagicDustInterval == 0 && !Main.dedServ)
+            if (Timer % 3 == 0 && !Main.dedServ)
             {
-                for (int i = 0; i < RediancieDirector.MagicDustCount; i++)
+                for (int i = 0; i < 6; i++)
                 {
-                    Helper.SpawnTrailDust(muzzle + Main.rand.NextVector2Circular(RediancieDirector.MagicDustSpread, RediancieDirector.MagicDustSpread), DustID.GemRuby,
-                        (dust) => (ctx.Npc.Center - dust.position).SafeNormalize(Vector2.UnitY) * RediancieDirector.MagicDustSpeed, Scale: RediancieDirector.MagicDustScale);
+                    Helper.SpawnTrailDust(muzzle + Main.rand.NextVector2Circular(7f, 7f), DustID.GemRuby,
+                        (dust) => (ctx.Npc.Center - dust.position).SafeNormalize(Vector2.UnitY) * 3f, Scale: 1.3f);
                 }
             }
 
@@ -40,13 +43,13 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 if (!ctx.FollowersEmpty)
                 {
                     ctx.UpdateFollowersMagicShoot(Timer, muzzle, targetDir, factor,
-                        RediancieDirector.FireworkLerpBase + (RediancieDirector.FireworkLerpGain * Timer / RediancieDirector.MagicChargeFrames));
+                        0.1f + (0.5f * Timer / RediancieDirector.MagicChargeFrames));
                 }
 
                 return;
             }
 
-            if (Timer < RediancieDirector.MagicAimEnd)
+            if (Timer < 140)
             {
                 if (!ctx.FollowersEmpty)
                 {
@@ -55,12 +58,12 @@ namespace Coralite.Content.Bosses.Rediancie.States
             }
             else
             {
-                ctx.UpdateFollowersIdle(Timer, RediancieDirector.MagicIdleLerp);
+                ctx.UpdateFollowersIdle(Timer, 0.1f);
             }
 
             if (FireBeat && ctx.CanDespawnFollower() && !Main.dedServ)
             {
-                Helper.PlayPitched("RedJade/RedJadeBeam", RediancieDirector.BeamSoundVolume, 0f, ctx.Npc.Center);
+                Helper.PlayPitched("RedJade/RedJadeBeam", 0.13f, 0f, ctx.Npc.Center);
             }
         }
 
@@ -71,7 +74,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 return ctx.FollowersEmpty ? EndAttack(ctx) : null;
             }
 
-            if (Timer < RediancieDirector.MagicAimEnd && ctx.FollowersEmpty)
+            if (Timer < 140 && ctx.FollowersEmpty)
             {
                 return EndAttack(ctx);
             }
@@ -85,9 +88,9 @@ namespace Coralite.Content.Bosses.Rediancie.States
 
                 ctx.AimGeometry(out _, out _, out Vector2 muzzle);
                 // 旧表达式 new Vector2(0, 60 * (Timer / 30) == 1 ? 1 : -1) 的运算优先级使 Y 恒为 -1，原样保留（写进报告“建议”）
-                Vector2 velocity = (ctx.Target.Center - ctx.Npc.Center + new Vector2(0, -1)).SafeNormalize(Vector2.UnitY) * RediancieDirector.MagicSpeed;
+                Vector2 velocity = (ctx.Target.Center - ctx.Npc.Center + new Vector2(0, -1)).SafeNormalize(Vector2.UnitY) * 10f;
                 Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), muzzle, velocity,
-                    ModContent.ProjectileType<Rediancie_Beam>(), RediancieDirector.MagicDamage(), RediancieDirector.MagicKnockback);
+                    ModContent.ProjectileType<Rediancie_Beam>(), MagicDamage(), 5f);
 
                 if (!ctx.DespawnFollowers(1))
                 {
@@ -95,7 +98,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 }
             }
 
-            if (Timer > RediancieDirector.MagicEndFrame)
+            if (Timer > 155)
             {
                 return EndAttack(ctx);
             }

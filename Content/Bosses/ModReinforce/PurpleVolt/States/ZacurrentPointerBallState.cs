@@ -25,6 +25,9 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Shoot = 1,
         }
 
+        /// <summary>紫伏指针电球伤害。沿用旧值 AI.PointerBall.cs:66</summary>
+        private static int PointerBallDamage() => Helper.GetProjDamage(80, 100, 120);
+
         /// <summary>返回 true 表示整招结束。<paramref name="aimTime"/> 为电球的基础追踪时长。</summary>
         public static bool Run(ZacurrentDragonContext ctx, int aimTime)
         {
@@ -47,27 +50,27 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.frame.Y = 1;
             }
 
-            npc.velocity *= ZacurrentDirector.ChargeDamp;
+            npc.velocity *= 0.8f;
             ctx.DeclareDirect();
             boss.SetSpriteDirectionFoTarget();
             boss.SetRotationNormally(ZacurrentDirector.ChargeRotRate);
 
             if (!VaultUtils.isServer)
             {
-                float length = Helper.Lerp(ZacurrentDirector.ChargeRingRadiusMin, ZacurrentDirector.ChargeRingRadiusMax,
-                    ctx.Timer / ZacurrentDirector.PointerChargeRamp);
-                for (int i = 0; i < ZacurrentDirector.ElectricParticlePerFrame; i++)
+                float length = Helper.Lerp(80f, 750f,
+                    ctx.Timer / 40f);
+                for (int i = 0; i < 2; i++)
                 {
                     PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2CircularEdge(length, length),
                         Vector2.Zero, CoraliteContent.ParticleType<ElectricParticle_Red>(),
-                        Scale: Main.rand.NextFloat(ZacurrentDirector.ElectricParticleScaleMin, ZacurrentDirector.ElectricParticleScaleMax));
+                        Scale: Main.rand.NextFloat(0.9f, 1.3f));
                 }
             }
 
             ctx.Timer++;
 
             // 向后扇一下翅膀，帧图走完一轮就转入撒球
-            if (++npc.frameCounter <= ZacurrentDirector.PointerWingFrameTime)
+            if (++npc.frameCounter <= 3)
             {
                 return;
             }
@@ -86,7 +89,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.ResetAllOldCaches();
             boss.canDrawShadows = true;
             npc.velocity = Vector2.Zero;
-            ctx.MarkDecision();
+            ctx.NetUpdate();
 
             if (!VaultUtils.isServer)
             {
@@ -105,31 +108,31 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (ctx.Timer % ZacurrentDirector.AimShootInterval == 0)
             {
-                int damage = ZacurrentDirector.PointerBallDamage();
+                int damage = PointerBallDamage();
                 for (int i = 0; i < ZacurrentDirector.AimShootCount; i++)
                 {
-                    float angle = ctx.Recorder + (ctx.Timer * ZacurrentDirector.AimSpinPerFrame)
+                    float angle = ctx.Recorder + (ctx.Timer * 0.08f)
                         + (i * MathHelper.TwoPi / ZacurrentDirector.AimShootCount)
                         + ctx.AttackRandFloat(-ZacurrentDirector.AimSpreadJitter, ZacurrentDirector.AimSpreadJitter);
-                    Vector2 dir = angle.ToRotationVector2() * ctx.AttackRandFloat(ZacurrentDirector.AimBallSpeedMin, ZacurrentDirector.AimBallSpeedMax);
+                    Vector2 dir = angle.ToRotationVector2() * ctx.AttackRandFloat(4f, 8f);
                     npc.NewProjectileInAI_Server<AimThunderBallRed>(npc.Center, dir, damage, 0, npc.target, npc.whoAmI,
-                        aimTime + (ctx.Timer / ZacurrentDirector.AimTimeGainDiv));
+                        aimTime + (ctx.Timer / 2));
                 }
 
                 ctx.Boss.ElectricSound();
             }
 
-            return ctx.Timer > ZacurrentDirector.AimShootInterval * ZacurrentDirector.AimShootWaves;
+            return ctx.Timer > ZacurrentDirector.AimShootInterval * 3;
         }
     }
 
-    /// <summary>单招版指针电球：追踪时长取 <see cref="ZacurrentDirector.PointerBallAimTime"/>。旧壳 ZacurrentDragon.States.cs:230-234</summary>
+    /// <summary>单招版指针电球：追踪时长取 <c>120</c>。旧壳 ZacurrentDragon.States.cs:230-234</summary>
     [VaultState((int)ZacurrentDragon.AIStates.PointerBall, typeof(ZacurrentDragonContext))]
     public sealed class ZacurrentPointerBallState : ZacurrentAttackState
     {
         public override ZacurrentDragon.AIStates StateIndex => ZacurrentDragon.AIStates.PointerBall;
 
         protected override bool RunAttack(ZacurrentDragonContext ctx)
-            => ZacurrentPointerBallMove.Run(ctx, ZacurrentDirector.PointerBallAimTime);
+            => ZacurrentPointerBallMove.Run(ctx, 120);
     }
 }

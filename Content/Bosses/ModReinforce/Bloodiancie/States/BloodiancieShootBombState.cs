@@ -18,24 +18,24 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            if (Timer < BloodiancieDirector.BombChaseFrames)
+            if (Timer < 60)
             {
-                ctx.DeclareChaseXBeyond(BloodiancieDirector.ChaseDeadZone, BloodiancieDirector.BombSpeedX,
-                    BloodiancieDirector.BombAccelX, BloodiancieDirector.BombTurnX, BloodiancieDirector.BombDamp);
-                ctx.DeclareChaseYWithDeadZone(BloodiancieDirector.BombSpeedY, BloodiancieDirector.BombAccelY,
-                    BloodiancieDirector.BombTurnY, BloodiancieDirector.BombDamp);
+                ctx.DeclareChaseXBeyond(50f, 9.5f,
+                    0.2f, 0.3f, 0.97f);
+                ctx.DeclareChaseYWithDeadZone(7.5f, 0.2f,
+                    0.4f, 0.97f);
 
-                if (Timer % BloodiancieDirector.BombDustInterval == 0)
+                if (Timer % 5 == 0)
                 {
-                    ChargeDust(ctx, Timer / BloodiancieDirector.BombDustPerFrames, BloodiancieDirector.ChargeDustScaleGain);
+                    ChargeDust(ctx, Timer / 5, 0.2f);
                 }
             }
             else
             {
-                ctx.DeclareDamp(BloodiancieDirector.BombSettleDamp);
+                ctx.DeclareDamp(0.995f);
             }
 
-            if (Timer == BloodiancieDirector.BombFireFrame && !Main.dedServ)
+            if (Timer == 70 && !Main.dedServ)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.WhipSwing_Item152, ctx.Npc.Center);
             }
@@ -46,26 +46,26 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
         protected override IVaultState<BloodiancieContext> AuthorityUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            if (Timer == BloodiancieDirector.BombFireFrame)
+            if (Timer == 70)
             {
                 // 含 Main.rand 的飞行时间 / 初速 / 引信整体留在权威端，弹幕本身由 NewProjectile 自动同步
                 Vector2 targetVec = ctx.Target.Center - ctx.Npc.Center;
                 Vector2 dir = targetVec.SafeNormalize(Vector2.Zero);
                 float length = targetVec.Length();
 
-                for (int i = BloodiancieDirector.BombFanFrom; i < BloodiancieDirector.BombFanTo; i++)
+                for (int i = -3; i < 4; i++)
                 {
-                    int shootTime = Main.rand.Next(BloodiancieDirector.BombFlightMin, BloodiancieDirector.BombFlightMax);
-                    float velLength = length * Main.rand.NextFloat(BloodiancieDirector.BombSpeedScaleMin, BloodiancieDirector.BombSpeedScaleMax) / shootTime;
-                    if (velLength > BloodiancieDirector.BombSpeedCap)
+                    int shootTime = Main.rand.Next(45, 80);
+                    float velLength = length * Main.rand.NextFloat(0.55f, 2f) / shootTime;
+                    if (velLength > 16f)
                     {
-                        velLength = BloodiancieDirector.BombSpeedCap;
+                        velLength = 16f;
                     }
 
                     Projectile.NewProjectile(ctx.Npc.GetSource_FromAI(), ctx.Npc.Center,
-                        dir.RotatedBy(i * BloodiancieDirector.BombFanStep) * velLength,
-                        ModContent.ProjectileType<RedBomb>(), 1, BloodiancieDirector.BombKnockback,
-                        ai0: shootTime, ai2: Main.rand.Next(BloodiancieDirector.BombFuseMin, BloodiancieDirector.BombFuseMax));
+                        dir.RotatedBy(i * 0.3f) * velLength,
+                        ModContent.ProjectileType<RedBomb>(), 1, 4f,
+                        ai0: shootTime, ai2: Main.rand.Next(120, 480));
 
                     // 第一枚永远会出：旧代码先生成再判弹药，弹药耗尽才停下
                     if (!ctx.DespawnFollowers(1))
@@ -75,7 +75,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 }
             }
 
-            if (Timer > BloodiancieDirector.BombEndFrame)
+            if (Timer > 120)
             {
                 return EndAttack(ctx);
             }

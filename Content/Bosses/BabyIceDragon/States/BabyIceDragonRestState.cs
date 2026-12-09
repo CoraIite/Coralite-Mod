@@ -23,9 +23,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 ctx.FaceTarget();
             }
 
-            ctx.DeclareDampX(BabyIceDragonDirector.RestDampX);
-            ctx.DeclareHoverY(BabyIceDragonDirector.RestHoverDirY, BabyIceDragonDirector.RestHoverY, BabyIceDragonDirector.RestDeadZoneY,
-                BabyIceDragonDirector.RestSpeedY, BabyIceDragonDirector.RestAccelY, BabyIceDragonDirector.RestTurnY, BabyIceDragonDirector.RestDampY);
+            ctx.DeclareDampX(0.97f);
+            ctx.DeclareHoverY(150f, 100f, 50f,
+                6f, 0.14f, 0.1f, 0.96f);
             ctx.DeclareFlyingFrame();
         }
 
@@ -42,7 +42,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                     Timer = 0;
                 }
 
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 return null;
             }
 

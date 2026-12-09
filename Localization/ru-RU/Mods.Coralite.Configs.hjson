@@ -59,6 +59,7 @@ VisualEffectConfig: {
 	}
 
 	Headers: {
+		ShadowBall: Визуальные эффекты Теневого шара
 		HitEffects: Эффекты при попадании
 		OtherVisualEffects: Прочие визуальные эффекты
 		NightmarePlantera: Визуальные эффекты Кошмара Плантеры
@@ -88,6 +89,11 @@ VisualEffectConfig: {
 	UseNightmareBossBar: {
 		Label: Отображение особой полосы здоровья
 		Tooltip: Включает особый эффект текущей полосы здоровья Кошмара Плантеры.
+	}
+
+	LunarContourEffect: {
+		Label: Контуры лунного затмения
+		Tooltip: Рисовать контурные линии внутри снарядов лунного затмения. При отключении используется сплошная заливка.
 	}
 
 	HylianShieldScreenHighlight: {

@@ -22,7 +22,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             ctx.Invulnerable = true;
 
-            if (Timer == SlimeEmperorDirector.KillAnimFrame && !Main.dedServ)
+            if (Timer == 1 && !Main.dedServ)
             {
                 ctx.Boss.SpawnCrownGore();
             }
@@ -30,7 +30,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 
         protected override IVaultState<SlimeEmperorContext> AuthorityUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
         {
-            if (Timer >= SlimeEmperorDirector.KillAnimFrame)
+            if (Timer >= 1)
             {
                 ctx.Npc.Kill();
             }

@@ -1,7 +1,7 @@
 using Coralite.Content.Bosses.ThunderveinDragon.Core;
 using Coralite.Content.Particles;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
@@ -39,6 +39,12 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             /// <summary>最后一次落雷 + 落地演出（旧 P1 的 4 / P2 的 8）</summary>
             FinalSmash = 5,
         }
+
+        private static int FallingStrikeDamage(int phase) => phase == 1 ? Helper.GetProjDamage(70, 80, 90) : Helper.GetProjDamage(100, 130, 150);
+
+        private static float FallingStrikeProjAi2(int phase) => phase == 1 ? 60f : 50f;
+
+        private static int FallingLandFlyFrames(int phase) => phase == 1 ? 50 : 25;
 
         private Beat CurrentBeat => (Beat)BeatIndex;
 
@@ -87,10 +93,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareRotationNormal();
 
             ctx.Boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out float yLength);
-            bool ready = xLength > ThunderveinDirector.FallingChaseExitX
-                && yLength < ThunderveinDirector.FallingChaseExitY
-                && Timer > ThunderveinDirector.FallingChaseMinFrames;
-            if (Timer <= ThunderveinDirector.FallingChaseFrames && !ready)
+            bool ready = xLength > 350f
+                && yLength < 250f
+                && Timer > 30;
+            if (Timer <= 240 && !ready)
             {
                 return;
             }
@@ -115,7 +121,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.UpdateAllOldCaches();
             npc.QuickSetDirection();
             ctx.DeclareNoRot();
-            ctx.DeclareDamp(ThunderveinDirector.FallingRoarDamp);
+            ctx.DeclareDamp(0.9f);
 
             if (T == 0 && npc.frame.Y != 4)
             {
@@ -124,7 +130,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            if (T == ThunderveinDirector.RoarCueFrame)
+            if (T == 15)
             {
                 npc.frame.Y = 0;
                 npc.frame.X = 1;
@@ -132,17 +138,17 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 ctx.DeclareDirect();
                 PlayRoarSound(ctx);
             }
-            else if (T > ThunderveinDirector.RoarCueFrame && T < ThunderveinDirector.FallingRoarFxEnd)
+            else if (T > 15 && T < 70)
             {
                 RoarFx(ctx);
             }
 
-            if (Timer <= ThunderveinDirector.FallingRoarFrames)
+            if (Timer <= 80)
             {
                 return;
             }
 
-            npc.velocity = new Vector2(0, ThunderveinDirector.FallingDropSpeed);
+            npc.velocity = new Vector2(0, 8f);
             ctx.DeclareDirect();
             ctx.Boss.ResetAllOldCaches();
             SwitchBeat(ctx, (int)Beat.Ascend);
@@ -155,7 +161,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, ctx.Npc.Center, pitch: ThunderveinDirector.RoarPitch);
+            Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, ctx.Npc.Center, pitch: 0.4f);
             SoundEngine.PlaySound(CoraliteSoundID.Roar, ctx.Npc.Center);
         }
 
@@ -167,26 +173,26 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.UpdateAllOldCaches();
             ctx.DeclareKeep();
 
-            if (T < ThunderveinDirector.FallingDropFrames)
+            if (T < 10)
             {
                 ctx.Boss.FlyingFrame();
                 npc.QuickSetDirection();
             }
-            else if (T == ThunderveinDirector.FallingDropFrames)
+            else if (T == 10)
             {
-                npc.velocity = new Vector2(0, ThunderveinDirector.FallingAscendSpeed);
+                npc.velocity = new Vector2(0, -45f);
                 npc.rotation = -MathHelper.PiOver2;
                 ctx.Boss.DashFrame();
                 ctx.DeclareDirect();
             }
             else
             {
-                float fade = 1f - ((T - ThunderveinDirector.FallingDropFrames) / ThunderveinDirector.FallingAscendFadeFrames);
+                float fade = 1f - ((T - 10) / 20f);
                 ctx.SelfAlpha = fade;
                 ctx.ShadowAlpha = fade;
             }
 
-            if (Timer <= ThunderveinDirector.FallingAscendFrames)
+            if (Timer <= 30)
             {
                 return;
             }
@@ -212,26 +218,31 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         /// </summary>
         private void UpdateAim(ThunderveinDragonContext ctx)
         {
+            // 升空高度 700，下砸 12 帧。沿用旧值 AI.FallingThunder.cs:16-17
+            const float FallingUpLength = 700f;
+            // 选点：前 55 帧落点向“玩家 + 速度×28×(Timer/30)”每帧靠近 20 px（旧代码这个系数不封顶，越晚预判越远），之后锁定到 80 帧。沿用旧值 AI.FallingThunder.cs:145-153
+            const int FallingAimChaseFrames = 55;
+
             NPC npc = ctx.Npc;
             ctx.Invulnerable = true;
             ctx.SelfAlpha = 0f;
             ctx.ShadowAlpha = 0f;
             ctx.DeclareDirect();
 
-            if (T < ThunderveinDirector.FallingAimChaseFrames)
+            if (T < FallingAimChaseFrames)
             {
-                float lead = T / ThunderveinDirector.FallingAimPredictRamp;
-                Vector2 wanted = ctx.Target.Center + (ctx.Target.velocity * ThunderveinDirector.FallingAimPredictFrames * lead);
-                Vector2 moved = AimPos.MoveTowards(wanted, ThunderveinDirector.FallingAimMoveStep);
+                float lead = T / 30f;
+                Vector2 wanted = ctx.Target.Center + (ctx.Target.velocity * 28f * lead);
+                Vector2 moved = AimPos.MoveTowards(wanted, 20f);
                 aimX = moved.X;
                 aimY = moved.Y;
-                npc.Center = moved + new Vector2(0, -ThunderveinDirector.FallingUpLength);
+                npc.Center = moved + new Vector2(0, -FallingUpLength);
                 SpawnAimDust(moved);
-                SpawnFollowParticle(moved, ThunderveinDirector.FallingAimFollowSpread);
+                SpawnFollowParticle(moved, 30f);
             }
-            else if (T == ThunderveinDirector.FallingAimChaseFrames)
+            else if (T == FallingAimChaseFrames)
             {
-                npc.Center = AimPos + new Vector2(0, -ThunderveinDirector.FallingUpLength);
+                npc.Center = AimPos + new Vector2(0, -FallingUpLength);
                 if (!Main.dedServ)
                 {
                     SoundEngine.PlaySound(CoraliteSoundID.NoUse_Electric_Item93, AimPos);
@@ -241,20 +252,20 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
             else
             {
-                npc.Center = AimPos + new Vector2(0, -ThunderveinDirector.FallingUpLength);
-                float spread = ThunderveinDirector.FallingAimFollowSpread
-                    + (ThunderveinDirector.FallingAimFollowSpreadGain * (T - ThunderveinDirector.FallingAimChaseFrames)
-                        / (ThunderveinDirector.FallingAimFrames - ThunderveinDirector.FallingAimChaseFrames));
+                npc.Center = AimPos + new Vector2(0, -FallingUpLength);
+                float spread = 30f
+                    + (60f * (T - FallingAimChaseFrames)
+                        / (80 - FallingAimChaseFrames));
                 SpawnFollowParticle(AimPos, spread);
             }
 
-            if (Timer <= ThunderveinDirector.FallingAimFrames)
+            if (Timer <= 80)
             {
                 return;
             }
 
             aimCount++;
-            npc.velocity = new Vector2(0, ThunderveinDirector.FallingUpLength / ThunderveinDirector.FallingSmashFrames);
+            npc.velocity = new Vector2(0, FallingUpLength / ThunderveinDirector.FallingSmashFrames);
             npc.rotation = npc.velocity.ToRotation();
             npc.QuickSetDirection();
             ctx.Boss.ResetAllOldCaches();
@@ -269,7 +280,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
 
             bool again = ctx.AttackRandBool();
-            SwitchBeat(ctx, again && aimCount < ThunderveinDirector.FallingMaxStrikes ? (int)Beat.MidSmash : (int)Beat.FinalSmash);
+            SwitchBeat(ctx, again && aimCount < 3 ? (int)Beat.MidSmash : (int)Beat.FinalSmash);
         }
 
         private static void SpawnAimDust(Vector2 pos)
@@ -279,12 +290,12 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            for (int i = 0; i < ThunderveinDirector.FallingAimDustCount; i++)
+            for (int i = 0; i < 2; i++)
             {
                 Dust d = Dust.NewDustPerfect(pos, DustID.PortalBoltTrail,
-                    Helper.NextVec2Dir(ThunderveinDirector.FallingAimDustSpeedMin, ThunderveinDirector.FallingAimDustSpeedMax),
+                    Helper.NextVec2Dir(2f, 4f),
                     newColor: Coralite.ThunderveinYellow,
-                    Scale: Main.rand.NextFloat(ThunderveinDirector.AimDustScaleMin, ThunderveinDirector.AimDustScaleMax));
+                    Scale: Main.rand.NextFloat(1f, 1.5f));
                 d.noGravity = true;
             }
         }
@@ -297,7 +308,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
 
             ElectricParticle_Follow.Spawn(pos, Main.rand.NextVector2Circular(spread, spread), () => AimPos,
-                Main.rand.NextFloat(ThunderveinDirector.FallingAimFollowScaleMin, ThunderveinDirector.FallingAimFollowScaleMax));
+                Main.rand.NextFloat(0.5f, 0.75f));
         }
 
         private static void PlayStrikeCue(ThunderveinDragonContext ctx)
@@ -309,7 +320,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, ctx.Npc.Center);
             SoundEngine.PlaySound(CoraliteSoundID.Thunder, ctx.Npc.Center);
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.FallingStrikeSkyLight, ThunderveinDirector.FallingSmashFrames);
+            ThunderveinDragon.SetBackgroundLight(0.25f, ThunderveinDirector.FallingSmashFrames);
         }
 
         /// <summary>中途落雷：淡入 → 落地闪一下 → 淡出 → 回去再选点。旧 :495-532（该拍旧代码先自增再判定，所以直接用 Timer）</summary>
@@ -327,8 +338,8 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
             else if (Timer == smash)
             {
-                PlayLandFlash(ctx, ThunderveinDirector.FallingMidShakeStrength, ThunderveinDirector.FallingMidShakeVibration,
-                    ThunderveinDirector.FallingMidShakeFrames);
+                PlayLandFlash(ctx, 16, 20f,
+                    20);
             }
             else if (Timer < smash * 2)
             {
@@ -368,17 +379,17 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 ctx.DeclareNoRot(1f);
                 npc.frame.Y = 0;
                 npc.frame.X = 1;
-                PlayLandFlash(ctx, ThunderveinDirector.FallingLandShakeStrength, ThunderveinDirector.FallingLandShakeVibration,
-                    ThunderveinDirector.FallingLandShakeFrames);
+                PlayLandFlash(ctx, 20, 22f,
+                    25);
             }
-            else if (T < smash + ThunderveinDirector.FallingLandFogFrames)
+            else if (T < smash + 30)
             {
-                if (T % ThunderveinDirector.FallingLandFogInterval == 0)
+                if (T % 2 == 0)
                 {
                     SpawnLandFog(ctx);
                 }
 
-                BurstShadowEnvelope(ctx, (T - smash) / (float)ThunderveinDirector.FallingLandFogFrames, ThunderveinDirector.FallingLandShadowScaleTo);
+                BurstShadowEnvelope(ctx, (T - smash) / (float)30, 2.5f);
             }
             else
             {
@@ -394,8 +405,8 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.FallingLandSkyLight, ThunderveinDirector.FallingLandSkyFrames);
-            Shake(ctx, Vector2.UnitY * ThunderveinDirector.LandShakeDirY, strength, vibration, frames);
+            ThunderveinDragon.SetBackgroundLight(0.4f, 40);
+            Shake(ctx, Vector2.UnitY * 1.3f, strength, vibration, frames);
         }
 
         private static void SpawnLandFog(ThunderveinDragonContext ctx)
@@ -406,15 +417,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
 
             NPC npc = ctx.Npc;
-            PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2Circular(npc.width / ThunderveinDirector.FallingFogSpreadDiv, npc.height / ThunderveinDirector.FallingFogSpreadDiv),
+            PRTLoader.NewParticle(npc.Center + Main.rand.NextVector2Circular(npc.width / 5f, npc.height / 5f),
                 Vector2.Zero, CoraliteContent.ParticleType<BigFog>(),
-                Coralite.ThunderveinYellow * Main.rand.NextFloat(ThunderveinDirector.FallingFogAlphaMin, ThunderveinDirector.FallingFogAlphaMax),
-                Main.rand.NextFloat(ThunderveinDirector.FallingFogScaleMin, ThunderveinDirector.FallingFogScaleMax));
+                Coralite.ThunderveinYellow * Main.rand.NextFloat(0.5f, 0.8f),
+                Main.rand.NextFloat(1.5f, 2f));
 
-            Vector2 pos = npc.Center + Main.rand.NextVector2Circular(npc.width * ThunderveinDirector.FallingSparkSpreadFactor, npc.height * ThunderveinDirector.FallingSparkSpreadFactor);
+            Vector2 pos = npc.Center + Main.rand.NextVector2Circular(npc.width * 0.8f, npc.height * 0.8f);
             Dust.NewDustPerfect(pos, ModContent.DustType<LightningShineBall>(), Vector2.Zero,
                 newColor: ThunderveinDragon.ThunderveinYellowAlpha,
-                Scale: Main.rand.NextFloat(ThunderveinDirector.FallingSparkScaleMin, ThunderveinDirector.FallingSparkScaleMax));
+                Scale: Main.rand.NextFloat(0.1f, 0.3f));
         }
 
         protected override void OnBeatAdopted(ThunderveinDragonContext ctx, int previousBeat)
@@ -431,12 +442,12 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             if (strikeThisFrame)
             {
                 strikeThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 SpawnStrikes(ctx);
             }
 
             if (CurrentBeat == Beat.FinalSmash
-                && Timer > ThunderveinDirector.FallingSmashFrames + ThunderveinDirector.FallingLandFogFrames + ThunderveinDirector.FallingLandFlyFrames(ctx.Phase))
+                && Timer > ThunderveinDirector.FallingSmashFrames + 30 + FallingLandFlyFrames(ctx.Phase))
             {
                 return EndAttack(ctx);
             }
@@ -448,18 +459,18 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         private void SpawnStrikes(ThunderveinDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            Vector2 target = AimPos + new Vector2(0, ThunderveinDirector.FallingStrikeTargetOffsetY);
-            int damage = ThunderveinDirector.FallingStrikeDamage(ctx.Phase);
+            Vector2 target = AimPos + new Vector2(0, 250f);
+            int damage = FallingStrikeDamage(ctx.Phase);
             int type = ctx.Phase == 1 ? ModContent.ProjectileType<ThunderFalling>() : ModContent.ProjectileType<StrongThunderFalling>();
 
-            for (int i = 0; i < ThunderveinDirector.FallingStrikeCount; i++)
+            for (int i = 0; i < 3; i++)
             {
                 Vector2 from = npc.Center + new Vector2(
-                    -ThunderveinDirector.FallingStrikeSpreadX + (i * ThunderveinDirector.FallingStrikeSpanX / ThunderveinDirector.FallingStrikeCount),
-                    Main.rand.Next(ThunderveinDirector.FallingStrikeMinY, ThunderveinDirector.FallingStrikeMaxY));
+                    -250f + (i * 500f / 3),
+                    Main.rand.Next(40, 300));
                 npc.NewProjectileInAI_Server(from, target, type, damage, 0, npc.target,
-                    ThunderveinDirector.FallingSmashFrames + ThunderveinDirector.FallingStrikeLeadFrames, npc.whoAmI,
-                    ThunderveinDirector.FallingStrikeProjAi2(ctx.Phase));
+                    ThunderveinDirector.FallingSmashFrames + 8, npc.whoAmI,
+                    FallingStrikeProjAi2(ctx.Phase));
             }
         }
 

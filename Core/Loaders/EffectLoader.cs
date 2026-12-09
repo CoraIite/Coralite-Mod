@@ -22,12 +22,16 @@ namespace Coralite.Core.Loaders
 
             Main.QueueMainThreadAction(() =>
             {
-                ColorOnlyEffect = new BasicEffect(Main.instance.GraphicsDevice);
-                ColorOnlyEffect.VertexColorEnabled = true;
+                ColorOnlyEffect = new BasicEffect(Main.instance.GraphicsDevice)
+                {
+                    VertexColorEnabled = true
+                };
 
-                TextureColorEffect = new BasicEffect(Main.instance.GraphicsDevice);
-                TextureColorEffect.VertexColorEnabled = true;
-                TextureColorEffect.TextureEnabled = true;
+                TextureColorEffect = new BasicEffect(Main.instance.GraphicsDevice)
+                {
+                    VertexColorEnabled = true,
+                    TextureEnabled = true
+                };
             });
 
             OverflowHiddenRasterizerState = new RasterizerState

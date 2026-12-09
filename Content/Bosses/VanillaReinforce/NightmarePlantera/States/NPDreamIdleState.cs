@@ -19,20 +19,20 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            if (boss.alpha > NightmarePlanteraDirector.P2IdleAlphaFloor)
+            if (boss.alpha > 0.75f)
             {
-                boss.alpha -= NightmarePlanteraDirector.P2IdleAlphaStep;
+                boss.alpha -= 0.02f;
             }
 
             ctx.Invulnerable = true;
 
-            float currentRot = ctx.ShootCount + (Timer / NightmarePlanteraDirector.P2DreamOrbitPeriod * MathHelper.TwoPi);
-            ctx.DeclareApproach(ctx.TargetCenter + (currentRot.ToRotationVector2() * NightmarePlanteraDirector.P2DreamOrbitRadius),
-                NightmarePlanteraDirector.P2DreamOrbitTurn, NightmarePlanteraDirector.P2DreamOrbitMaxSpeed,
-                NightmarePlanteraDirector.P2DreamOrbitBlend, NightmarePlanteraDirector.P2DreamOrbitSpeedRange);
+            float currentRot = ctx.ShootCount + (Timer / 400f * MathHelper.TwoPi);
+            ctx.DeclareApproach(ctx.TargetCenter + (currentRot.ToRotationVector2() * 500f),
+                0.08f, 34f,
+                0.85f, 450f);
 
             // 抽取走同步种子，两端都要跑（C3）。
-            npc.rotation += boss.NextAttackFloat(NightmarePlanteraDirector.P2IdleWobbleMin, NightmarePlanteraDirector.P2IdleWobbleMax);
+            npc.rotation += boss.NextAttackFloat(-0.2f, 0.3f);
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)

@@ -1,5 +1,5 @@
 ﻿using Coralite.Content.Items.Thunder;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using System;
 using Terraria;
 

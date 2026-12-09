@@ -5,7 +5,7 @@ using Coralite.Content.Items.ThyphionSeries;
 using Coralite.Content.NPCs.Crystalline.Core;
 using Coralite.Core;
 using Coralite.Core.Loaders;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using InnoVault.PRT;

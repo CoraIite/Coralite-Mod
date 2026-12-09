@@ -261,7 +261,7 @@ Watermelon: {
 }
 
 BabyIceDragonBossBag: {
-	DisplayName: 宝藏袋（冰龙宝宝）
+	DisplayName: 宝藏盒（冰龙宝宝）
 	Tooltip: 右键单击以打开
 }
 
@@ -493,9 +493,9 @@ ShadowCrystal: {
 	Tooltip: 影子能量的结晶
 }
 
-ShadowEnergy: {
-	DisplayName: 影子能量
-	Tooltip: 它是无形的【暂时无法正常获得，只能使用骨头微光转换获得】
+ShadowLiquid: {
+	DisplayName: 影子残骸
+	Tooltip: 来自另一个世界
 }
 
 ShadowHammer: {
@@ -2394,7 +2394,7 @@ CrystalBlossomShards: {
 }
 
 ThunderveinDragonBossBag: {
-	DisplayName: 荒雷龙宝藏盒
+	DisplayName: 宝藏盒（荒雷龙）
 	Tooltip: 右键单击以打开
 }
 
@@ -6285,7 +6285,7 @@ PerfumeBottle: {
 
 SwordOfBeherits: {
 	DisplayName: 唤水剑
-	Tooltip: 未实现内容
+	Tooltip: ""
 }
 
 DirtiryItem: {
@@ -7379,4 +7379,78 @@ JingMoLuckyDiamond: {
 LemonStaff: {
 	DisplayName: 柠檬法杖
 	Tooltip: 发射多汁柠檬片，命中后造成附着
+}
+
+NightsEdgeREa4: {
+	DisplayName: 晨曦新阳
+	Tooltip:
+		'''
+		{$Mods.Coralite.Items.NightsEdgeRE0.Attack}
+		{$Mods.Coralite.Misc.ComeFrom.DDMod}
+		{$Mods.Coralite.Misc.ComeFrom.Originate}
+		'''
+}
+
+NightsEdgeREa5: {
+	DisplayName: 虚无残响
+	Tooltip:
+		'''
+		{$Mods.Coralite.Items.NightsEdgeRE0.Attack}
+		{$Mods.Coralite.Misc.ComeFrom.CoV}
+		{$Mods.Coralite.Misc.ComeFrom.Originate}
+		'''
+}
+
+Tanghulu: {
+	DisplayName: 糖葫芦
+	Tooltip:
+		'''
+		丢出糖葫芦串，命中敌人时造成冰糖附着
+		并生成一颗山楂，山楂造成山楂酸附着
+		一个糖葫芦最多生成4颗山楂
+		'''
+}
+
+ShadowBallBossBag: {
+	DisplayName: 宝藏盒（水银灯）
+	Tooltip: 右键单击以打开
+}
+
+MucuryHardware: {
+	DisplayName: 水银机械零件
+	Tooltip: 不知为何一直保持固态的水银，可以变幻成各种机械零件
+}
+
+ShadowBallRelic: {
+	DisplayName: 水银灯圣物
+	Tooltip: ""
+}
+
+NightsEdgeREa6: {
+	DisplayName: 血夜刃
+	Tooltip:
+		'''
+		{$Mods.Coralite.Items.NightsEdgeRE0.Attack}
+		{$Mods.Coralite.Misc.ComeFrom.BearAndKnight}
+		{$Mods.Coralite.Misc.ComeFrom.Originate}
+		'''
+}
+
+ShadowBallMask: {
+	DisplayName: 水银灯面具
+	Tooltip: ""
+}
+
+ShadowBallTrophy: {
+	DisplayName: 水银灯纪念章
+	Tooltip: ""
+}
+
+MucuryWick: {
+	DisplayName: 水银灯芯
+	Tooltip:
+		'''
+		在白天召唤水银灯
+		*服装商售卖
+		'''
 }

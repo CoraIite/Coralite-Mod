@@ -28,11 +28,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
             Recover,
         }
 
+        /// <summary>裂缝弹幕的伤害档位（比常规咬击高，路径固定所以躲得掉）。沿用旧值 :677</summary>
+        private static int P2SlitDamage() => Helper.ScaleValueForDiffMode(45, 30, 25, 20);
+
         protected SlitBeat CurrentBeat => (SlitBeat)BeatIndex;
 
         /// <summary>自旋段末尾的淡出，总长固定 360 帧。</summary>
         protected void SpinFadeOut(NightmarePlanteraContext ctx, Vector2 dustCenter)
-            => SpinFadeOut(ctx, NightmarePlanteraDirector.P2RollingFrames, dustCenter);
+            => SpinFadeOut(ctx, 360, dustCenter);
 
         /// <summary>落点就位后撕开裂缝：一发短预警咬击 + 一条会跟着本体走的裂缝。</summary>
         protected static void SpawnSlit(NightmarePlanteraContext ctx)
@@ -40,9 +43,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
             NPC npc = ctx.Npc;
             npc.NewProjectileInAI_Server<NightmareBite>(npc.Center, Vector2.Zero,
                 NightmarePlanteraDirector.P2SparkleDamage(), 4,
-                ai0: 0, ai1: NightmarePlanteraDirector.P2SlitBiteAi1, ai2: ctx.Boss.ZenithProjSeed());
-            npc.NewProjectileInAI_Server<NightmareSlit>(npc.Center, Vector2.Zero, NightmarePlanteraDirector.P2SlitDamage(), 4);
-            ctx.MarkDecision();
+                ai0: 0, ai1: 10f, ai2: ctx.Boss.ZenithProjSeed());
+            npc.NewProjectileInAI_Server<NightmareSlit>(npc.Center, Vector2.Zero, P2SlitDamage(), 4);
+            ctx.NetUpdate();
         }
 
         /// <summary>冲刺贯穿：前 20 帧全速穿过去，之后 20 帧刹车回正，最后停掉裂缝跟随。</summary>
@@ -50,15 +53,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         {
             ctx.Boss.NormallySetTentacle();
 
-            if (Timer < NightmarePlanteraDirector.P2SlitDashFrames)
+            if (Timer < 20)
             {
                 return;
             }
 
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2SlitBrakeDamp);
+            ctx.DeclareDamp(0.9f);
             ctx.DeclareRotationTowardsTarget(0.04f);
 
-            if (Timer < NightmarePlanteraDirector.P2SlitDashFrames + NightmarePlanteraDirector.P2SlitBrakeFrames)
+            if (Timer < 20 + 20)
             {
                 return;
             }
@@ -71,16 +74,16 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         protected void RecoverBeat(NightmarePlanteraContext ctx)
         {
             ctx.Boss.DoRotation(0.3f);
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2SlitCircleDistance, NightmarePlanteraDirector.P2SlitCircleSpeed,
-                NightmarePlanteraDirector.P2SlitCircleAccel, NightmarePlanteraDirector.P2SlitCircleRolling);
+            CircleMovement(ctx, Timer, 340f, 16f,
+                0.25f, 180f);
 
-            if (Timer == NightmarePlanteraDirector.P2SlitExplodeFrame)
+            if (Timer == 20)
             {
                 NightmareSlit.Exposion();
             }
 
             // 收招最后一帧把残速清干净（D2），两端同跑。
-            if (Timer > NightmarePlanteraDirector.P2SlitRecoverFrames)
+            if (Timer > ((9 * 4) + 20))
             {
                 ctx.Npc.velocity *= 0;
             }
@@ -89,7 +92,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == SlitBeat.Recover && Timer > NightmarePlanteraDirector.P2SlitRecoverFrames
+            => CurrentBeat == SlitBeat.Recover && Timer > ((9 * 4) + 20)
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

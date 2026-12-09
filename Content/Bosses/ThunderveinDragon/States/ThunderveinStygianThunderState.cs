@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.ThunderveinDragon.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -39,6 +39,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             /// <summary>幻影被打破（旧 -1）</summary>
             Broken = 6,
         }
+
+        /// <summary>终结雷暴固定伤害 400，从头顶 200 打到脚下 800，ai (20, whoAmI, 70)；天空亮 0.7 持续 50、过渡 12。沿用旧值 AI.StygianThunder.cs:154-176</summary>
+        private static int StygianEndDamage() => Helper.GetProjDamage(400, 400, 400);
 
         private Beat CurrentBeat => (Beat)BeatIndex;
 
@@ -106,10 +109,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareChase(targetPos, ThunderveinDirector.StygianChase);
 
             ctx.Boss.GetLengthToTargetPos(targetPos, out float xLength, out float yLength);
-            bool ready = xLength > ThunderveinDirector.StygianChaseExitXMin
-                && xLength < ThunderveinDirector.StygianChaseExitXMax
-                && yLength < ThunderveinDirector.StygianChaseExitY;
-            if (Timer <= ThunderveinDirector.StygianChaseFrames && !ready)
+            bool ready = xLength > 200f
+                && xLength < 600f
+                && yLength < 300f;
+            if (Timer <= 240 && !ready)
             {
                 return;
             }
@@ -117,7 +120,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.DashFrame();
             ctx.Boss.ResetAllOldCaches();
             npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero)
-                .RotatedBy(-npc.direction * MathHelper.PiOver2) * ThunderveinDirector.RollSpeed;
+                .RotatedBy(-npc.direction * MathHelper.PiOver2) * 20f;
             ctx.DeclareDirect();
             SwitchBeat(ctx, (int)Beat.Roll);
         }
@@ -131,16 +134,16 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.ShadowScale = ThunderveinDirector.DashShadowScale;
             ctx.Boss.UpdateAllOldCaches();
 
-            npc.velocity = npc.velocity.RotatedBy(npc.spriteDirection * MathHelper.TwoPi / ThunderveinDirector.RollTurnDivisor);
-            npc.velocity *= ThunderveinDirector.StygianRollDamp;
+            npc.velocity = npc.velocity.RotatedBy(npc.spriteDirection * MathHelper.TwoPi / 60f);
+            npc.velocity *= 0.996f;
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
-            float fade = 1f - (T / (float)ThunderveinDirector.StygianRollFrames);
+            float fade = 1f - (T / (float)65);
             ctx.ShadowAlpha = fade;
             ctx.SelfAlpha = fade;
 
-            if (Timer <= ThunderveinDirector.StygianRollFrames)
+            if (Timer <= 65)
             {
                 return;
             }
@@ -163,7 +166,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.SelfAlpha = 0f;
             ctx.ShadowAlpha = 0f;
             ctx.DeclareKeep();
-            ctx.Npc.Center = ctx.Target.Center + new Vector2(0, ThunderveinDirector.StygianHoverOffsetY);
+            ctx.Npc.Center = ctx.Target.Center + new Vector2(0, -400f);
         }
 
         /// <summary>幻影被打破：140 帧慢慢显形，本招作废直接收招。旧 :19-29</summary>
@@ -178,7 +181,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.Boss.FlyingFrame();
             ctx.DeclareNoRot(1f);
             ctx.DeclareKeep();
-            ctx.SelfAlpha = MathHelper.Clamp(Timer / (float)ThunderveinDirector.StygianBrokenFrames, 0f, 1f);
+            ctx.SelfAlpha = MathHelper.Clamp(Timer / (float)140, 0f, 1f);
         }
 
         /// <summary>闪现到头顶显形，翅膀到位后 30 帧放终结雷暴。旧 :134-182</summary>
@@ -186,12 +189,12 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         {
             NPC npc = ctx.Npc;
             ctx.Invulnerable = true;
-            npc.Center = ctx.Target.Center + new Vector2(0, ThunderveinDirector.StygianHoverOffsetY);
-            ctx.DeclareDamp(ThunderveinDirector.StygianFlashDamp);
+            npc.Center = ctx.Target.Center + new Vector2(0, -400f);
+            ctx.DeclareDamp(0.96f);
             npc.QuickSetDirection();
             ctx.DeclareNoRot();
 
-            float fade = T / ThunderveinDirector.StygianFlashFadeFrames;
+            float fade = T / 10f;
             ctx.SelfAlpha = fade;
             ctx.ShadowAlpha = fade;
 
@@ -202,7 +205,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            if (Timer <= ThunderveinDirector.StygianFlashFrames)
+            if (Timer <= 30)
             {
                 return;
             }
@@ -227,10 +230,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             SoundEngine.PlaySound(CoraliteSoundID.BubbleShield_Electric_NPCHit43, ctx.Npc.Center);
             SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, ctx.Npc.Center);
             SoundEngine.PlaySound(CoraliteSoundID.Thunder, ctx.Npc.Center);
-            Shake(ctx, Vector2.UnitY * ThunderveinDirector.BurstShakeDirY, ThunderveinDirector.BigBurstShakeStrength,
-                ThunderveinDirector.BigBurstShakeVibration, ThunderveinDirector.BigBurstShakeFrames);
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.StygianSkyLight,
-                ThunderveinDirector.StygianBurstFrames, ThunderveinDirector.StygianSkyExchange);
+            Shake(ctx, Vector2.UnitY * 1.4f, 26,
+                26f, 25);
+            ThunderveinDragon.SetBackgroundLight(0.7f,
+                50, 12);
         }
 
         private void UpdateBurst(ThunderveinDragonContext ctx)
@@ -240,10 +243,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.SelfAlpha = 1f;
             ctx.DeclareKeep();
             ctx.Boss.UpdateAllOldCaches();
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.StygianBurstFrames, ThunderveinDirector.BurstShadowScaleTo);
+            BurstShadowEnvelope(ctx, T / (float)50, 2.5f);
             BurstMouthFrame(ctx.Npc);
 
-            if (Timer > ThunderveinDirector.StygianBurstFrames)
+            if (Timer > 50)
             {
                 SwitchBeat(ctx, (int)Beat.Recover);
             }
@@ -276,8 +279,8 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                     ModContent.NPCType<ThunderPhantom>(), ai0: npc.whoAmI, Target: npc.target);
                 ctx.PhantomIndex = phantomIndex;//本帧就发布，天空层不用等到下一帧才画得出幻影
                 // 幻影轮数从 2 起（旧代码进入幻影段时 SonState 恰为 2，幻影共打 4 轮）
-                ctx.SonState = ThunderveinDirector.StygianPhantomSonStateStart;
-                ctx.MarkDecision();
+                ctx.SonState = 2;
+                ctx.NetUpdate();
             }
 
             // 隐身期的两个出口只在权威端裁决，客户端靠 Beat 热字段跟随
@@ -287,7 +290,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 {
                     SwitchBeat(ctx, (int)Beat.Broken);
                 }
-                else if (ctx.SonState > ThunderveinDirector.StygianPhantomSonStateEnd)
+                else if (ctx.SonState > 5)
                 {
                     SwitchBeat(ctx, (int)Beat.Flash);
                 }
@@ -298,20 +301,20 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             if (fireThisFrame)
             {
                 fireThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 npc.NewProjectileDirectInAI<EndThunder>(
-                    npc.Center + new Vector2(0, ThunderveinDirector.StygianEndFromY),
-                    npc.Center + new Vector2(0, ThunderveinDirector.StygianEndToY),
-                    ThunderveinDirector.StygianEndDamage(), 0, npc.target,
-                    ThunderveinDirector.StygianEndProjAi0, npc.whoAmI, ThunderveinDirector.StygianEndProjAi2);
+                    npc.Center + new Vector2(0, -200f),
+                    npc.Center + new Vector2(0, 800f),
+                    StygianEndDamage(), 0, npc.target,
+                    20f, npc.whoAmI, 70f);
             }
 
-            if (CurrentBeat == Beat.Recover && Timer > ThunderveinDirector.StygianRecoverFrames)
+            if (CurrentBeat == Beat.Recover && Timer > 20)
             {
                 return EndAttack(ctx);
             }
 
-            if (CurrentBeat == Beat.Broken && Timer > ThunderveinDirector.StygianBrokenFrames)
+            if (CurrentBeat == Beat.Broken && Timer > 140)
             {
                 return EndAttack(ctx);
             }

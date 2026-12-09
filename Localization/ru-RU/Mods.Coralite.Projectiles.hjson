@@ -48,7 +48,6 @@ MagicalAshesProj.DisplayName: Магические пепел
 CatClawsProj_shield.DisplayName: Кошачий щит
 CatClawsProj_Slash.DisplayName: Кошачий коготь
 WateringPotProj.DisplayName: Поливочный горшок
-WatermelonKnifeProj.DisplayName: Нож для арбуза
 AncientCrimtaneYujianProj.DisplayName: Древний кровавый меч
 AncientDemoniteYujianProj.DisplayName: Древний демонический меч
 CrimtaneYujianProj.DisplayName: Кровавый меч
@@ -75,7 +74,6 @@ ArethusaBullet.DisplayName: Цветок орхидеи
 ArethusaExplosion.DisplayName: Взрыв орхидеи
 ArethusaHeldProj.DisplayName: Орхидея
 AstrosniperHeldProj.DisplayName: Астрономический снайпер
-BarrageMicProj.DisplayName: ?
 DunkleosteusHeldProj.DisplayName: Акул-денклеостеус
 HyacinthBullet.DisplayName: Красный свет
 HyacinthBullet2.DisplayName: Красные воспоминания
@@ -86,7 +84,6 @@ HyacinthRedBullet.DisplayName: Кровавое сердце
 RosemaryBullet.DisplayName: Розмариновая пуля
 RosemaryFog.DisplayName: Туман, переправляющий души
 RosemaryHeldProj.DisplayName: Розмарин
-RosemaryHeldProj2.DisplayName: Розмарин
 SnowBullet.DisplayName: Снежная пуля
 SnowdropBloom.DisplayName: Цветение, растапливающее лед
 SnowdropBud.DisplayName: Бутон снежного цветка
@@ -95,9 +92,6 @@ SnowSpirit.DisplayName: Зеленое дыхание
 StarsBreathBullet.DisplayName: Дыхание звезд
 StarsBreathExplosion.DisplayName: Взрыв новой звезды
 StarsBreathHeldProj.DisplayName: Млечный путь
-WoodWaxBullet.DisplayName: Споры
-WoodWaxHeldProj.DisplayName: Древесный воск
-BaseIKProj.DisplayName: ?
 IcicleCoccyxSpurt_N.DisplayName: Ледяной укол
 IcicleCoccyx_Ex1.DisplayName: Ледяной укол
 IcicleCoccyx_Ex2.DisplayName: Ледяной укол
@@ -129,7 +123,6 @@ GelSpawner.DisplayName: Малый гелевый мяч
 // ShadowSwordHeldProj.DisplayName: Shadow Sword
 MagicCrystalHookProjectile.DisplayName: Магический кристаллический крюк
 StickyGel.DisplayName: Липкий гель
-// GOWTestProj.DisplayName: GOW Test Proj
 FrostySwordSlash.DisplayName: Ледяной сабельный разрез
 FrostySwordSlash2.DisplayName: Ледяной сабельный разрез
 FrostySwordRightSlash.DisplayName: Ледяной правый разрез
@@ -177,7 +170,6 @@ NightmareBite_Firendly.DisplayName: Укус кошмара
 EuphorbiaMiliiProj.DisplayName: Колючий молочай
 EuphorbiaSmallSpike.DisplayName: Маленький колючий молочай
 EuphorbiaSpike.DisplayName: Колючий молочай
-EuphorbiaSilt.DisplayName: Трещина молочая
 EuphorbiaSpurt.DisplayName: Пронзающий удар молочая
 EuphorbiaMiliiRightClick.DisplayName: Рез молочая
 EuphorbiaSpecialSpike.DisplayName: Специальный колючий молочай
@@ -212,15 +204,11 @@ IcicleKniefChain.DisplayName: Ледяная цепь
 ShadowMirrorProj.DisplayName: Зеркало теней
 SlimeSceptreBall.DisplayName: Гелевый шар скипетра
 MagConnectProj.DisplayName: Магнитная связь
-LeafShield.DisplayName: Листовой щит
 PhantomMirrorProj.DisplayName: Призрачное зеркало
-FreosanProj.DisplayName: Ледяной блок
-HeatanProj.DisplayName: Огненный шар
 Page_MagikeBaseProj.DisplayName: Магическая ритуальная книга
 CrystalSwordProj.DisplayName: Кристальный лазер
 Bloodiancie_BigBoom.DisplayName: Взрыв Красной Крови
 BloodiancieBeam.DisplayName: Луч Крови
-DamnationHeldProj.DisplayName: Звезда погибели
 BloodWave.DisplayName: Волна крови
 RedBomb.DisplayName: Красная бомба
 Bloodiancie_OnSpawnAnim.DisplayName: Сущность Красной Крови
@@ -237,7 +225,6 @@ BloodJadeFrisbeeParry.DisplayName: Отражение фрисби Красно�
 ShadowChainSwing.DisplayName: Цепь теней
 ShadowChainShadows.DisplayName: Тени цепи
 ShadowChainSpecial.DisplayName: Особая цепь теней
-RuneSoneSlash.DisplayName: Руническая песня
 BrokenHandleSlash.DisplayName: Разбитая рукоять
 RuneSongSlash.DisplayName: Песнь рун
 CraftUIProj.DisplayName: Легендарное изготовление
@@ -255,16 +242,7 @@ ShadowWaveHeldProj.DisplayName: Тень волны
 ShadowWaveReLoad.DisplayName: Тень волны
 MercuryStream.DisplayName: Ртутный поток
 SmallLaser.DisplayName: Тень лазера
-SmallLaserPredictionLine.DisplayName: Тень лазера
-StarsBack.DisplayName: Тень звезды
-ShadowBeam.DisplayName: Тень луча
-ShadowPlayerSpurt.DisplayName: Тень атаки
 SpawnProj.DisplayName: Покажи свою тень
-ShadowBallSlash.DisplayName: Призрачный удар
-ShadowGround.DisplayName: Тень земли
-ShadowBallSlash2.DisplayName: Призрачный удар
-ShadowFire.DisplayName: Призрачное пламя
-ShadowBallSmash.DisplayName: Удар тени
 ShadowBall_NameLine.DisplayName: Тень шара
 GlassShieldGuard.DisplayName: Стеклянный щит
 GlassShieldProj.DisplayName: Стеклянный щит
@@ -332,23 +310,18 @@ HephaesthGuard.DisplayName: Город кузнеца
 HephaesthProj.DisplayName: Город кузнеца
 HephaesthFire.DisplayName: Огненный ад
 HephaesthBurst.DisplayName: Взрыв ада
-HephaesthWave.DisplayName: Волна плавки
 HephaesthSmeltingResults.DisplayName: Результаты плавки
 SandWallGuard.DisplayName: Стена песка
 SandWallProj.DisplayName: Стена песка
 SandWallStorm.DisplayName: Песчаная буря
-LightingDash.DisplayName: Молниеносный налет
 DischargingBurst.DisplayName: Разряд
 LightingBreath.DisplayName: Молниеносное дыхание
-LightingBall.DisplayName: Молниеносный шар
 ChainBall.DisplayName: Электрическая цепь
 CrossLightingBall.DisplayName: Молниеносный крест
 ThunderFalling.DisplayName: Молния
 CrossLightingBallChasable.DisplayName: Преследуемый молниеносный крест
 StrongerCrossLightingBall.DisplayName: Усиленный молниеносный крест
 StrongerLightingBreath.DisplayName: Усиленное молниеносное дыхание
-StrongLightingDash.DisplayName: Молниеносный налет
-ExchangePhaseAnmi.DisplayName: Громовой дракон
 StrongDischargingBurst.DisplayName: Усиленный разряд
 GravitationThunderBall.DisplayName: Гравитационный молниеносный шар
 StrongThunderFalling.DisplayName: Сильная молния
@@ -433,7 +406,6 @@ ShadowDartProj.DisplayName: Тень стрелы
 VampireEarlGuard.DisplayName: Красная роскошь
 VampireEarlProj.DisplayName: Красная роскошь
 VampireEarlBat.DisplayName: Вампирная летучая мышь
-VineLassoCatcher.DisplayName: Винтовая верёвка
 
 GreenFairyProj: {
 	SkillText: Удар!
@@ -461,7 +433,6 @@ PollenGunpowderProj.DisplayName: Цветочная пыльца
 RoseGunpowderProj.DisplayName: Розовая пыльца
 RoseGunpowderProj2.DisplayName: Розовая пыльца
 VineLassoSwing.DisplayName: Лиановая веревка
-DevilsYokeCatcher.DisplayName: Ловец Дьявольского ярма
 DevilsYokeSwing.DisplayName: Качель Дьявольского ярма
 TwinRocketLauncherHeldProj.DisplayName: Двойной ракетный пускатель
 TwinRocketLauncherProj.DisplayName: Двойной ракетный снаряд
@@ -470,7 +441,6 @@ SteelBreakerProj.DisplayName: Разрушитель стали
 ElfTradeProj.DisplayName: Торговля с эльфами
 PyropeCrownProj.DisplayName: Корона красного граната
 PyropeProj.DisplayName: Магический пироп
-AmethystNeckLaceProj.DisplayName: Ожерелье из аметиста
 AmethystLaser.DisplayName: Лазер из аметиста
 FriedShrimpProj.DisplayName: Жареные креветки
 ChocomintIceProj.DisplayName: Мятное шоколадное мороженое
@@ -518,7 +488,6 @@ BigMacExProj.DisplayName: Большой Мак Экспо Проект
 BigMacHamburgerGuard.DisplayName: Охрана Большого Мака
 BigMacHamburgerProj.DisplayName: Проект Большого Мака
 ZirconProj.DisplayName: Проект Циркон
-SurviveAndPerishHeldProj.DisplayName: Проект Выживание и Погибель
 PerishProj.DisplayName: Проект Погибели
 SurviveHeldProj.DisplayName: Проект Выживания
 MiniDynamite.DisplayName: Мини динамит
@@ -541,7 +510,6 @@ PlasmaBall.DisplayName: Плазменный Шар
 LeafeoShield.DisplayName: Щит Лифео
 AfterglowHeldProj.DisplayName: Проект Сияния в руке
 FarAwaySkyHeldProj.DisplayName: Проект Далекого Неба в руке
-EternalVengeanceSword.DisplayName: Меч Вечной Мести
 RadiantSunHeldProj.DisplayName: Проект Радужного Солнца в руке
 RadiantSunLaser.DisplayName: Лазер Радужного Солнца
 GreenOnionBurritosFSProj.DisplayName: Проект Бурритос с Зеленым Луком
@@ -566,16 +534,13 @@ PremissionProj: {
 }
 
 PurpleDash.DisplayName: Фиолетовый молниеносный рывок
-// CircumhorizonHeldProj.DisplayName: Circumhorizon Held Proj
 HorizonArcHeldProj.DisplayName: Цветная дуга
 RainbowArrow.DisplayName: Радужная стрела
 TurbulenceArrow.DisplayName: Стрела турбулентности
 TurbulenceHeldProj.DisplayName: Турбулентность
-TurbulencePin.DisplayName: Игла турбулентности
 PreviewMultiblockPeoj.DisplayName: Предпросмотр мультиблочной структуры
 FullMoonHeldProj.DisplayName: Тёмная луна
 FullMoonStrike.DisplayName: Свет тени
-// WhiteGardeniaAimProj.DisplayName: White Gardenia Aim Proj
 // WhiteGardeniaFloat.DisplayName: White Gardenia Float
 // WhiteGardeniaFloatLaser.DisplayName: White Gardenia Float Laser
 WhiteGardeniaHeldProj.DisplayName: Белая гардения
@@ -595,7 +560,6 @@ AuroraArrowTag.DisplayName: Метка Авроры
 AuroraHeldProj.DisplayName: Аврора
 ThyphionArrow.DisplayName: Стрела стихий
 ThyphionShadowBow.DisplayName: Дитя стихий
-SolunarBall.DisplayName: Шар солнца и луны
 SolunarHeldProj.DisplayName: Сияние солнца и луны
 CrystalBombProj.DisplayName: Кристальная бомба
 SolunarArrow.DisplayName: Стрела солнца и луны
@@ -748,7 +712,6 @@ FaintEagleFire.DisplayName: Первобытный огонь
 FaintEagleHeldProj.DisplayName: Огненный орёл
 FaintEagleProj.DisplayName: Касситеритовый орёл
 FlameBurst.DisplayName: Огненный взрыв
-FlameStar.DisplayName: Огненная звезда
 // FlowerLassoSwing.DisplayName: Flower Lasso Swing
 // FlowerLassoExProj.DisplayName: Flower Lasso Ex Proj
 // RhombicMirrorProj.DisplayName: Rhombic Mirror Proj
@@ -806,10 +769,6 @@ TraceabilityBladeTag.DisplayName: Кристалл прослеживания
 // NightsEdgeRESlash.DisplayName: Nights Edge R E Slash
 // NightsEdgeREExSlash.DisplayName: Nights Edge R E Ex Slash
 // NightsEdgeREController.DisplayName: Nights Edge R E Controller
-// ShadowBallEclipseMoon.DisplayName: Shadow Ball Eclipse Moon
-// ShadowBallOrbitShadow.DisplayName: Shadow Ball Orbit Shadow
-// ShadowBallShadowMissile.DisplayName: Shadow Ball Shadow Missile
-// ShadowBallStar.DisplayName: Shadow Ball Star
 // SawBladePet.DisplayName: Saw Blade Pet
 // NathanDuckProj.DisplayName: Nathan Duck Proj
 // EclipseMoon.DisplayName: Eclipse Moon
@@ -826,3 +785,16 @@ TraceabilityBladeTag.DisplayName: Кристалл прослеживания
 // FishronguardShooter.DisplayName: Fishronguard Shooter
 // LemonSlice.DisplayName: Lemon Slice
 // AbsorbProj.DisplayName: Absorb Proj
+// StarCrown.DisplayName: Star Crown
+// StarsGuider.DisplayName: Stars Guider
+// HawthornProj.DisplayName: Hawthorn Proj
+// TanghuluProj.DisplayName: Tanghulu Proj
+// ShadowStar.DisplayName: Shadow Star
+// ShiftStar.DisplayName: Shift Star
+// MucuryBurst.DisplayName: Mucury Burst
+// MucuryLaser.DisplayName: Mucury Laser
+// MucuryDroplet.DisplayName: Mucury Droplet
+// MucuryLaser_4Proj.DisplayName: Mucury Laser_4 Proj
+// MucuryLaserWithAim.DisplayName: Mucury Laser With Aim
+// MucuryRingLaser.DisplayName: Mucury Ring Laser
+// StarCrownP2.DisplayName: Star Crown P2

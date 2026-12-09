@@ -1,4 +1,5 @@
 ﻿using Coralite.Content.GlobalItems;
+using Coralite.Content.GlobalProjectiles;
 using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Systems.DotSystem;
@@ -24,7 +25,6 @@ namespace Coralite.Content.Items.DessertSeries
             Item.DefaultToMagicWeapon(ModContent.ProjectileType<LemonSlice>(), 32, 10, true);
             Item.SetWeaponValues(12, 4);
             Item.useStyle = ItemUseStyleID.Shoot;
-            Item.noMelee = true;
             Item.mana = 6;
             Item.SetShopValues(Terraria.Enums.ItemRarityColor.Green2, Item.sellPrice(silver: 50));
             Item.UseSound = CoraliteSoundID.MagicStaff_Item8;
@@ -65,6 +65,8 @@ namespace Coralite.Content.Items.DessertSeries
 
         public override void SetDefaults()
         {
+            CoraliteGlobalProjectile.SetEdibleDamage(Projectile);
+
             Projectile.width = Projectile.height = 28;
             Projectile.friendly = true;
             Projectile.tileCollide = false;
@@ -157,14 +159,15 @@ namespace Coralite.Content.Items.DessertSeries
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Dot.AddDot<LemonadeDot>(target, damageDone * 2, Projectile.owner, Projectile.CritChance);
+            Dot.AddDot<LemonadeDot>(target, damageDone * 2, Projectile);
 
             Vector2 dir = -Projectile.velocity.SafeNormalize(Vector2.Zero);
             for (int i = 0; i < 8; i++)
             {
                 LiquidTrailParticle p = LiquidTrailParticle.Spawn(Projectile.Center, dir.RotateByRandom(-0.5f, 0.5f) * Main.rand.NextFloat(1, 5), new Color(255, 247, 0)*Main.rand.NextFloat(0.7f,1f), Main.rand.NextFloat(0.05f, 0.1f), Color.Transparent);
 
-                p?.velYAdd = 0.3f;
+                if (p != null)
+                    p.velYAdd = 0.3f;
 
                 Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.YellowTorch, Helper.NextVec2Dir(2, 6), Scale: Main.rand.NextFloat(1, 1.5f));
                 d.noGravity = true;
@@ -183,7 +186,8 @@ namespace Coralite.Content.Items.DessertSeries
             {
                 LiquidTrailParticle p = LiquidTrailParticle.Spawn(Projectile.Center, dir.RotateByRandom(-0.5f, 0.5f) * Main.rand.NextFloat(1, 5), new Color(255, 247, 0) * Main.rand.NextFloat(0.7f, 1f), Main.rand.NextFloat(0.05f, 0.1f), Color.Transparent);
 
-                p?.velYAdd = 0.3f;
+                if (p != null)
+                    p.velYAdd = 0.3f;
 
                 Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.YellowTorch, Helper.NextVec2Dir(2, 6), Scale: Main.rand.NextFloat(1, 1.5f));
                 d.noGravity = true;

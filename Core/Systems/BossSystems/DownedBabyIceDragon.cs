@@ -10,7 +10,7 @@ namespace Coralite.Core.Systems.BossSystems
         {
             DownedBabyIceDragon d = ModContent.GetInstance<DownedBabyIceDragon>();
 
-            NPC.SetEventFlagCleared(ref NPC.downedBoss2, 14);
+            NPC.SetEventFlagCleared(ref NPC.downedBoss2, GameEventClearedID.DefeatedEaterOfWorldsOrBrainOfChtulu);
             NetMessage.SendData(MessageID.WorldData);
 
             if (!d.Value)

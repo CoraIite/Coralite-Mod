@@ -47,6 +47,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 11,
         }
 
+        /// <summary>瞬移时在旧位置留 1/2/4/6 个弹力球。沿用旧值 AI.BodySlam.cs:108-116</summary>
+        private static int BodySlamBallCount() => Helper.ScaleValueForDiffMode(1, 2, 4, 6);
+
+        /// <summary>大师模式回弹时向上喷 1/1/3/4 发弹弹凝胶球（伤害 75/95/115、速度 16、散角 ±0.5）。沿用旧值 AI.BodySlam.cs:234-241</summary>
+        private static int BodySlamGelBallCount() => Helper.ScaleValueForDiffMode(1, 1, 3, 4);
+
+        private static int BodySlamGelBallDamage() => Helper.GetProjDamage(75, 95, 115);
+
         /// <summary>瞬移前的旧位置（弹力球撒在这里），<see cref="AuthorityUpdate"/> 同帧消费。</summary>
         private Vector2 teleportFrom;
         private bool teleportedThisFrame;
@@ -58,7 +66,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             smashedThisFrame = false;
 
             //砸地后的残影一直留到收招（旧 CanDrawShadow 只在换招时才复位），这里由拍号 + Timer 确定性推出，不用额外过线
-            if (BeatIndex > (int)Beat.Drop || (BeatIndex == (int)Beat.Drop && Timer >= SlimeEmperorDirector.BodySlamShadowFrame))
+            if (BeatIndex > (int)Beat.Drop || (BeatIndex == (int)Beat.Drop && Timer >= 12))
             {
                 ctx.DrawShadow = true;
             }
@@ -85,26 +93,26 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Bounce1:
-                    ScaleBeat(ctx, SlimeEmperorDirector.BodySlamBounce1X, SlimeEmperorDirector.BodySlamBounce1Y, SlimeEmperorDirector.BodySlamBounce1Lerp,
-                        ctx.Scale.Y < SlimeEmperorDirector.BodySlamBounce1Done, (int)Beat.Bounce2);
+                    ScaleBeat(ctx, 1.3f, 0.7f, 0.2f,
+                        ctx.Scale.Y < 0.75f, (int)Beat.Bounce2);
                     break;
 
                 case Beat.Bounce2:
-                    if (ScaleBeat(ctx, SlimeEmperorDirector.BodySlamBounce2X, SlimeEmperorDirector.BodySlamBounce2Y, SlimeEmperorDirector.BodySlamBounce2Lerp,
-                        ctx.Scale.X < SlimeEmperorDirector.BodySlamBounce2Done, (int)Beat.Bounce3))
+                    if (ScaleBeat(ctx, 0.7f, 1.3f, 0.15f,
+                        ctx.Scale.X < 0.75f, (int)Beat.Bounce3))
                     {
-                        ctx.Boss.CrownJumpUp(SlimeEmperorDirector.BodySlamCrownPopLimit, SlimeEmperorDirector.BodySlamCrownPopSpeed);
+                        ctx.Boss.CrownJumpUp(10f, 3f);
                     }
 
                     break;
 
                 case Beat.Bounce3:
-                    ScaleBeat(ctx, SlimeEmperorDirector.BodySlamBounce3X, SlimeEmperorDirector.BodySlamBounce3Y, SlimeEmperorDirector.BodySlamBounce2Lerp,
-                        ctx.Scale.Y < SlimeEmperorDirector.BodySlamBounce3Done, (int)Beat.Restore);
+                    ScaleBeat(ctx, 1.2f, 0.85f, 0.15f,
+                        ctx.Scale.Y < 0.9f, (int)Beat.Restore);
                     break;
 
                 case Beat.Restore:
-                    if (ScaleBeat(ctx, 1f, 1f, SlimeEmperorDirector.BodySlamRestoreLerp, ctx.ScaleRestored(true), (int)Beat.Done))
+                    if (ScaleBeat(ctx, 1f, 1f, 0.1f, ctx.ScaleRestored(true), (int)Beat.Done))
                     {
                         ctx.Scale = Vector2.One;
                     }
@@ -117,7 +125,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         private void UpdateTeleport(SlimeEmperorContext ctx)
         {
             int readyFrames = ctx.Dangerous(Slime1Knowledge.Dangerous.SpeedBonus2_1)
-                ? SlimeEmperorDirector.TeleportReadyFramesFast
+                ? 30
                 : SlimeEmperorDirector.TeleportReadyFrames;
 
             if (Timer < readyFrames)
@@ -136,12 +144,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             NPC npc = ctx.Npc;
             npc.TargetClosest();
             teleportFrom = npc.Center;
-            npc.Center = ctx.Target.Center + new Vector2(0, SlimeEmperorDirector.BodySlamHeight);
+            npc.Center = ctx.Target.Center + new Vector2(0, -450f);
 
             PlaySound(CoraliteSoundID.SlimeMount_Item81, ctx);
             SpawnTeleportDust(ctx, teleportFrom);
             ctx.DeclareDirect();
-            ctx.MarkDecision();
+            ctx.NetUpdate();
             teleportedThisFrame = true;
         }
 
@@ -150,32 +158,32 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             NPC npc = ctx.Npc;
             int chaseFrames = ctx.Dangerous(Slime1Knowledge.Dangerous.SpeedBonus2_1)
-                ? SlimeEmperorDirector.BodySlamChaseFramesFast
-                : SlimeEmperorDirector.BodySlamChaseFrames;
+                ? 60
+                : 90;
 
             if (Timer < chaseFrames)
             {
-                Vector2 anchor = ctx.Target.Center + new Vector2(0, SlimeEmperorDirector.BodySlamHeight);
-                KeepDistance(ctx, anchor, SlimeEmperorDirector.BodySlamKeepRadius,
-                    SlimeEmperorDirector.BodySlamChaseAccel, SlimeEmperorDirector.BodySlamChaseMaxSpeed);
+                Vector2 anchor = ctx.Target.Center + new Vector2(0, -450f);
+                KeepDistance(ctx, anchor, 30f,
+                    0.75f, 9f);
                 return;
             }
 
             //悬停蓄力：这是出砸前唯一的定身预告窗
-            if (Timer < chaseFrames + SlimeEmperorDirector.BodySlamHoverFrames)
+            if (Timer < chaseFrames + 25)
             {
-                ctx.DeclareDamp(SlimeEmperorDirector.BodySlamHoverDamp);
+                ctx.DeclareDamp(0.95f);
                 SpawnHoverDust(ctx);
                 return;
             }
 
             EnterBeat(ctx, (int)Beat.Drop);
             ctx.EnterSlimeForm();
-            ctx.Scale = new Vector2(SlimeEmperorDirector.BodySlamDropScaleX, SlimeEmperorDirector.BodySlamDropScaleY);
+            ctx.Scale = new Vector2(0.8f, 1.25f);
             npc.noGravity = true;
             npc.noTileCollide = true;
-            npc.velocity.X *= SlimeEmperorDirector.BodySlamDropDampX;
-            npc.velocity.Y = SlimeEmperorDirector.BodySlamDropSpeedY;
+            npc.velocity.X *= 0.5f;
+            npc.velocity.Y = 8f;
             npc.frame.Y = 0;
             npc.TargetClosest();
             ctx.DeclareDirect();
@@ -191,18 +199,18 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             npc.noGravity = true;
             npc.noTileCollide = true;
 
-            npc.velocity.Y += SlimeEmperorDirector.BodySlamFallAccel;
-            if (npc.velocity.Y > SlimeEmperorDirector.BodySlamFallMax)
+            npc.velocity.Y += 1.4f;
+            if (npc.velocity.Y > 24f)
             {
-                npc.velocity.Y = SlimeEmperorDirector.BodySlamFallMax;
+                npc.velocity.Y = 24f;
             }
 
             ctx.DeclareDirect();
 
-            if (Timer < SlimeEmperorDirector.BodySlamFallTimeout)
+            if (Timer < 120)
             {
                 //只在不高于玩家 100 px 时才检测地面，否则会砸在玩家所在平台的上一层
-                if (npc.Center.Y > ctx.Target.Center.Y - SlimeEmperorDirector.BodySlamGroundMargin && TouchingGround(npc))
+                if (npc.Center.Y > ctx.Target.Center.Y - 100f && TouchingGround(npc))
                 {
                     Smash(ctx);
                 }
@@ -240,7 +248,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             int width = npc.width / 16;
             for (int i = 0; i < width; i++)
             {
-                for (int j = SlimeEmperorDirector.BodySlamGroundRowFrom; j < SlimeEmperorDirector.BodySlamGroundRowTo; j++)
+                for (int j = 1; j < 3; j++)
                 {
                     if (WorldGen.ActiveAndWalkableTile(position.X + i, position.Y + j))
                     {
@@ -257,7 +265,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             if (teleportedThisFrame)
             {
                 teleportedThisFrame = false;
-                SpawnElasticBalls(ctx, teleportFrom, SlimeEmperorDirector.BodySlamBallCount(),
+                SpawnElasticBalls(ctx, teleportFrom, BodySlamBallCount(),
                     () => Helper.NextVec2Dir(SlimeEmperorDirector.BallScatterSpeedMin, SlimeEmperorDirector.BallScatterSpeedMax));
             }
 
@@ -265,14 +273,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             {
                 smashedThisFrame = false;
                 ctx.SpawnHostile(ctx.Npc.GetSource_FromAI(), ctx.Npc.Bottom, Vector2.Zero,
-                    ProjectileID.QueenSlimeSmash, SlimeEmperorDirector.BodySlamSmashDamage, 0f, Main.myPlayer);
+                    ProjectileID.QueenSlimeSmash, 40, 0f, Main.myPlayer);
             }
 
             //大师模式回弹二：顺势向上喷一束弹弹凝胶球
             if (EnteredBeat == (int)Beat.Bounce3 && Main.masterMode)
             {
-                ShootUpward<GelBall>(ctx, SlimeEmperorDirector.BodySlamGelBallCount(), SlimeEmperorDirector.BodySlamGelBallDamage(),
-                    SlimeEmperorDirector.BodySlamGelBallSpeed, SlimeEmperorDirector.BodySlamGelBallSpread, SlimeEmperorDirector.BodySlamGelBallKnockback);
+                ShootUpward<GelBall>(ctx, BodySlamGelBallCount(), BodySlamGelBallDamage(),
+                    16f, 0.5f, 4f);
             }
 
             return ReadyToFinish((int)Beat.Done) ? EndAttack(ctx) : null;
@@ -289,13 +297,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             }
 
             NPC npc = ctx.Npc;
-            for (int i = 0; i < SlimeEmperorDirector.BodySlamHoverDustCount; i++)
+            for (int i = 0; i < 4; i++)
             {
                 Dust dust = Dust.NewDustPerfect(
-                    npc.Center + Main.rand.NextVector2Circular(SlimeEmperorDirector.BodySlamHoverDustScatter, SlimeEmperorDirector.BodySlamHoverDustScatter),
+                    npc.Center + Main.rand.NextVector2Circular(80f, 80f),
                     DustID.TintableDust,
-                    -npc.velocity * Main.rand.NextFloat(SlimeEmperorDirector.BodySlamHoverDustSpeedMin, SlimeEmperorDirector.BodySlamHoverDustSpeedMax),
-                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, SlimeEmperorDirector.BodySlamHoverDustScale);
+                    -npc.velocity * Main.rand.NextFloat(0.2f, 0.4f),
+                    SlimeEmperorDirector.GelDustAlpha, SlimeEmperorDirector.GelDustColor, 2f);
                 dust.noGravity = true;
             }
         }
@@ -309,14 +317,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             }
 
             int width = npc.width / 16;
-            for (int i = 0; i < SlimeEmperorDirector.BodySlamSmokeCount; i++)
+            for (int i = 0; i < 20; i++)
             {
-                int index = Dust.NewDust(npc.Bottom - new Vector2(width / 2, SlimeEmperorDirector.BodySlamSmokeHeight),
-                    width, (int)SlimeEmperorDirector.BodySlamSmokeHeight, DustID.Smoke,
-                    npc.velocity.X, npc.velocity.Y, SlimeEmperorDirector.SmokeDustAlpha, SlimeEmperorDirector.GelDustColor);
+                int index = Dust.NewDust(npc.Bottom - new Vector2(width / 2, 30f),
+                    width, (int)30f, DustID.Smoke,
+                    npc.velocity.X, npc.velocity.Y, 40, SlimeEmperorDirector.GelDustColor);
                 Main.dust[index].noGravity = true;
-                Main.dust[index].velocity.Y = -SlimeEmperorDirector.BodySlamSmokeUpMin + (Main.rand.NextFloat() * -SlimeEmperorDirector.BodySlamSmokeUpMax);
-                Main.dust[index].velocity.X *= SlimeEmperorDirector.BodySlamSmokeSpreadX;
+                Main.dust[index].velocity.Y = -5f + (Main.rand.NextFloat() * -3f);
+                Main.dust[index].velocity.X *= 7f;
             }
         }
 

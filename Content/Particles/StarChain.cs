@@ -2,6 +2,7 @@
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.Map;
 
 namespace Coralite.Content.Particles
 {
@@ -73,6 +74,36 @@ namespace Coralite.Content.Particles
             }
 
             TexValue.QuickCenteredDraw(spriteBatch, pos, Color.White * Alpha, scale: Scale);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 星星链条，但是中间星星改用ex98绘制版
+    /// </summary>
+    public class StarChain_PrettyStar:StarChain
+    {
+        public override bool PreDraw(SpriteBatch spriteBatch)
+        {
+            //绘制连线
+            Vector2 pos = Position - Main.screenPosition;
+            if (ChainedParticle != null)
+            {
+                Texture2D lineTex = CoraliteAssets.Sparkle.ShotLineSPA2.Value;
+                Vector2 dir = ChainedParticle.Position - Position;
+                float rotation = dir.ToRotation();
+                Vector2 scale = new(dir.Length() / lineTex.Width, LineWidth * Scale / lineTex.Height);
+                Vector2 origin = new(0, lineTex.Height / 2);
+
+                spriteBatch.Draw(lineTex, pos, null, Color * Alpha, rotation, origin, scale, 0, 0);
+                scale.Y *= 0.7f;
+                spriteBatch.Draw(lineTex, pos, null, (new Color(255, 255, 255, 0)) * 1f * Alpha, rotation, origin, scale, 0, 0);
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                Helper.DrawPrettyStarSparkle(1, 0, Position - Main.screenPosition, Color with { A = 0 } * 0.6f, Color * 0.7f, Opacity / (ShineTime+FadeTime*2), 0, 0.4f, 0.6f, 1, Rotation, Vector2.One * Scale * (1 - i * 0.15f), new Vector2(0.6f + i / 3 * 0.4f, 1 - i * 0.15f));
+            }
             return false;
         }
     }

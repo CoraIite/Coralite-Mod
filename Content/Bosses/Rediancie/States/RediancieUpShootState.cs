@@ -3,6 +3,7 @@ using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -13,9 +14,13 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.upShoot, typeof(RediancieContext))]
     internal sealed class RediancieUpShootState : RediancieStateBase
     {
+        private static int UpShootDamage() => Helper.GetProjDamage(20, 25, 35);
+
+        private static int UpShootCount() => Helper.ScaleValueForDiffMode(2, 2, 3, 4);
+
         public override RediancieStateId StateIndex => RediancieStateId.upShoot;
 
-        private bool FireBeat => Timer >= RediancieDirector.UpShootWarmup && Timer % RediancieDirector.UpShootInterval == 0;
+        private bool FireBeat => Timer >= 30 && Timer % 40 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
@@ -45,13 +50,13 @@ namespace Coralite.Content.Bosses.Rediancie.States
             if (FireBeat)
             {
                 int index = Main.rand.Next(ctx.Followers.Count);
-                int damage = RediancieDirector.UpShootDamage();
-                int shootCount = RediancieDirector.UpShootCount();
+                int damage = UpShootDamage();
+                int shootCount = UpShootCount();
                 for (int i = 0; i < shootCount; i++)
                 {
                     Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), ctx.Followers[index].center,
-                        new Vector2(0, -RediancieDirector.UpShootSpeed).RotatedBy(Main.rand.NextFloat(-RediancieDirector.UpShootSpread, RediancieDirector.UpShootSpread)),
-                        ModContent.ProjectileType<Rediancie_Strike>(), damage, RediancieDirector.UpShootKnockback);
+                        new Vector2(0, -8f).RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f)),
+                        ModContent.ProjectileType<Rediancie_Strike>(), damage, 5f);
                 }
 
                 if (!ctx.DespawnFollowers(1))
@@ -60,7 +65,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
                 }
             }
 
-            if (Timer > RediancieDirector.UpShootEndFrame)
+            if (Timer > 260)
             {
                 return EndAttack(ctx);
             }

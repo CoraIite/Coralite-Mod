@@ -1,6 +1,7 @@
 ﻿using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using InnoVault.Vectors;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls
 {
-    public class DragProj : ModProjectile, IDrawPrimitive, IDrawWarp
+    public class DragProj : ModProjectile, IDrawPrimitive, IDrawWarp, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Blank;
 
@@ -25,6 +26,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override bool ShouldUpdatePosition() => false;
 
+        public override void SetDefaults()
+        {
+            Projectile.ignoreWater = true;
+            Projectile.honeyWet = true;
+            Projectile.tileCollide = false;
+        }
 
         public override void AI()
         {
@@ -50,7 +57,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     {
                         //更新吸收点
                         if (Timer <= 18)
+                        {
+                            SpawnParticle(Vector2.Lerp(split.SplitPos[0], split.SplitPos[^1], Timer / 18f),Helper.NextVec2Dir(1,2));
                             split.SplitDistance = Timer / 18f;
+                        }
 
                         Vector2 startPos = owner.Center;
                         Vector2 endPos = Vector2.Lerp(owner.Center, Projectile.Center, LerpValue);
@@ -64,6 +74,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                         if (Timer > 12)
                         {
+                            SpawnParticle(startPos + Main.rand.NextVector2Circular(owner.width / 3, owner.height / 3), Helper.NextVec2Dir(1, 2));
+
                             if (LerpValue < 0.7f)
                             {
                                 LerpValue += 0.03f;
@@ -92,11 +104,19 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     }
                     break;
             }
+        }
 
+        private void SpawnParticle(Vector2 basePos,Vector2 vel)
+        {
+            int type = Main.rand.NextFromList(0, 0, 0, 1, 1, 1, 2);
+            type = type switch
+            {
+                0 => PRTLoader.GetParticleID<SmallBlackBall>(),
+                1 => PRTLoader.GetParticleID<MiddleBlackBall>(),
+                _ => PRTLoader.GetParticleID<BigBlackBall>(),
+            };
 
-
-
-
+            PRTLoader.NewParticle(basePos + Main.rand.NextVector2Circular(12,12), vel, type, Color.White, Scale: 1);
         }
 
         private void InitWarp(NPC owner)
@@ -130,6 +150,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Alpha = 0;
         }
 
+        public void StopAttack()
+        {
+            TurnToFade();
+        }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (!NpcIndex.GetNPCOwner(out NPC owner, Projectile.Kill))
@@ -142,7 +167,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void DrawPrimitives()
         {
-            if (Alpha == 0 || DragEffectStyle == null)
+            if (Alpha == 0 || DragEffectStyle == null||State==2)
                 return;
 
             Effect effect = ShaderLoader.GetShader("ShadowStarsDissolve");
@@ -171,7 +196,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void DrawWarp()
         {
-            if (Alpha == 0 || WarpPos == null)
+            if (Alpha == 0 || WarpPos == null || State == 2)
                 return;
 
             Texture2D Texture = CoraliteAssets.Laser.WaterFlow.Value;

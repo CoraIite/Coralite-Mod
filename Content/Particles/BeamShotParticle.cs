@@ -10,13 +10,14 @@ namespace Coralite.Content.Particles
     {
         public override string Texture => AssetDirectory.Trails + "BoosterASP";
 
-        public int followNpcIndex;
-        public bool followNpcRot;
+        public int followNPCIndex=-1;
+        public int followProjIndex=-1;
+        public bool followEntityRot;
         public float bottomWidth;
         public float topWidth;
 
-        public float aimBottomWidth=4;
-        public float aimTopWidth=8;
+        public float aimBottomWidth = 4;
+        public float aimTopWidth = 8;
 
         public float targetLength;
         public float length;
@@ -24,19 +25,28 @@ namespace Coralite.Content.Particles
         public float spawnTime = 10;
         public float contiundTime = 20;
 
+        public float StartTopWidth;
+
         public override void SetProperty()
         {
-
+            ShouldKillWhenOffScreen = false;
         }
 
         public override void AI()
         {
-            if (followNpcIndex.GetNPCOwner(out NPC npc))
+            if (followNPCIndex.GetNPCOwner(out NPC npc))
             {
-                if (followNpcRot)
+                if (followEntityRot)
                     SetFollowRotation(npc);
 
                 SetFollowPosition(npc);
+            }
+            if (followProjIndex.GetProjectileOwner(out Projectile proj))
+            {
+                if (followEntityRot)
+                    SetFollowRotation(proj);
+
+                SetFollowPosition(proj);
             }
 
             Opacity++;
@@ -45,7 +55,7 @@ namespace Coralite.Content.Particles
                 float f = Opacity / spawnTime;
                 length = Helper.SqrtEase(f) * targetLength;
 
-                topWidth = Helper.Lerp(bottomWidth * 3, bottomWidth * 2, f);
+                topWidth = Helper.Lerp(StartTopWidth, bottomWidth * 2, f);
             }
             else if (Opacity <= spawnTime + contiundTime)//收束
             {
@@ -72,6 +82,16 @@ namespace Coralite.Content.Particles
             Position = npc.Center + Rotation.ToRotationVector2() * npc.width / 3;
         }
 
+        public virtual void SetFollowRotation(Projectile proj)
+        {
+            Rotation = Rotation.AngleLerp(proj.rotation, 0.2f);
+        }
+
+        public virtual void SetFollowPosition(Projectile proj)
+        {
+            Position = proj.Center + Rotation.ToRotationVector2() * proj.width / 3;
+        }
+
         public override bool PreDraw(SpriteBatch spriteBatch)
         {
             Texture2D Texture = CoraliteAssets.Trail.EdgeSPA2.Value;
@@ -79,15 +99,15 @@ namespace Coralite.Content.Particles
             CoraliteSystem.InitBars();
             CoraliteSystem.InitBars2();
             List<ColoredVertex> bars = CoraliteSystem.Vertexes;
-            List<ColoredVertex> bars2 = CoraliteSystem.Vertexes;
+            List<ColoredVertex> bars2 = CoraliteSystem.Vertexes2;
             Vector2 selfP = Position - Main.screenPosition;
             Vector2 targetP = selfP + Rotation.ToRotationVector2() * length;
             Vector2 normal = (Rotation + MathHelper.PiOver2).ToRotationVector2();
 
-
-            for (int i = 0; i <= 1; i++)
+            int count = (int)(length / 16f);
+            for (int i = 0; i <= count; i++)
             {
-                float factor = i / 1f;
+                float factor = i / (float)count;
                 Vector2 Center = Vector2.Lerp(selfP, targetP, factor);
                 float l = Helper.Lerp(bottomWidth, topWidth, factor);
                 Vector2 Top = Center + (normal * l);

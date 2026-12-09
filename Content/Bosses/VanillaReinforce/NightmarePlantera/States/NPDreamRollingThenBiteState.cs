@@ -45,7 +45,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
             bool done = FadeTickP2(ctx,
                 () => ctx.TargetCenter + (new Vector2(-(ctx.Target?.direction ?? 1), 0) * boss.NextAttackFloat(300, 400)),
-                fadeTime: NightmarePlanteraDirector.P2DashFadeFrames,
+                fadeTime: 30,
                 onTeleport: () => npc.rotation = boss.NextAttackFloat(MathHelper.TwoPi));
 
             boss.NormallySetTentacle();
@@ -61,24 +61,24 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
-            int rolling = NightmarePlanteraDirector.P2RollingFrames;
+            int rolling = 360;
 
             SpinFog(ctx);
 
             float rotFactor = Math.Clamp(Timer / (rolling / 3f), 0, 1);
-            npc.rotation += rotFactor * NightmarePlanteraDirector.P2RollingSpinStep;
+            npc.rotation += rotFactor * 0.35f;
 
-            int delay = NightmarePlanteraDirector.P2RollingDelayBase - (int)(rotFactor * NightmarePlanteraDirector.P2RollingDelayCut);
+            int delay = 30 - (int)(rotFactor * 20);
             if (Timer % delay == 0)
             {
                 int damage = NightmarePlanteraDirector.P2SparkleDamage();
-                for (int i = 0; i < NightmarePlanteraDirector.P2RollingSparkleCount; i++)
+                for (int i = 0; i < 4; i++)
                 {
                     Vector2 dir = (npc.rotation + (i * MathHelper.PiOver2)).ToRotationVector2();
                     npc.NewProjectileInAI_Server<NightmareSparkle_Normal>(npc.Center, dir, damage, 0);
                 }
 
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 Helper.PlayPitched(CoraliteSoundID.CrystalSerpent_Item109, npc.Center, pitchAdjust: -0.5f);
             }
 
@@ -101,14 +101,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity = new Vector2(0, NightmarePlanteraDirector.P2RollingBiteSpeed);
+            npc.velocity = new Vector2(0, 48f);
             boss.alpha = 1;
             boss.canDrawWarp = false;
 
             int direction = Math.Sign(ctx.TargetCenter.X - npc.Center.X);
             npc.Center = ctx.TargetCenter + new Vector2(
-                direction * boss.AttackRandom.Next(NightmarePlanteraDirector.P2RollingBiteSideMin, NightmarePlanteraDirector.P2RollingBiteSideMax),
-                NightmarePlanteraDirector.P2RollingBiteHeight);
+                direction * boss.AttackRandom.Next(400, 600),
+                -600f);
             npc.rotation = MathHelper.PiOver2;
 
             SnapTentacles(ctx);

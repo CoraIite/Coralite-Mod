@@ -322,6 +322,12 @@ Directory: {
 			Find the Crystal Cave and begin your magike era!
 			'''
 	}
+
+	ShadowBallKnowledge: {
+		Name: Mods.Coralite.Knowledges.Directory.ShadowBallKnowledge.Name
+		LockTip: Mods.Coralite.Knowledges.Directory.ShadowBallKnowledge.LockTip
+		Description: Mods.Coralite.Knowledges.Directory.ShadowBallKnowledge.Description
+	}
 }
 
 Series: {
@@ -951,5 +957,10 @@ Pages: {
 		ForestLensDescription5: The Forest Lens requires the entire back wall to be covered with Grass Walls or Flower Walls to function
 		ForestLensDescription6: Note! The Forest Lens is a 2-wide, 3-tall block. Please ensure the wall fully covers behind it
 		ForestLensDescription7: Place more Forest Lenses!
+	}
+
+	ShadowBallPage: {
+		Title: Mods.Coralite.Knowledges.Pages.ShadowBallPage.Title
+		Description: Mods.Coralite.Knowledges.Pages.ShadowBallPage.Description
 	}
 }

@@ -34,6 +34,9 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             Recover = 4,
         }
 
+        /// <summary>冲刺放电伤害 120/140/200；爆发中速度 0.985 衰减。沿用旧值 AI.DashDischarging.cs:127,161</summary>
+        private static int DashDischargeDamage() => Helper.GetProjDamage(120, 140, 200);
+
         private Beat CurrentBeat => (Beat)BeatIndex;
 
         private bool launchThisFrame;
@@ -73,27 +76,27 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         {
             NPC npc = ctx.Npc;
             npc.QuickSetDirection();
-            ctx.DeclareRotationNormal(ThunderveinDirector.RaidWindupRotRate);
+            ctx.DeclareRotationNormal(0.2f);
 
-            if (npc.velocity.Length() < ThunderveinDirector.RaidWindupBackSpeed)
+            if (npc.velocity.Length() < 8f)
             {
-                npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * ThunderveinDirector.RaidWindupBackAccel;
+                npc.velocity += (npc.Center - ctx.Target.Center).SafeNormalize(Vector2.Zero) * 0.65f;
             }
 
             ctx.DeclareDirect();
             ctx.Boss.UpdateAllOldCaches();
             ctx.DrawShadows = true;
-            ctx.ShadowScale = ThunderveinDirector.DashDischargeWindupShadowScale;
+            ctx.ShadowScale = 1.2f;
 
-            npc.frame.Y = Math.Min(ThunderveinDirector.DashDischargeFlapStartFrame + (Timer / ThunderveinDirector.DashDischargeFlapTicks), 7);
+            npc.frame.Y = Math.Min(1 + (Timer / 6), 7);
 
-            if (Timer < ThunderveinDirector.DashDischargeFlapFrames)
+            if (Timer < 42)
             {
                 return;
             }
 
             ctx.Boss.DashFrame();
-            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ThunderveinDirector.DashDischargeSpeed;
+            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 40f;
             npc.rotation = npc.velocity.ToRotation();
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
             launchThisFrame = true;
@@ -109,8 +112,8 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             }
 
             SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, ctx.Npc.Center);
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.RaidSkyLight,
-                ThunderveinDirector.DashDischargeDashFrames - ThunderveinDirector.RaidSkyLightFadeOffset, ThunderveinDirector.RaidSkyLightExchange);
+            ThunderveinDragon.SetBackgroundLight(0.4f,
+                60 - 3, 8);
         }
 
         /// <summary>长冲：每帧重新指向玩家，贴到 200 px 内或 60 帧到点就刹停。旧 :62-84</summary>
@@ -118,20 +121,20 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
         {
             NPC npc = ctx.Npc;
             ctx.DeclareDashing();
-            ctx.ShadowScale = ThunderveinDirector.DashDischargeWindupShadowScale;
+            ctx.ShadowScale = 1.2f;
             ctx.Boss.UpdateAllOldCaches();
 
             ctx.Boss.GetLengthToTargetPos(ctx.Target.Center, out float xLength, out _);
-            if (xLength > ThunderveinDirector.DashDischargeTrackX)
+            if (xLength > 100f)
             {
                 npc.QuickSetDirection();
             }
 
-            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * ThunderveinDirector.DashDischargeSpeed;
+            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 40f;
             npc.rotation = npc.velocity.ToRotation();
             ctx.DeclareDirect();
 
-            if (Timer <= ThunderveinDirector.DashDischargeDashFrames && ctx.TargetDistance >= ThunderveinDirector.DashDischargeStopDistance)
+            if (Timer <= 60 && ctx.TargetDistance >= 200f)
             {
                 return;
             }
@@ -152,14 +155,14 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.DeclareNoRot();
             ctx.DeclareChase(ctx.Target.Center, ThunderveinDirector.DashDischargeCharge);
 
-            float edge = ThunderveinDirector.DashDischargeDustEdgeFrom
-                + (ThunderveinDirector.DashDischargeDustEdgeGain * Math.Clamp(Timer / (float)ThunderveinDirector.DashDischargeChargeFrames, 0f, 1f));
+            float edge = 200f
+                + (420f * Math.Clamp(Timer / (float)((7 * 4) + 20), 0f, 1f));
             DischargeDust(ctx, edge / 2f);
 
             // 旧代码 ++frameCounter > 7 即每 8 帧推一格，推到第 4 格停住
-            npc.frame.Y = Math.Min(Timer / (ThunderveinDirector.DashDischargeChargeFrameTicks + 1), 4);
+            npc.frame.Y = Math.Min(Timer / (7 + 1), 4);
 
-            if (Timer <= ThunderveinDirector.DashDischargeChargeFrames)
+            if (Timer <= ((7 * 4) + 20))
             {
                 return;
             }
@@ -182,10 +185,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             SoundEngine.PlaySound(CoraliteSoundID.NoUse_Electric_Item93, ctx.Npc.Center);
             SoundEngine.PlaySound(CoraliteSoundID.BigBOOM_Item62, ctx.Npc.Center);
-            Shake(ctx, Vector2.UnitY * ThunderveinDirector.BurstShakeDirY, ThunderveinDirector.BigBurstShakeStrength,
-                ThunderveinDirector.BigBurstShakeVibration, ThunderveinDirector.BigBurstShakeFrames);
-            ThunderveinDragon.SetBackgroundLight(ThunderveinDirector.DischargeSkyLight,
-                ThunderveinDirector.DischargeBurstFrames - ThunderveinDirector.DischargeSkyFadeOffset, ThunderveinDirector.DischargeSkyExchange);
+            Shake(ctx, Vector2.UnitY * 1.4f, 26,
+                26f, 25);
+            ThunderveinDragon.SetBackgroundLight(0.5f,
+                ThunderveinDirector.DischargeBurstFrames - 3, 8);
         }
 
         private void UpdateBurst(ThunderveinDragonContext ctx)
@@ -194,8 +197,8 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.CurrentSurrounding = true;
             ctx.Boss.UpdateAllOldCaches();
             ctx.DeclareNoRot();
-            ctx.DeclareDamp(ThunderveinDirector.DashDischargeBurstDamp);
-            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.DischargeBurstFrames, ThunderveinDirector.BurstShadowScaleTo);
+            ctx.DeclareDamp(0.985f);
+            BurstShadowEnvelope(ctx, T / (float)ThunderveinDirector.DischargeBurstFrames, 2.5f);
             BurstMouthFrame(ctx.Npc);
 
             if (Timer > ThunderveinDirector.DischargeBurstFrames)
@@ -225,15 +228,15 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             if (launchThisFrame)
             {
                 launchThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
             }
 
             if (fireThisFrame)
             {
                 fireThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 ctx.Npc.NewProjectileDirectInAI<StrongDischargingBurst>(ctx.Npc.Center, Vector2.Zero,
-                    ThunderveinDirector.DashDischargeDamage(), 0, ctx.Npc.target,
+                    DashDischargeDamage(), 0, ctx.Npc.target,
                     ThunderveinDirector.DischargeBurstFrames, ctx.Npc.whoAmI);
             }
 

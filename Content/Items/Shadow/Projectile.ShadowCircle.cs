@@ -667,7 +667,7 @@ namespace Coralite.Content.Items.Shadow
 
     public class ShadowCircle_CrystalMinion : ModProjectile
     {
-        public override string Texture => AssetDirectory.ShadowItems + "ShadowEnergy";
+        public override string Texture => AssetDirectory.ShadowItems + "ShadowFire";
 
         public ref float DieTimer => ref Projectile.ai[2];
 
@@ -933,7 +933,7 @@ namespace Coralite.Content.Items.Shadow
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D mainTex = Projectile.GetTextureValue();
-            Rectangle frameBox = mainTex.Frame(1, 7, 0, Projectile.frame);
+            Rectangle frameBox = mainTex.Frame(7, 1, Projectile.frame, 0);
             Vector2 origin = new(mainTex.Width / 2, mainTex.Height / 14);
 
             if (Projectile.ai[0] > 0)

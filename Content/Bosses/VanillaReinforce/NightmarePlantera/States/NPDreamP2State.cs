@@ -39,7 +39,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             }
 
             boss.NormallySetTentacle();
-            ctx.DeclareDamp(NightmarePlanteraDirector.P2BiteRecoverDamp);
+            ctx.DeclareDamp(0.9f);
             boss.NormallyUpdateTentacle();
         }
 
@@ -64,9 +64,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             boss.RollAttackSeedForNextMove();
             ctx.ResetAttackLocals();
-            ctx.MarkDecision();
+            ctx.NetUpdate();
 
-            if (ctx.Npc.life < ctx.Npc.lifeMax * NightmarePlanteraDirector.Phase2SelfExchangeLifeRatio)
+            if (ctx.Npc.life < ctx.Npc.lifeMax * (1f / 5f))
             {
                 boss.OnExchangeToP3();
                 return Create(NightmarePlanteraStateId.exchange_P2_P3);
@@ -82,7 +82,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlanteraStateId primary = SlotOf(ctx, slot);
 
             ctx.MoveCount++;
-            if (ctx.MoveCount > NightmarePlanteraDirector.P2MoveCycleLength)
+            if (ctx.MoveCount > 11)
             {
                 ctx.MoveCount = 0;
             }
@@ -200,12 +200,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             if (checkRepeat)
             {
-                if (NightmarePlanteraDirector.P2ForbidImmediateRepeat && (int)id == ctx.LastPickedState)
+                if (false && (int)id == ctx.LastPickedState)
                 {
                     return null;
                 }
 
-                if (ctx.CountRecentPicks((int)id) >= NightmarePlanteraDirector.P2RepeatCap)
+                if (ctx.CountRecentPicks((int)id) >= int.MaxValue)
                 {
                     return null;
                 }
@@ -220,7 +220,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             // 旧选招表只给待机配了时长，其余招式沿用上一手留下的 ShootCount（它们各自会在招内改写）。
             if (id == NightmarePlanteraStateId.p2_Idle)
             {
-                ctx.ShootCount = NightmarePlanteraDirector.P2IdleFrames;
+                ctx.ShootCount = 300f;
             }
 
             ctx.RecordPick((int)id);
@@ -249,14 +249,14 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             boss.RollAttackSeedForNextMove();
             ctx.ResetAttackLocals();
             ctx.MoveCount = 0;
-            ctx.MarkDecision();
+            ctx.NetUpdate();
 
-            if (boss.fantasyKillCount > NightmarePlanteraDirector.P2DreamingKillCap)
+            if (boss.fantasyKillCount > 7)
             {
                 boss.KillFantasySparkle();
             }
 
-            if (npc.life < npc.lifeMax * NightmarePlanteraDirector.Phase2SelfExchangeLifeRatio)
+            if (npc.life < npc.lifeMax * (1f / 5f))
             {
                 boss.OnExchangeToP3();
                 return Create(NightmarePlanteraStateId.exchange_P2_P3);
@@ -270,7 +270,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 case 2:
                 case 4:
                     id = NightmarePlanteraStateId.dreamingNightmareBite;
-                    ctx.ShootCount = NightmarePlanteraDirector.P2DreamingStalkFrames;
+                    ctx.ShootCount = 60f;
                     break;
                 case 1:
                 case 3:
@@ -278,7 +278,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     id = NightmarePlanteraStateId.dreamingSpikeHell;
                     break;
                 default:
-                    ctx.ShootCount = NightmarePlanteraDirector.P2DreamingStalkFrames;
+                    ctx.ShootCount = 60f;
                     id = NightmarePlanteraStateId.dreamingFantasyHunting;
                     break;
             }
@@ -306,8 +306,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
             Vector2 center = ctx.TargetCenter + new Vector2(
-                ctx.Boss.NextAttackFromList(-1, 1) * NightmarePlanteraDirector.P2DreamingSparkleSide,
-                NightmarePlanteraDirector.P2DreamingSparkleHeight);
+                ctx.Boss.NextAttackFromList(-1, 1) * 500f,
+                -300f);
             NightmarePlantera.TargetFantasySparkle = npc.NewNpcInAI_Server<FantasySparkle>(center);
         }
 

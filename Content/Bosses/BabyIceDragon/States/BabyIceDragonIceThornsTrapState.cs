@@ -1,6 +1,7 @@
 using Coralite.Content.Bosses.BabyIceDragon.Core;
 using InnoVault.StateMachines;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {
@@ -20,6 +21,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             /// <summary>停住吼叫并布置陷阱。</summary>
             Roar,
         }
+
+        /// <summary>冰刺球数量 4 / 5 / 6（普通 / 专家 / 大师），环绕目标半径 240~350。沿用旧值 AI.IceThronsTrap.cs:79-89</summary>
+        private static int ThornsTrapCount() => Main.masterMode ? 6 : (Main.expertMode ? 5 : 4);
 
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
@@ -42,15 +46,15 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             if ((Beat)BeatIndex == Beat.Approach)
             {
-                return Timer > BabyIceDragonDirector.RoarAttackApproachTimeout ? EndAttack(ctx) : null;
+                return Timer > 400 ? EndAttack(ctx) : null;
             }
 
-            if (Timer == BabyIceDragonDirector.RoarAttackSpawnFrame)
+            if (Timer == 60)
             {
                 SpawnTraps(ctx);
             }
 
-            if (Timer > BabyIceDragonDirector.RoarAttackEndFrame)
+            if (Timer > 120)
             {
                 return EndAttack(ctx);
             }
@@ -61,16 +65,16 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// <summary>在目标周围均分一圈、每个半径随机的冰刺陷阱。旧 AI.IceThronsTrap.cs:77-95</summary>
         private static void SpawnTraps(BabyIceDragonContext ctx)
         {
-            int howMany = BabyIceDragonDirector.ThornsTrapCount();
+            int howMany = ThornsTrapCount();
             float rot = Main.rand.NextFloat(MathHelper.TwoPi);
             for (int i = 0; i < howMany; i++)
             {
-                int randomWidth = Main.rand.Next(BabyIceDragonDirector.ThornsTrapRadiusMin, BabyIceDragonDirector.ThornsTrapRadiusMax);
+                int randomWidth = Main.rand.Next(240, 350);
                 NPC.NewNPCDirect(ctx.Npc.GetSource_FromAI(), ctx.Target.Center + (rot.ToRotationVector2() * randomWidth), ModContent.NPCType<IceThornsTrap>());
                 rot += MathHelper.TwoPi / howMany;
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
     }
 }

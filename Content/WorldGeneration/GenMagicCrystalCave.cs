@@ -617,6 +617,11 @@ namespace Coralite.Content.WorldGeneration
             return chestPos;
         }
 
+        public static void CleatCrystalCave()
+        {
+            MagicCrystalCaveCenters.Clear();
+        }
+
         public static void LoadCrystalCave(TagCompound tag)
         {
             MagicCrystalCaveCenters.Clear();

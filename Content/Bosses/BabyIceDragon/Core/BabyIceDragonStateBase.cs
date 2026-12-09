@@ -2,7 +2,7 @@ using Coralite.Content.Bosses.BabyIceDragon.States;
 using Coralite.Content.Items.Icicle;
 using Coralite.Content.Particles;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
 using Terraria;
@@ -63,7 +63,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         public override int StateId => (int)StateIndex;
 
         /// <summary>超时兜底帧数；演出态可覆盖为更大值。</summary>
-        protected virtual int TimeoutFrames => BabyIceDragonDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 1500;
 
         /// <summary>本拍内已补放过的最高一次性拍点（-1 无）；换拍或收养到新拍时清零。</summary>
         private int cueMark = -1;
@@ -173,9 +173,9 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
                 return;
             }
 
-            PunchCameraModifier modifier = new(ctx.Npc.Center, new Vector2(BabyIceDragonDirector.RoarShakeDir, BabyIceDragonDirector.RoarShakeDir),
-                BabyIceDragonDirector.RoarShakeStrength, BabyIceDragonDirector.RoarShakeVibration, BabyIceDragonDirector.RoarShakeFrames,
-                BabyIceDragonDirector.ShakeFalloffDistance, "BabyIceDragon");
+            PunchCameraModifier modifier = new(ctx.Npc.Center, new Vector2(0.8f, 0.8f),
+                5f, 20f, 40,
+                1000f, "BabyIceDragon");
             Main.instance.CameraModifiers.Add(modifier);
         }
 
@@ -189,7 +189,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
             }
 
             SoundEngine.PlaySound(SoundID.Roar, ctx.Npc.Center);
-            PRTLoader.NewParticle(ctx.MouthCenter(), Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, BabyIceDragonDirector.RoarParticleScale);
+            PRTLoader.NewParticle(ctx.MouthCenter(), Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, 0.1f);
             RoarShake(ctx);
         }
 
@@ -206,14 +206,14 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
 
             int t = tick < 0 ? Timer : tick;
             Vector2 mouth = ctx.MouthCenter();
-            if (t % BabyIceDragonDirector.RoarWaveInterval == 0)
+            if (t % 10 == 0)
             {
-                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<RoaringWave>(), Color.White, BabyIceDragonDirector.RoarParticleScale);
+                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<RoaringWave>(), Color.White, 0.1f);
             }
 
-            if (t % BabyIceDragonDirector.RoarLineInterval == 0)
+            if (t % 20 == 0)
             {
-                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, BabyIceDragonDirector.RoarParticleScale);
+                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<RoaringLine>(), Color.White, 0.1f);
             }
         }
 
@@ -227,19 +227,19 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
 
             SoundEngine.PlaySound(CoraliteSoundID.IceMagic_Item28, ctx.Npc.Center);
             NPC npc = ctx.Npc;
-            for (int i = 0; i < BabyIceDragonDirector.ChargeStarCount; i++)
+            for (int i = 0; i < 4; i++)
             {
-                IceStarLight.Spawn(npc.Center + Main.rand.NextVector2CircularEdge(BabyIceDragonDirector.ChargeStarRadius, BabyIceDragonDirector.ChargeStarRadius),
-                    Main.rand.NextVector2CircularEdge(BabyIceDragonDirector.ChargeStarSpeed, BabyIceDragonDirector.ChargeStarSpeed), 1f,
-                    () => npc.Center + ((npc.rotation + (npc.direction > 0 ? 0f : 3.141f)).ToRotationVector2() * BabyIceDragonDirector.ChargeStarMouthOffset),
-                    BabyIceDragonDirector.ChargeStarSpeedLimit);
+                IceStarLight.Spawn(npc.Center + Main.rand.NextVector2CircularEdge(100f, 100f),
+                    Main.rand.NextVector2CircularEdge(3f, 3f), 1f,
+                    () => npc.Center + ((npc.rotation + (npc.direction > 0 ? 0f : 3.141f)).ToRotationVector2() * 30f),
+                    16f);
             }
 
             if (halos)
             {
                 Vector2 mouth = ctx.MouthCenter();
-                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<IceBurstHalo_Reverse>(), Scale: BabyIceDragonDirector.ChargeHaloScaleSmall);
-                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<IceBurstHalo_Reverse>(), Scale: BabyIceDragonDirector.ChargeHaloScaleBig);
+                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<IceBurstHalo_Reverse>(), Scale: 0.8f);
+                PRTLoader.NewParticle(mouth, Vector2.Zero, CoraliteContent.ParticleType<IceBurstHalo_Reverse>(), Scale: 1.2f);
             }
         }
 
@@ -257,16 +257,16 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>吼叫招（冰刺陷阱 / 冰雹）就位段：距离超过 440 就追目标上方 200 px。旧 AI.IceThronsTrap.cs:20-35</summary>
         protected static bool RoarAttackApproach(BabyIceDragonContext ctx)
         {
-            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) <= BabyIceDragonDirector.RoarAttackApproachDistance)
+            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) <= 440f)
             {
                 return false;
             }
 
             ctx.FaceTarget();
-            ctx.DeclareHoverY(BabyIceDragonDirector.RoarAttackHoverY, BabyIceDragonDirector.RoarAttackHoverY, BabyIceDragonDirector.RoarAttackDeadZoneY,
-                BabyIceDragonDirector.RoarAttackSpeedY, BabyIceDragonDirector.RoarAttackAccelY, BabyIceDragonDirector.RoarAttackTurnY, BabyIceDragonDirector.RoarAttackDamp);
-            ctx.DeclareApproachX(BabyIceDragonDirector.RoarAttackDeadZoneX, BabyIceDragonDirector.RoarAttackSpeedX, BabyIceDragonDirector.RoarAttackAccelX,
-                BabyIceDragonDirector.RoarAttackTurnX, BabyIceDragonDirector.RoarAttackDamp, BabyIceDragonDirector.RoarAttackDamp);
+            ctx.DeclareHoverY(200f, 200f, 50f,
+                8f, 0.25f, 0.3f, 0.96f);
+            ctx.DeclareApproachX(160f, 16f, 0.25f,
+                0.3f, 0.96f, 0.96f);
             ctx.DeclareFlyingFrame();
             return true;
         }
@@ -277,27 +277,27 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// </summary>
         protected void RoarAttackShared(BabyIceDragonContext ctx)
         {
-            ctx.DeclareDamp(BabyIceDragonDirector.RoarAttackDamp2);
-            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, BabyIceDragonDirector.RoarAttackRotationStep);
+            ctx.DeclareDamp(0.97f);
+            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, 0.04f);
 
-            if (Timer == BabyIceDragonDirector.RoarAttackStopFrame)
+            if (Timer == 30)
             {
                 ctx.SetFrame(0, 3);
                 ctx.Npc.velocity = Vector2.Zero;
                 ctx.DeclareDirect();
             }
 
-            if (Timer < BabyIceDragonDirector.RoarAttackRoarFrame)
+            if (Timer < 50)
             {
                 return;
             }
 
-            if (CueDue(BabyIceDragonDirector.RoarAttackRoarFrame))
+            if (CueDue(50))
             {
                 RoarCue(ctx);
             }
 
-            if (Timer < BabyIceDragonDirector.RoarAttackParticleEnd)
+            if (Timer < 90)
             {
                 RoarParticles(ctx);
                 return;

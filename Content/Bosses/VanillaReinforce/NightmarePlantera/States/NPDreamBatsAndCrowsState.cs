@@ -67,7 +67,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             boss.NormallySetTentacle();
 
             if (!FadeTickP2(ctx,
-                () => boss.PickTargetTeleportOffset(NightmarePlanteraDirector.P2BatsTeleportMin, NightmarePlanteraDirector.P2BatsTeleportMax),
+                () => boss.PickTargetTeleportOffset(600, 800),
                 postTeleport: () =>
                 {
                     npc.rotation = (ctx.TargetCenter - npc.Center).ToRotation();
@@ -86,7 +86,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             Orbit(ctx);
 
-            if (Timer <= NightmarePlanteraDirector.P2BatsSettleFrames)
+            if (Timer <= 30)
             {
                 return;
             }
@@ -104,46 +104,46 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             float targetRot = (ctx.TargetCenter - npc.Center).ToRotation();
             int damage = NightmarePlanteraDirector.P2SparkleDamage();
 
-            if (Timer % NightmarePlanteraDirector.P2BatsPairInterval == 0)
+            if (Timer % 10 == 0)
             {
                 for (int i = -1; i < 2; i += 2)
                 {
-                    float angle = targetRot + (i * NightmarePlanteraDirector.P2BatsPairAngle)
-                        + boss.NextAttackFloat(-NightmarePlanteraDirector.P2BatsPairJitter, NightmarePlanteraDirector.P2BatsPairJitter);
+                    float angle = targetRot + (i * 0.6f)
+                        + boss.NextAttackFloat(-0.04f, 0.04f);
                     npc.NewProjectileInAI_Server<NightmareBat>(boss.GetPhase1MousePos(),
-                        angle.ToRotationVector2() * NightmarePlanteraDirector.P2BatsPairSpeed, damage, 1, -1, boss.ZenithProjSeed(), 0);
+                        angle.ToRotationVector2() * 18f, damage, 1, -1, boss.ZenithProjSeed(), 0);
                 }
 
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 Helper.PlayPitched(CoraliteSoundID.Fairy_NPCHit5, npc.Center, pitch: 0.2f);
             }
 
-            if (Timer > NightmarePlanteraDirector.P2BatsAimInterval && Timer % NightmarePlanteraDirector.P2BatsAimInterval == 0)
+            if (Timer > 20 && Timer % 20 == 0)
             {
-                float angle = targetRot + boss.NextAttackFloat(-NightmarePlanteraDirector.P2BatsAimJitter, NightmarePlanteraDirector.P2BatsAimJitter);
+                float angle = targetRot + boss.NextAttackFloat(-0.55f, 0.55f);
                 npc.NewProjectileInAI_Server<NightmareBat>(boss.GetPhase1MousePos(),
-                    angle.ToRotationVector2() * NightmarePlanteraDirector.P2BatsAimSpeed, damage, 1, -1, boss.ZenithProjSeed(), 0);
-                ctx.MarkDecision();
+                    angle.ToRotationVector2() * 10f, damage, 1, -1, boss.ZenithProjSeed(), 0);
+                ctx.NetUpdate();
             }
 
-            if (Timer > NightmarePlanteraDirector.P2CrowStartFrame && Timer % NightmarePlanteraDirector.P2CrowInterval == 0)
+            if (Timer > 40 && Timer % 28 == 0)
             {
                 float rot = boss.NextAttackFloat(MathHelper.TwoPi);
-                for (int i = 0; i < NightmarePlanteraDirector.P2CrowCount; i++)
+                for (int i = 0; i < 3; i++)
                 {
                     npc.NewProjectileInAI_Server<NightmareCrow>(boss.GetPhase1MousePos(),
-                        (rot + (i * MathHelper.TwoPi / NightmarePlanteraDirector.P2CrowCount)).ToRotationVector2() * NightmarePlanteraDirector.P2CrowSpeed,
+                        (rot + (i * MathHelper.TwoPi / 3)).ToRotationVector2() * 11f,
                         damage, 1, -1, boss.ZenithProjSeedNeg2(), 0,
-                        boss.NextAttackFromList(-1, 1) * NightmarePlanteraDirector.P2CrowSpin);
+                        boss.NextAttackFromList(-1, 1) * 0.017f);
                 }
 
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 Helper.PlayPitched(CoraliteSoundID.BloodThron_Item113, npc.Center, pitch: 0.2f);
             }
 
-            SpinFadeOut(ctx, NightmarePlanteraDirector.P2BatsOrbitFrames, npc.Center);
+            SpinFadeOut(ctx, 320, npc.Center);
 
-            if (Timer <= NightmarePlanteraDirector.P2BatsOrbitFrames)
+            if (Timer <= 320)
             {
                 return;
             }
@@ -158,20 +158,20 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             NPC npc = ctx.Npc;
 
-            npc.velocity = new Vector2(0, NightmarePlanteraDirector.P2RollingBiteSpeed);
+            npc.velocity = new Vector2(0, 48f);
             boss.alpha = 1;
             boss.canDrawWarp = false;
 
             int direction = Math.Sign(ctx.TargetCenter.X - npc.Center.X);
             npc.Center = ctx.TargetCenter + new Vector2(
-                direction * boss.AttackRandom.Next(NightmarePlanteraDirector.P2BatsLandSideMin, NightmarePlanteraDirector.P2BatsLandSideMax),
-                boss.AttackRandom.Next(-NightmarePlanteraDirector.P2BatsLandHeight, NightmarePlanteraDirector.P2BatsLandHeight));
+                direction * boss.AttackRandom.Next(680, 820),
+                boss.AttackRandom.Next(-200, 200));
             npc.rotation = MathHelper.PiOver2;
 
             SnapTentacles(ctx);
             ctx.ShootCount = (npc.Center - ctx.TargetCenter).ToRotation();
 
-            BatRing(ctx, NightmarePlanteraDirector.P2BatsRingSpeed, 1, NightmarePlanteraDirector.P2BatsRingSpin);
+            BatRing(ctx, 10f, 1, 0.015f);
         }
 
         /// <summary>收束自旋：转速由 0.35 衰减到 0，每 30 帧一圈蝙蝠（自转方向交替）、每 55 帧一圈乌鸦。</summary>
@@ -180,36 +180,36 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
             NightmarePlantera boss = ctx.Boss;
             Vector2 center = npc.Center;
-            float rolling = NightmarePlanteraDirector.P2BatsSpinFrames;
+            float rolling = 120f;
 
             float rotFactor = Math.Clamp(1 - (Timer / rolling), 0, 1);
-            npc.rotation += rotFactor * NightmarePlanteraDirector.P2RollingSpinStep;
+            npc.rotation += rotFactor * 0.35f;
 
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2BatsSpinOrbitDistance, NightmarePlanteraDirector.P2BatsSpinOrbitSpeed,
-                NightmarePlanteraDirector.P2BatsSpinOrbitAccel, NightmarePlanteraDirector.P2BatsSpinOrbitRolling,
-                NightmarePlanteraDirector.P2BatsSpinOrbitAngle, ctx.ShootCount);
+            CircleMovement(ctx, Timer, 640f, 40f,
+                0.4f, 720f,
+                0.14f, ctx.ShootCount);
 
             SpinFog(ctx);
-            SpinTentacles(ctx, center, npc.Center, Timer / rolling, NightmarePlanteraDirector.P2BatsSpinTentacleTurns);
+            SpinTentacles(ctx, center, npc.Center, Timer / rolling, 3f);
 
-            if (Timer % NightmarePlanteraDirector.P2BatsSpinRingInterval == 0)
+            if (Timer % 30 == 0)
             {
-                BatRing(ctx, NightmarePlanteraDirector.P2BatsRingSpeed, 0,
-                    (Timer % NightmarePlanteraDirector.P2BatsSpinRingFlipPeriod == 0 ? 1 : -1) * NightmarePlanteraDirector.P2BatsRingSpin);
+                BatRing(ctx, 10f, 0,
+                    (Timer % 60 == 0 ? 1 : -1) * 0.015f);
             }
 
-            if (Timer > NightmarePlanteraDirector.P2BatsAimInterval && Timer % NightmarePlanteraDirector.P2BatsSpinCrowInterval == 0)
+            if (Timer > 20 && Timer % 55 == 0)
             {
                 int damage = NightmarePlanteraDirector.P2SparkleDamage();
                 for (int i = 0; i < NightmarePlanteraDirector.P2BatsRingCount; i++)
                 {
                     npc.NewProjectileInAI_Server<NightmareCrow>(boss.GetPhase1MousePos(),
                         (npc.rotation + (i * MathHelper.TwoPi / NightmarePlanteraDirector.P2BatsRingCount)).ToRotationVector2()
-                            * NightmarePlanteraDirector.P2BatsSpinCrowSpeed,
-                        damage, 1, -1, boss.ZenithProjSeed(), 0, -NightmarePlanteraDirector.P2BatsSpinCrowSpin);
+                            * 12f,
+                        damage, 1, -1, boss.ZenithProjSeed(), 0, -0.0175f);
                 }
 
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 Helper.PlayPitched(CoraliteSoundID.BloodThron_Item113, npc.Center, pitch: 0.2f);
             }
 
@@ -222,7 +222,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void RecoverBeat(NightmarePlanteraContext ctx)
         {
             ctx.Boss.DoRotation(0.3f);
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2BatsRecoverDistance, NightmarePlanteraDirector.P2BatsRecoverSpeed);
+            CircleMovement(ctx, Timer, 100f, 30f);
             ctx.Boss.NormallySetTentacle();
         }
 
@@ -230,9 +230,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void Orbit(NightmarePlanteraContext ctx)
         {
             ctx.Boss.NormallySetTentacle();
-            CircleMovement(ctx, Timer, NightmarePlanteraDirector.P2BatsOrbitDistance, NightmarePlanteraDirector.P2BatsOrbitSpeed,
-                NightmarePlanteraDirector.P2BatsOrbitAccel, NightmarePlanteraDirector.P2BatsOrbitRolling,
-                NightmarePlanteraDirector.P2BatsOrbitAngle, ctx.ShootCount);
+            CircleMovement(ctx, Timer, 650f, 56f,
+                0.7f, 550f,
+                0.34f, ctx.ShootCount);
             ctx.Boss.DoRotation(0.3f);
         }
 
@@ -250,12 +250,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     damage, 1, -1, boss.ZenithProjSeedNeg2(), ai1, spin);
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
             Helper.PlayPitched(CoraliteSoundID.BloodThron_Item113, npc.Center, pitch: 0.2f);
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P2BatsRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 40
                 ? NPDreamP2State.Commit(ctx)
                 : null;
     }

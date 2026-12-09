@@ -3,14 +3,34 @@ Lemonade: {
 	Description: Mods.Coralite.Dots.Lemonade.Description
 }
 
-DotTags.SourTag.Name: Mods.Coralite.Dots.DotTags.SourTag.Name
+DotTags: {
+	SourTag.Name: Mods.Coralite.Dots.DotTags.SourTag.Name
+	SweetTag.Name: Mods.Coralite.Dots.DotTags.SweetTag.Name
+}
 
 DotTips: {
 	MaxLayers: Max stacks: {0}
 	TriggerInterval: Trigger interval: {0} seconds
+	ArmorPenetrationText: Mods.Coralite.Dots.DotTips.ArmorPenetrationText
+	OtherDotDamageBonusText: Mods.Coralite.Dots.DotTips.OtherDotDamageBonusText
 }
 
 LemonadeDot: {
 	Name: Mods.Coralite.Dots.LemonadeDot.Name
 	Description: Mods.Coralite.Dots.LemonadeDot.Description
+}
+
+SucroseDot: {
+	Name: Mods.Coralite.Dots.SucroseDot.Name
+	Description: Mods.Coralite.Dots.SucroseDot.Description
+}
+
+RockSugarDot: {
+	Name: Mods.Coralite.Dots.RockSugarDot.Name
+	Description: Mods.Coralite.Dots.RockSugarDot.Description
+}
+
+HawthornSourDot: {
+	Name: Mods.Coralite.Dots.HawthornSourDot.Name
+	Description: Mods.Coralite.Dots.HawthornSourDot.Description
 }

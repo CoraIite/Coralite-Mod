@@ -59,6 +59,7 @@ VisualEffectConfig: {
 	}
 
 	Headers: {
+		ShadowBall: Shadow Ball Visual Effects
 		HitEffects: Hit Effects
 		OtherVisualEffects: Other Visual Effects
 		NightmarePlantera: Nightmare Plantera Header
@@ -88,6 +89,11 @@ VisualEffectConfig: {
 	UseNightmareBossBar: {
 		Label: Use Nightmare Boss Bar
 		Tooltip: Enable special effects of nightmare plantera's boss bar
+	}
+
+	LunarContourEffect: {
+		Label: Lunar Contour Effect
+		Tooltip: Draw contours inside lunar eclipse projectiles. Disable to use a solid fill.
 	}
 
 	HylianShieldScreenHighlight: {

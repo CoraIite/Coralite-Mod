@@ -5,6 +5,7 @@ using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {
@@ -15,10 +16,12 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     [VaultState((int)BloodiancieStateId.summon, typeof(BloodiancieContext))]
     internal sealed class BloodiancieSummonState : BloodiancieStateBase
     {
+        private static int SummonMinionCap() => Helper.ScaleValueForDiffMode(2, 3, 3, 4);
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.summon;
 
         /// <summary>召唤拍：每 40 帧（两端同算）。</summary>
-        private bool SummonBeat => Timer % BloodiancieDirector.SummonInterval == 0;
+        private bool SummonBeat => Timer % 40 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
@@ -37,13 +40,13 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 return;
             }
 
-            if (Timer % BloodiancieDirector.SummonDustInterval == 0)
+            if (Timer % 10 == 0)
             {
                 Vector2 anchor = ctx.Followers[^1].center;
-                for (int i = 0; i < BloodiancieDirector.SummonDustCount; i++)
+                for (int i = 0; i < 6; i++)
                 {
-                    Dust dust = Dust.NewDustPerfect(anchor + Main.rand.NextVector2Circular(BloodiancieDirector.SummonDustSpread, BloodiancieDirector.SummonDustSpread),
-                        DustID.GemRuby, Vector2.Zero, 0, default, BloodiancieDirector.SummonDustScale);
+                    Dust dust = Dust.NewDustPerfect(anchor + Main.rand.NextVector2Circular(20f, 20f),
+                        DustID.GemRuby, Vector2.Zero, 0, default, 1.3f);
                     dust.noGravity = true;
                 }
             }
@@ -59,7 +62,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
         private static bool MinionCapReached()
         {
             int minionType = ModContent.NPCType<BloodiancieMinion>();
-            return Main.npc.Count((n) => n.active && n.type == minionType) >= BloodiancieDirector.SummonMinionCap();
+            return Main.npc.Count((n) => n.active && n.type == minionType) >= SummonMinionCap();
         }
 
         protected override IVaultState<BloodiancieContext> AuthorityUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
@@ -91,7 +94,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 }
             }
 
-            if (Timer > BloodiancieDirector.SummonEndFrame)
+            if (Timer > 200)
             {
                 return EndAttack(ctx);
             }

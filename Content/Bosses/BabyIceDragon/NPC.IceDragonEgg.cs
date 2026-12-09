@@ -10,6 +10,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.Map;
 using Terraria.UI;
 
@@ -24,6 +25,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
         [VaultLoaden("{@classPath}" + "IceDragonEggBurst")]
         public static ATex BurstTex { get; private set; }
+
+        public static LocalizedText SpawnText { get; set; }
 
         public ref float State => ref NPC.ai[1];
         private ref float Timer => ref NPC.localAI[0];
@@ -59,6 +62,8 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
             for (int i = 0; i < 4; i++)
                 GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.BabyIceDragon + "IceDragonEgg_Gore" + i);
+
+            SpawnText = this.GetLocalization("SpawnText");
         }
 
         public override void AI()

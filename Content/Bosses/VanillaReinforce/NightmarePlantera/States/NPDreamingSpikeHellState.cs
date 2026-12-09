@@ -24,6 +24,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             Recover,
         }
 
+        private static int P2DreamingHellHoleDamage() => Helper.ScaleValueForDiffMode(20, 10, 15, 15);
+
+        private static int P2DreamingHellBurstDamage() => Helper.ScaleValueForDiffMode(50, 60, 60, 60);
+
         public override NightmarePlanteraStateId StateIndex => NightmarePlanteraStateId.dreamingSpikeHell;
 
         protected override bool DreamingVariant => true;
@@ -52,7 +56,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NPC npc = ctx.Npc;
 
             if (!FadeTickP2(ctx, () => AimPos(ctx, NightmarePlanteraDirector.P2BiteTeleportMin, NightmarePlanteraDirector.P2BiteTeleportMax),
-                fadeTime: NightmarePlanteraDirector.P2DreamingHellFadeFrames,
+                fadeTime: 30,
                 postTeleport: () => npc.rotation = (TargetOrSparkle(ctx) - npc.Center).ToRotation()))
             {
                 return;
@@ -73,19 +77,19 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 SwitchBeat(ctx, (int)Beat.Recover);
             }
 
-            DreamingChase(ctx, pos, NightmarePlanteraDirector.P2DreamingHellChaseDistance);
+            DreamingChase(ctx, pos, 160f);
 
-            if (Timer > NightmarePlanteraDirector.P2DreamingHellShootStart
-                && Timer % NightmarePlanteraDirector.P2DreamingHellShootInterval == 0)
+            if (Timer > 75
+                && Timer % 20 == 0)
             {
                 npc.NewProjectileInAI_Server<ConfusionHole>(npc.Center, (pos - npc.Center).SafeNormalize(Vector2.Zero),
-                    NightmarePlanteraDirector.P2DreamingHellHoleDamage(), 0, npc.target,
-                    NightmarePlanteraDirector.P2DreamingHellHoleTime, ctx.Boss.ZenithProjSeedNeg2(),
-                    NightmarePlanteraDirector.P2DreamingHellHoleLen);
-                ctx.MarkDecision();
+                    P2DreamingHellHoleDamage(), 0, npc.target,
+                    30f, ctx.Boss.ZenithProjSeedNeg2(),
+                    1300f);
+                ctx.NetUpdate();
             }
 
-            if (Timer > NightmarePlanteraDirector.P2DreamingHellChaseFrames)
+            if (Timer > 500)
             {
                 SwitchBeat(ctx, (int)Beat.Recover);
             }
@@ -94,21 +98,21 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         private void RecoverBeat(NightmarePlanteraContext ctx)
         {
             NPC npc = ctx.Npc;
-            npc.rotation += NightmarePlanteraDirector.P2DreamingHellSpinStep;
+            npc.rotation += 0.2f;
 
-            if (Timer % NightmarePlanteraDirector.P2DreamingHellBurstInterval == 0)
+            if (Timer % 7 == 0)
             {
                 npc.NewProjectileInAI_Server<ConfusionHole>(npc.Center,
-                    (Timer * MathHelper.TwoPi / NightmarePlanteraDirector.P2DreamingHellBurstPeriod).ToRotationVector2(),
-                    NightmarePlanteraDirector.P2DreamingHellBurstDamage(), 0, npc.target,
-                    NightmarePlanteraDirector.P2DreamingHellHoleTime, ctx.Boss.ZenithProjSeedNeg2(),
-                    NightmarePlanteraDirector.P2DreamingHellHoleLen);
-                ctx.MarkDecision();
+                    (Timer * MathHelper.TwoPi / 49f).ToRotationVector2(),
+                    P2DreamingHellBurstDamage(), 0, npc.target,
+                    30f, ctx.Boss.ZenithProjSeedNeg2(),
+                    1300f);
+                ctx.NetUpdate();
             }
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.P2DreamingHellRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 50
                 ? NPDreamP2State.CommitDreaming(ctx)
                 : null;
     }

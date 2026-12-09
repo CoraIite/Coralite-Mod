@@ -1,8 +1,8 @@
-﻿using Coralite.Helpers;
+﻿using Coralite.Core.Systems.BossSystems;
+using Coralite.Helpers;
 using MonoMod.RuntimeDetour;
 using System.Reflection;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.Localization;
 
@@ -36,10 +36,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             chatButtonsHook = null;
         }
 
-        private static void ModifyChatButtons(
-            OrigSetChatButtons orig,
-            ref string button,
-            ref string button2)
+        private static void ModifyChatButtons(OrigSetChatButtons orig, ref string button, ref string button2)
         {
             orig(ref button, ref button2);
 
@@ -52,7 +49,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             if (npc.active
                 && npc.type == NPCID.OldMan
-                && Main.IsItDay())
+                && Main.IsItDay()&& ModContent.GetInstance<DownedRediancie>().Value)
             {
                 // 原版“诅咒”的本地化文字。
                 // 老人的诅咒使用第一个按钮。
@@ -60,7 +57,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
         }
     }
-    public class DungeonManChat:GlobalNPC,ILocalizedModType
+
+    public class DungeonManChat : GlobalNPC, ILocalizedModType
     {
         public override bool InstancePerEntity => false;
 
@@ -90,10 +88,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void GetChat(NPC npc, ref string chat)
         {
-            if (npc.type != NPCID.OldMan)
-                return;
-
-            if (!Main.dayTime)
+            if (npc.type != NPCID.OldMan|| !Main.dayTime || !ModContent.GetInstance<DownedRediancie>().Value)
                 return;
 
             chat = SpawnShadowBallTips[Main.rand.Next(SpawnShadowBallTips.Length)].Value;
@@ -101,10 +96,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override bool PreChatButtonClicked(NPC npc, bool firstButton)
         {
-            // 只接管老人白天的第一个按钮。
+            // 只接管老人白天的第一个按钮，并且需要击败赤玉灵
             if (npc.type != NPCID.OldMan
                 || !firstButton
-                || !Main.dayTime)
+                || !Main.dayTime
+                || !ModContent.GetInstance<DownedRediancie>().Value)
             {
                 return true;
             }
@@ -117,9 +113,24 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 return false;
             }
 
-            Projectile.NewProjectile(npc.GetSource_FromThis(), npc.Center + new Vector2(0, -SpawnProj.SplitPointDistance * (13)/2), Vector2.Zero, ModContent.ProjectileType<SpawnProj>(), 0, 0, Main.myPlayer);
+            Projectile.NewProjectile(npc.GetSource_FromThis(), npc.Center + new Vector2(0, -SpawnProj.SplitPointDistance * (13) / 2), Vector2.Zero, ModContent.ProjectileType<SpawnProj>(), 0, 0, Main.myPlayer);
 
             Main.npcChatText = ShadowSpawn.Value;
+
+            for (int i = 0; i < 50; i++)
+            {
+                Dust.NewDust(npc.position, npc.width, npc.height, DustID.Blood, 0, -2.5f);
+            }
+
+            Gore.NewGore(npc.GetSource_FromThis(), npc.position, npc.velocity, npc.IsShimmerVariant ? 1328 : 58);
+
+            Gore.NewGore(npc.GetSource_FromThis(), new Vector2(npc.position.X, npc.position.Y + 20f), npc.velocity, npc.IsShimmerVariant ? 1329 : 59);
+
+            Gore.NewGore(npc.GetSource_FromThis(), new Vector2(npc.position.X, npc.position.Y + 20f), npc.velocity, npc.IsShimmerVariant ? 1329 : 59);
+
+            Gore.NewGore(npc.GetSource_FromThis(), new Vector2(npc.position.X, npc.position.Y + 34f), npc.velocity, npc.IsShimmerVariant ? 1330 : 60);
+
+            Gore.NewGore(npc.GetSource_FromThis(), new Vector2(npc.position.X, npc.position.Y + 34f), npc.velocity, npc.IsShimmerVariant ? 1330 : 60);
             npc.Kill();
 
             return false;

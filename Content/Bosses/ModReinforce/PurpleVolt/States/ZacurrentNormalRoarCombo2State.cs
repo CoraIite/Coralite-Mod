@@ -19,13 +19,13 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             switch (ctx.Combo)
             {
                 case 1:
-                    if (ZacurrentElectricChainMove.Run(ctx, ZacurrentDirector.ChainTimeRoarCombo2))
+                    if (ZacurrentElectricChainMove.Run(ctx, 100))
                     {
                         ctx.ResetAttackFields();
                         ctx.Combo = 2;
                         ZacurrentLightningRaidNormalMove.SetStartValue(ctx);
-                        ctx.Recorder2 = ZacurrentDirector.LightningRaidLongDashesCombo;
-                        ctx.MarkDecision();
+                        ctx.Recorder2 = 3;
+                        ctx.NetUpdate();
                     }
 
                     return false;

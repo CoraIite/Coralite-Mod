@@ -1,6 +1,7 @@
 using Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core;
 using InnoVault.StateMachines;
 using Terraria;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {
@@ -11,31 +12,33 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     [VaultState((int)BloodiancieStateId.bloodRain, typeof(BloodiancieContext))]
     internal sealed class BloodiancieBloodRainState : BloodiancieStateBase
     {
+        private static int BloodRainBoomDamage() => Helper.ScaleValueForDiffMode(55, 55, 50, 45);
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.bloodRain;
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            if (Timer < BloodiancieDirector.BloodRainChaseFrames)
+            if (Timer < 150)
             {
-                ctx.DeclareChaseXBeyond(BloodiancieDirector.ChaseDeadZone, BloodiancieDirector.BloodRainSpeedX,
-                    BloodiancieDirector.BloodRainAccelX, BloodiancieDirector.BloodRainTurnX, BloodiancieDirector.BloodRainDamp);
-                ctx.DeclareChaseYWithDeadZone(BloodiancieDirector.BloodRainSpeedY, BloodiancieDirector.BloodRainAccelY,
-                    BloodiancieDirector.BloodRainTurnY, BloodiancieDirector.BloodRainDamp);
+                ctx.DeclareChaseXBeyond(50f, 9.5f,
+                    0.25f, 0.3f, 0.97f);
+                ctx.DeclareChaseYWithDeadZone(6.5f, 0.2f,
+                    0.4f, 0.97f);
 
-                if (Timer % BloodiancieDirector.BloodRainDustInterval == 0)
+                if (Timer % 5 == 0)
                 {
-                    ChargeDust(ctx, Timer / BloodiancieDirector.BloodRainDustPerFrames, BloodiancieDirector.ChargeDustScaleGain);
+                    ChargeDust(ctx, Timer / 15, 0.2f);
                 }
             }
             else
             {
-                ctx.DeclareDamp(BloodiancieDirector.BloodRainSettleDamp);
+                ctx.DeclareDamp(0.995f);
             }
 
             // 补 8 发弹药（两端同算，数量随包纠正）
-            if (Timer == BloodiancieDirector.BloodRainBoomFrame)
+            if (Timer == 160)
             {
-                ctx.SpawnFollowers(BloodiancieDirector.BloodRainGainFollowers);
+                ctx.SpawnFollowers(8);
             }
 
             ctx.DeclareRotation(BloodiancieRotationMode.Normal);
@@ -44,16 +47,16 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 
         protected override IVaultState<BloodiancieContext> AuthorityUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            if (Timer == BloodiancieDirector.BloodRainBoomFrame)
+            if (Timer == 160)
             {
-                SpawnBigBoom(ctx, Ahead(ctx), BloodiancieDirector.BloodRainBoomDamage(), BloodiancieDirector.BloodRainBoomKnockback);
+                SpawnBigBoom(ctx, Ahead(ctx), BloodRainBoomDamage(), 8f);
 
-                Vector2 ballVelocity = new Vector2(ctx.Target.Center.X > ctx.Npc.Center.X ? 1 : -1, 0) * BloodiancieDirector.BloodRainBallSpeed;
+                Vector2 ballVelocity = new Vector2(ctx.Target.Center.X > ctx.Npc.Center.X ? 1 : -1, 0) * 12f;
                 Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), ctx.Npc.Center, ballVelocity,
-                    ModContent.ProjectileType<BloodBall>(), 1, BloodiancieDirector.BloodRainBallKnockback);
+                    ModContent.ProjectileType<BloodBall>(), 1, 8f);
             }
 
-            if (Timer > BloodiancieDirector.BloodRainEndFrame)
+            if (Timer > 180)
             {
                 return EndAttack(ctx);
             }

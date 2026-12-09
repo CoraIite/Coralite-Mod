@@ -36,7 +36,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             {
                 case Beat.Fade:
                     SpikeRing(ctx);
-                    if (FadeTickP2(ctx, () => boss.PickTargetTeleportOffset(NightmarePlanteraDirector.SuddenTeleportMin, NightmarePlanteraDirector.SuddenTeleportMax),
+                    if (FadeTickP2(ctx, () => boss.PickTargetTeleportOffset(450f, 600f),
                         onTeleport: () => BiteOnce(ctx)))
                     {
                         SwitchBeat(ctx, (int)Beat.Lunge);
@@ -46,11 +46,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
                 case Beat.Lunge:
                     ctx.MeleeDamage = true;
-                    LungeToTarget(ctx, 0.1f, NightmarePlanteraDirector.SuddenLungeDistance,
-                        NightmarePlanteraDirector.SuddenLungeAccel, NightmarePlanteraDirector.SuddenLungeMaxSpeed,
-                        NightmarePlanteraDirector.SuddenLungeDamp, velocityTurn: 0.3f);
+                    LungeToTarget(ctx, 0.1f, 220f,
+                        0.65f, 24f,
+                        0.8f, velocityTurn: 0.3f);
 
-                    if (Timer > NightmarePlanteraDirector.SuddenLungeFrames)
+                    if (Timer > 55)
                     {
                         SwitchBeat(ctx, (int)Beat.Recover);
                     }
@@ -58,8 +58,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                     break;
 
                 default:
-                    ctx.DeclareDamp(NightmarePlanteraDirector.SuddenRecoverDamp);
-                    if (Timer > NightmarePlanteraDirector.SuddenRecoverRotFrame)
+                    ctx.DeclareDamp(0.9f);
+                    if (Timer > 15)
                     {
                         boss.DoRotation(0.04f);
                     }
@@ -74,26 +74,26 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// </summary>
         private void SpikeRing(NightmarePlanteraContext ctx)
         {
-            if (Timer % NightmarePlanteraDirector.SuddenSpikeInterval != 0)
+            if (Timer % 8 != 0)
             {
                 return;
             }
 
             NPC npc = ctx.Npc;
             Vector2 center = ctx.TargetCenter
-                + ctx.Boss.NextAttackVector2CircularEdge(NightmarePlanteraDirector.SuddenSpikeRadius, NightmarePlanteraDirector.SuddenSpikeRadius);
+                + ctx.Boss.NextAttackVector2CircularEdge(1000f, 1000f);
 
             Projectile spike = npc.NewProjectileDirectInAI_Server<NightmareSpike>(center,
                 (ctx.TargetCenter - center).SafeNormalize(Vector2.Zero), 1, 0, npc.target,
-                NightmarePlanteraDirector.SuddenSpikeAi1, -2, NightmarePlanteraDirector.SuddenSpikeAi3);
+                40f, -2, 1100f);
 
             if (spike?.ModProjectile is NightmareSpike modSpike)
             {
-                modSpike.ShootTime = NightmarePlanteraDirector.SuddenSpikeShootTime;
+                modSpike.ShootTime = 180;
                 modSpike.canHitPlayer = false;
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>瞬移落地的那一口。伤害写死处决值，命中判定由咬击弹幕自己做。</summary>
@@ -101,12 +101,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NPC npc = ctx.Npc;
             npc.NewProjectileInAI_Server<NightmareBite>(npc.Center, Vector2.Zero,
-                NightmarePlanteraDirector.SuddenBiteDamage, 4, npc.target,
-                ai0: 3, ai1: NightmarePlanteraDirector.SuddenBiteAi1, ai2: -2);
+                999999, 4, npc.target,
+                ai0: 3, ai1: 60f, ai2: -2);
         }
 
         protected override IVaultState<NightmarePlanteraContext> AuthorityUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
-            => CurrentBeat == Beat.Recover && Timer > NightmarePlanteraDirector.SuddenRecoverFrames
+            => CurrentBeat == Beat.Recover && Timer > 30
                 ? Create(ctx.Boss.ResumeStateId())
                 : null;
     }

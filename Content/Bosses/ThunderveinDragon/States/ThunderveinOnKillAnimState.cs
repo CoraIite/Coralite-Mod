@@ -9,9 +9,7 @@ using Terraria.Audio;
 namespace Coralite.Content.Bosses.ThunderveinDragon.States
 {
     /// <summary>
-    /// 死亡演出：60 帧以 1 px/f 上浮、白光叠加透明度线性拉满 → 第 60 帧炸出 30 圈 × 5 粒紫电并真正死亡。<br/>
-    /// <c>CheckDead</c> 只登记 <see cref="ThunderveinDragonContext.KillRequested"/>，切到本态由状态基类的 ServerUpdate 返回值完成，客户端读 ai[0] 跟随。<br/>
-    /// 旧 ThunderveinDragon.cs:600-634
+    /// 死亡演出
     /// </summary>
     [VaultState((int)ThunderveinDragon.AIStates.onKillAnim, typeof(ThunderveinDragonContext))]
     internal sealed class ThunderveinOnKillAnimState : ThunderveinStateBase
@@ -44,10 +42,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.SelfAlpha = 1f;
 
             NPC npc = ctx.Npc;
-            if (T < ThunderveinDirector.KillAnimRiseFrames)
+            if (T < 60)
             {
-                ctx.KillAnimAlpha = MathHelper.Clamp((T + 1) / (float)ThunderveinDirector.KillAnimRiseFrames, 0f, 1f);
-                npc.velocity = -Vector2.UnitY * ThunderveinDirector.KillAnimRiseSpeed;
+                ctx.KillAnimAlpha = MathHelper.Clamp((T + 1) / (float)60, 0f, 1f);
+                npc.velocity = -Vector2.UnitY * 1f;
                 npc.frame.X = 1;
                 npc.frame.Y = 0;
                 ctx.DeclareDirect();
@@ -75,16 +73,16 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 return;
             }
 
-            for (int i = 0; i < ThunderveinDirector.KillAnimRingCount; i++)
+            for (int i = 0; i < 30; i++)
             {
-                float factor = i / (float)ThunderveinDirector.KillAnimRingCount;
-                float length = Helper.Lerp(ThunderveinDirector.KillAnimRingRadiusFrom, ThunderveinDirector.KillAnimRingRadiusTo, factor);
+                float factor = i / (float)30;
+                float length = Helper.Lerp(80f, 400f, factor);
 
-                for (int j = 0; j < ThunderveinDirector.KillAnimParticlesPerRing; j++)
+                for (int j = 0; j < 5; j++)
                 {
                     PRTLoader.NewParticle(ctx.Npc.Center + Main.rand.NextVector2CircularEdge(length, length), Vector2.Zero,
                         CoraliteContent.ParticleType<ElectricParticle_Purple>(),
-                        Scale: Main.rand.NextFloat(ThunderveinDirector.KillAnimParticleScaleMin, ThunderveinDirector.KillAnimParticleScaleMax));
+                        Scale: Main.rand.NextFloat(0.9f, 1.3f));
                 }
             }
 

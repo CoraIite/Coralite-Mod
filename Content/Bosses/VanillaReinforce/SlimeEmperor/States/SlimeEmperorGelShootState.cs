@@ -4,6 +4,7 @@ using InnoVault.StateMachines;
 using System;
 using Terraria;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {
@@ -26,8 +27,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             /// <summary>第二轮（旧 1）</summary>
             Volley2 = 1,
             /// <summary>收招（旧 2）</summary>
-            Done = SlimeEmperorDirector.GelShootVolleys,
+            Done = 2,
         }
+
+        /// <summary>斜射 1/1/3/4 发弹弹凝胶球，速度 12，第 i 发相对连线偏 (1 + 0.3i) 弧度（背向玩家一侧）。沿用旧值 AI.GelShoot.cs:27-34</summary>
+        private static int GelShootCount() => Helper.ScaleValueForDiffMode(1, 1, 3, 4);
+
+        private static int GelShootDamage() => Helper.GetProjDamage(75, 95, 115);
 
         /// <summary>本帧腾空结束、该出手了（<see cref="AuthorityUpdate"/> 同帧消费）。</summary>
         private bool volleyThisFrame;
@@ -40,7 +46,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                 return;
             }
 
-            if (ctx.UpdateJump(SlimeEmperorDirector.GelShootJumpY, SlimeEmperorDirector.GelShootJumpX) != SlimeJumpEvent.JumpFinished)
+            if (ctx.UpdateJump(2f, 6f) != SlimeJumpEvent.JumpFinished)
             {
                 return;
             }
@@ -66,22 +72,22 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             NPC npc = ctx.Npc;
             int sign = Math.Sign(npc.Center.X - ctx.Target.Center.X);
-            int count = SlimeEmperorDirector.GelShootCount();
-            int damage = SlimeEmperorDirector.GelShootDamage();
+            int count = GelShootCount();
+            int damage = GelShootDamage();
 
             //斜射扇：以连线为基准朝背身一侧张开
             for (int i = 0; i < count; i++)
             {
                 Vector2 velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.UnitY)
-                    .RotatedBy(sign * (SlimeEmperorDirector.GelShootAngleBase + (i * SlimeEmperorDirector.GelShootAngleStep)))
-                    * SlimeEmperorDirector.GelShootSpeed;
-                ctx.SpawnHostile<GelBall>(npc.GetSource_FromAI(), ProjSpawnPos(ctx), velocity, damage, SlimeEmperorDirector.GelShootKnockback, npc.target);
+                    .RotatedBy(sign * (1f + (i * 0.3f)))
+                    * 12f;
+                ctx.SpawnHostile<GelBall>(npc.GetSource_FromAI(), ProjSpawnPos(ctx), velocity, damage, 4f, npc.target);
             }
 
             //上抛：比斜射少一发，至少一发
             int upCount = count > 1 ? count - 1 : 1;
-            ShootUpward<GelBall>(ctx, upCount, damage, SlimeEmperorDirector.GelShootUpSpeed,
-                SlimeEmperorDirector.GelShootUpSpread, SlimeEmperorDirector.GelShootKnockback);
+            ShootUpward<GelBall>(ctx, upCount, damage, 16f,
+                0.5f, 4f);
         }
     }
 }

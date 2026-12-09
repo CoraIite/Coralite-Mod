@@ -1,4 +1,4 @@
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -7,38 +7,29 @@ using Terraria;
 namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
     /// <summary>
-    /// 小影子球顶层 FSM 状态 ID，写入 <c>npc.ai[1]</c> 同步。成员与数值沿用旧 <c>SmallShadowBallStateId</c>（线格式不变）。<br/>
-    /// 小球不自己选招 —— 出什么招全由本体在权威端下令，<see cref="Idle"/> 就是它的连接段兼收招出口。
+    /// 小球状态
     /// </summary>
-    public enum SmallShadowBallStateId
+    public enum SmallShadowBallStates
     {
         OnSpawnAnim,
-        /// <summary>死亡演出。<b>未实现</b>：没有 <c>[VaultState]</c> 注册，也没有任何路径返回它；
-        /// 只被本体的名册扫描当作"这颗球不算数了"的标记读（ShadowBall.cs 的 GetSmallBalls）。</summary>
+        /// <summary>死亡演出</summary>
         OnKillAnmi,
         /// <summary>待机环绕，同时是所有招式的收招出口。</summary>
         Idle,
 
-        /// <summary> 一阶段招式：影之公转 </summary>
-        Revolution,
-        /// <summary> 一阶段招式：星轨 </summary>
-        Starline,
+        ///// <summary> 一阶段招式：影之公转 </summary>
+        //Revolution,
+        /// <summary> 群星王冠 </summary>
+        StarsCrown,
         /// <summary> 一阶段招式：月食 </summary>
         LunarEclipse,
-        /// <summary>
-        /// 一阶段招式：照影。招式体完整且已注册，但<b>当前没有任何下令方</b> ——
-        /// 本体那一半（<c>ShadowBall.ShadowShoot</c> 与 <c>ShadowBallStateId.ShadowShoot</c>）被作者在 51b88bc4 里连同设计文档整节一起砍掉了。
-        /// </summary>
-        ShadowShoot,
         /// <summary> 一阶段招式：影刺 </summary>
         ShadowSpike,
-        /// <summary> 一阶段特殊招式：黑暗窥视。<b>未实现</b>：没有招式体也没有注册，本体那边同样只有枚举名。 </summary>
-        DarkSeek,
-        /// <summary> 一阶段招式：三层小球环绕后旋转激光 </summary>
+        /// <summary> 一阶段招式：旋转激光 </summary>
         RollingLaser,
-        /// <summary>引力招式：由本体命令切换子拍。</summary>
+        /// <summary>一阶段招式：引力</summary>
         Gravity,
-        /// <summary>伽玛射线暴期间，小球按奇偶索引在本体两极附近做三维环绕。</summary>
+        /// <summary>一阶段招式：伽玛射线暴</summary>
         GammaRayBurst,
     }
 
@@ -55,15 +46,18 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>一次性演出拍的追帧宽限，口径与基座 <c>CoraliteBossState.CueCatchUpGrace</c> 一致。</summary>
         protected const int CueCatchUpGrace = 20;
 
-        public abstract SmallShadowBallStateId StateIndex { get; }
+        public abstract SmallShadowBallStates StateIndex { get; }
 
         public override int StateId => (int)StateIndex;
 
         /// <summary>招式内子拍号（随热槽 Beat 过线）。</summary>
-        protected int BeatIndex { get; set; }
+        public int BeatIndex { get; set; }
 
         /// <summary>超时兜底帧数。</summary>
-        protected virtual int TimeoutFrames => SmallShadowBallDirector.StateTimeoutFrames;
+        protected virtual int TimeoutFrames => 60*15;
+
+        public int SmallLaserDamage()
+            => Helper.GetProjDamage(90, 100, 120);
 
         /// <summary>本状态跑起来需要主人；拿不到主人时本类直接空转（本体消失时 <c>CheckActive</c> 会收走这颗球）。</summary>
         public sealed override IVaultState<SmallShadowBallContext> OnUpdate(
@@ -101,6 +95,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         public override void OnEnter(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx)
         {
+            ctx.Recorder1 = 0;
+            ctx.Recorder2 = 0;
+            ctx.Recorder3 = 0;
+
             base.OnEnter(machine, ctx);
             BeatIndex = 0;
 
@@ -110,7 +108,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
                 return;
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>换拍：写拍号、Timer 清零、权威端标决策点。</summary>
@@ -118,7 +116,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         {
             BeatIndex = beat;
             Timer = 0;
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>权威端每包前把热字段写进热槽；子类先调 base 再写自用槽 A..H。</summary>
@@ -137,34 +135,17 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             BeatIndex = (int)ctx.Hot[BossSlots.Beat];
         }
 
-        /// <summary>计时器收养带容差；口径与基座 <c>CoraliteBossState.AdoptTimer</c> 一致。</summary>
+        /// <summary>计时器收养带容差</summary>
         protected static int AdoptTimer(int local, float synced, int tolerance = CoraliteBossContext.TimerAdoptTolerance)
         {
             int server = (int)synced;
             return Math.Abs(server - local) > tolerance ? server : local;
         }
 
-        /// <summary>按 id 建状态；未注册返回 null（调用方要兜底）。</summary>
-        protected static IVaultState<SmallShadowBallContext> Create(SmallShadowBallStateId id)
+        protected static IVaultState<SmallShadowBallContext> Create(SmallShadowBallStates id)
             => VaultStateRegistry<SmallShadowBallContext>.Create((int)id);
 
-        /// <summary>收招：回待机。小球不自己选招，所以这里没有提交口 —— 选招的唯一提交口在本体的 hub 上。</summary>
         protected static IVaultState<SmallShadowBallContext> EndAttack()
-            => Create(SmallShadowBallStateId.Idle);
-
-        /// <summary>
-        /// 招式中使用的简易趋近移动（两端同跑）。旧 <c>SmallShadowBall.MoveToAttackPosition</c>（SmallShadowBall.cs:1157-1164）。
-        /// </summary>
-        protected static void MoveToAttackPosition(SmallShadowBallContext ctx, Vector2 target, float amount = SmallShadowBallDirector.MoveToLerp)
-        {
-            NPC npc = ctx.Npc;
-            npc.velocity = Vector2.Lerp(npc.velocity,
-                (target - npc.Center).SafeNormalize(Vector2.Zero) * SmallShadowBallDirector.MoveToSpeed, amount);
-
-            if (npc.velocity.LengthSquared() > 0.01f)
-            {
-                npc.rotation = npc.rotation.AngleLerp(npc.velocity.ToRotation(), SmallShadowBallDirector.MoveToRotationLerp);
-            }
-        }
+            => Create(SmallShadowBallStates.Idle);
     }
 }

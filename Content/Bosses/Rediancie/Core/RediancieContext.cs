@@ -1,4 +1,4 @@
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
     /// <summary>运动声明模式；宿主 <c>ApplyDeclaredMovement</c> 两端同跑地把它翻译成 velocity。</summary>
     public enum RediancieMoveMode
     {
-        /// <summary>未声明：按 <see cref="RediancieDirector.HoldDamp"/> 刹停。正常迁移后不应命中，只是漏声明的兜底。</summary>
+        /// <summary>未声明：按 <c>0.9f</c> 刹停。正常迁移后不应命中，只是漏声明的兜底。</summary>
         Hold,
         /// <summary>保持帧间速度不变（出生下沉的匀速段、hub 的过渡帧）。</summary>
         Keep,
@@ -56,6 +56,19 @@ namespace Coralite.Content.Bosses.Rediancie.Core
     /// </summary>
     public sealed class RediancieContext : CoraliteBossContext
     {
+        /// <summary>弹药上限按难度 6/9/12/18。</summary>
+        private static int MaxFollowers()
+            => Helper.ScaleValueForDiffMode(6, 9, 12, 18);
+
+        /// <summary>
+        /// 重建弹药列表时的上限 6/9/12/24：FTW 档与 <c>MaxFollowers</c> 不一致（18 vs 24），旧代码即如此。
+        /// 沿用旧值 Rediancie.cs:1283；是否统一写进报告“建议”，不在本轮落地。
+        /// </summary>
+        private static int MaxFollowersOnRespawn() => Helper.ScaleValueForDiffMode(6, 9, 12, 24);
+
+        /// <summary>累计受伤每满 50/60/75/100 击碎一发弹药：伤害越高的难度弹药越耐打。沿用旧值 Rediancie.cs:228</summary>
+        private static int FollowerBreakDamage() => Helper.ScaleValueForDiffMode(50, 60, 75, 100);
+
         public Rediancie Boss { get; }
 
         /// <summary>当前目标玩家（<c>Npc.target</c> 原版同步；无效时指向 255 号占位玩家，不会为 null）。</summary>
@@ -77,7 +90,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         /// <summary>CheckDead 请求死亡演出（权威端写，<see cref="RediancieStateBase"/> 的 ServerUpdate 消费）。</summary>
         public bool KillRequested { get; set; }
 
-        /// <summary>累计受伤，每满 <see cref="RediancieDirector.FollowerBreakDamage"/> 击碎一发弹药。旧 ai[1]。</summary>
+        /// <summary>累计受伤，每满 <c>FollowerBreakDamage</c> 击碎一发弹药。旧 ai[1]。</summary>
         public float DamageCount { get; set; }
 
         /// <summary>拥有的弹药数。旧 ai[3]；随 SendExtraAI 过线，客户端据此重建 <see cref="Followers"/> 与防御。</summary>
@@ -96,7 +109,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public int LastPickedState { get; set; } = -1;
 
         /// <summary>最近几手的环形记录（查重记账，本轮只记不裁决）。</summary>
-        public int[] RecentPicks { get; } = new int[RediancieDirector.RecentPickWindow];
+        public int[] RecentPicks { get; } = new int[4];
         private int recentPickCursor;
 
         /// <summary>过账：写上一手 + 推环形窗口。所有出招都必须经 hub 的 Commit 到这里。</summary>
@@ -125,7 +138,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         /// <summary>每帧只读事实：阶段、面向。旧 AI() 在 Update 之前算 direction/directionY，招式体读到的是本帧新值。</summary>
         public void UpdateFacts()
         {
-            Phase = Npc.life < Npc.lifeMax * RediancieDirector.Phase2LifeRatio ? 2 : 1;
+            Phase = Npc.life < Npc.lifeMax * 0.5f ? 2 : 1;
 
             float distanceX = Target.Center.X - Npc.Center.X;
             Npc.direction = distanceX > 0 ? 1 : -1;
@@ -141,14 +154,14 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public void OnHit(int damage)
         {
             DamageCount += damage;
-            int threshold = RediancieDirector.FollowerBreakDamage();
+            int threshold = FollowerBreakDamage();
             while (DamageCount > threshold)
             {
                 DamageCount -= threshold;
                 DespawnFollowers(1);
             }
 
-            MarkDecision();
+            NetUpdate();
         }
 
         #endregion
@@ -175,7 +188,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public float ChaseAccelY { get; set; }
         public float ChaseTurnY { get; set; }
         public float ChaseDampY { get; set; }
-        /// <summary>Y 死区：与目标高差小于 <see cref="RediancieDirector.ChaseDeadZoneY"/> 时改为 Y 衰减。</summary>
+        /// <summary>Y 死区：与目标高差小于 <c>50f</c> 时改为 Y 衰减。</summary>
         public bool ChaseDeadZoneY { get; set; }
 
         internal RediancieRotationMode RotationMode { get; set; }
@@ -192,7 +205,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
             base.BeginFrameDefaults();
 
             MoveMode = RediancieMoveMode.Hold;
-            DampFactor = RediancieDirector.HoldDamp;
+            DampFactor = 0.9f;
             ChaseY = false;
             ChaseDeadZoneY = false;
             RotationMode = RediancieRotationMode.Normal;
@@ -214,13 +227,13 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public void DeclareHoverAboveTarget()
         {
             float yLength = Npc.Center.Y - Target.Center.Y;
-            if (yLength > RediancieDirector.HoverAboveTargetY)
+            if (yLength > -150f)
             {
-                DeclareHover(RediancieDirector.HoverDampX, RediancieDirector.HoverAccelY, RediancieDirector.HoverLimitY);
+                DeclareHover(0.98f, -0.14f, -1.5f);
             }
             else
             {
-                DeclareDamp(RediancieDirector.HoverFarDamp);
+                DeclareDamp(0.99f);
             }
         }
 
@@ -292,7 +305,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         /// <summary>获得弹药，超过上限截断；每发 +1 防御。旧 Rediancie.cs:1250-1277</summary>
         public void SpawnFollowers(int howMany)
         {
-            int maxFollowers = RediancieDirector.MaxFollowers();
+            int maxFollowers = MaxFollowers();
             if (OwnedFollowersCount >= maxFollowers)
             {
                 return;
@@ -313,7 +326,7 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         {
             Followers.Clear();
 
-            int maxFollowers = RediancieDirector.MaxFollowersOnRespawn();
+            int maxFollowers = MaxFollowersOnRespawn();
             if (OwnedFollowersCount >= maxFollowers)
             {
                 OwnedFollowersCount = maxFollowers;
@@ -358,30 +371,30 @@ namespace Coralite.Content.Bosses.Rediancie.Core
 
         /// <summary>环面绕 X 轴倾角：随玩家高低俯仰。</summary>
         private float CircleTilt()
-            => RediancieDirector.CircleTiltBase
-               - (Math.Clamp((Target.Center.Y - Npc.Center.Y) / RediancieDirector.CircleTiltRange, -1f, 1f) * RediancieDirector.CircleTiltMax);
+            => 1.57f
+               - (Math.Clamp((Target.Center.Y - Npc.Center.Y) / 200f, -1f, 1f) * 0.4f);
 
         /// <summary>默认待机环。旧 UpdateFollower_Idle</summary>
         public void UpdateFollowersIdle(int timer, float centerLerpSpeed = RediancieDirector.IdleLerp)
         {
             float velLength = Npc.velocity.Length();
-            float baseRot = (timer * RediancieDirector.IdleRotPerFrame) + (velLength * RediancieDirector.IdleRotPerSpeed);
-            float length = RediancieDirector.IdleRadius + (velLength * RediancieDirector.IdleRadiusPerSpeed);
+            float baseRot = (timer * 0.08f) + (velLength * 0.15f);
+            float length = 38f + (velLength * 0.5f);
             float circleRot = CircleTilt();
             for (int i = 0; i < Followers.Count; i++)
             {
-                FollowerIdle(Followers[i], i, baseRot, length, circleRot, centerLerpSpeed, RediancieDirector.IdleScaleDepth);
+                FollowerIdle(Followers[i], i, baseRot, length, circleRot, centerLerpSpeed, 0.2f);
             }
         }
 
         /// <summary>赤玉雨：环逐渐张开。旧 UpdateFollower_UpShoot</summary>
         public void UpdateFollowersUpShoot(int timer)
         {
-            float baseRot = timer * RediancieDirector.UpShootRotPerFrame;
-            float length = RediancieDirector.IdleRadius + (timer * RediancieDirector.UpShootRadiusPerFrame);
+            float baseRot = timer * 0.1f;
+            float length = 38f + (timer * 0.5f);
             float circleRot = CircleTilt();
-            float scaleDepth = RediancieDirector.IdleScaleDepth
-                + (RediancieDirector.UpShootScaleDepthGain * Math.Clamp(length / RediancieDirector.UpShootScaleLengthRef, 0f, 1f));
+            float scaleDepth = 0.2f
+                + (0.4f * Math.Clamp(length / 168f, 0f, 1f));
             for (int i = 0; i < Followers.Count; i++)
             {
                 FollowerIdle(Followers[i], i, baseRot, length, circleRot, RediancieDirector.IdleLerp, scaleDepth, 1f);
@@ -391,29 +404,29 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         /// <summary>召唤 / 死亡：慢转、略外扩。旧 UpdateFollower_Summon</summary>
         public void UpdateFollowersSummon(int timer)
         {
-            float baseRot = timer * RediancieDirector.SummonRotPerFrame;
-            float length = RediancieDirector.IdleRadius + Math.Clamp(timer * RediancieDirector.SummonRadiusGrow, 0f, RediancieDirector.SummonRadiusGrow);
+            float baseRot = timer * 0.06f;
+            float length = 38f + Math.Clamp(timer * RediancieDirector.SummonRadiusGrow, 0f, RediancieDirector.SummonRadiusGrow);
             float circleRot = CircleTilt();
             for (int i = 0; i < Followers.Count; i++)
             {
-                FollowerIdle(Followers[i], i, baseRot, length, circleRot, RediancieDirector.IdleLerp, RediancieDirector.IdleScaleDepth);
+                FollowerIdle(Followers[i], i, baseRot, length, circleRot, RediancieDirector.IdleLerp, 0.2f);
             }
         }
 
         /// <summary>烟花：平面正圆。旧 UpdateFollower_Firework</summary>
         public void UpdateFollowersFirework(int timer)
         {
-            float baseRot = timer * RediancieDirector.SummonRotPerFrame;
-            float length = RediancieDirector.FireworkRadius + Math.Clamp(timer * RediancieDirector.SummonRadiusGrow, 0f, RediancieDirector.SummonRadiusGrow);
-            float lerp = RediancieDirector.FireworkLerpBase
-                + (RediancieDirector.FireworkLerpGain * Math.Clamp(timer / RediancieDirector.FireworkLerpRamp, 0f, 1f));
+            float baseRot = timer * 0.06f;
+            float length = 46f + Math.Clamp(timer * RediancieDirector.SummonRadiusGrow, 0f, RediancieDirector.SummonRadiusGrow);
+            float lerp = 0.1f
+                + (0.5f * Math.Clamp(timer / 60f, 0f, 1f));
 
             for (int i = 0; i < Followers.Count; i++)
             {
                 RediancieFollower follower = Followers[i];
                 float rot = baseRot + (i / (float)Followers.Count * MathHelper.TwoPi);
                 follower.center = Vector2.Lerp(follower.center, Npc.Center + (rot.ToRotationVector2() * length), lerp);
-                follower.rotation = follower.rotation.AngleLerp(Npc.rotation, RediancieDirector.FireworkRotLerp);
+                follower.rotation = follower.rotation.AngleLerp(Npc.rotation, 0.6f);
                 follower.drawBehind = false;
                 follower.scale = 1f;
             }
@@ -423,9 +436,9 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public void AimGeometry(out Vector2 targetDir, out float factor, out Vector2 muzzle)
         {
             Vector2 targetVec = Target.Center - Npc.Center;
-            factor = Math.Clamp(targetVec.Length() / RediancieDirector.AimFactorRange, 0f, 1f);
+            factor = Math.Clamp(targetVec.Length() / 150f, 0f, 1f);
             targetDir = targetVec.SafeNormalize(Vector2.One);
-            muzzle = Npc.Center + (targetDir * (RediancieDirector.AimMuzzleBase + (factor * RediancieDirector.AimMuzzleGain)));
+            muzzle = Npc.Center + (targetDir * (32f + (factor * 32f)));
         }
 
         /// <summary>
@@ -436,15 +449,15 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         {
             RediancieFollower last = Followers[^1];
             last.center = Vector2.Lerp(last.center, muzzle, RediancieDirector.IdleLerp);
-            last.rotation = last.rotation.AngleLerp(targetDir.ToRotation() + MathHelper.PiOver2, RediancieDirector.FollowerRotLerp);
+            last.rotation = last.rotation.AngleLerp(targetDir.ToRotation() + MathHelper.PiOver2, 0.2f);
             last.drawBehind = false;
             last.scale = 1f;
 
-            float recoil = timer < RediancieDirector.MagicRecoilStart
+            float recoil = timer < 70
                 ? 0f
-                : RecoilCurve(1f - (timer % RediancieDirector.MagicInterval / (float)RediancieDirector.MagicInterval));
-            float length = RediancieDirector.MagicRingRadius + (recoil * RediancieDirector.MagicRingRecoil);
-            UpdateAimRing(timer * RediancieDirector.AimRingRotPerFrame, length, muzzle, targetDir, factor, centerLerpSpeed);
+                : RecoilCurve(1f - (timer % 35 / (float)35));
+            float length = 36f + (recoil * 60f);
+            UpdateAimRing(timer * 0.1f, length, muzzle, targetDir, factor, centerLerpSpeed);
         }
 
         /// <summary>
@@ -454,28 +467,28 @@ namespace Coralite.Content.Bosses.Rediancie.Core
         public void UpdateFollowersPulse(int timer, Vector2 muzzle, Vector2 targetDir, float factor, float cycleTimer, float centerLerpSpeed = RediancieDirector.IdleLerp)
         {
             RediancieFollower last = Followers[^1];
-            last.center = Vector2.Lerp(last.center, muzzle + (targetDir * RediancieDirector.PulseMuzzleForward), RediancieDirector.IdleLerp);
-            last.rotation = last.rotation.AngleLerp(targetDir.ToRotation() + MathHelper.PiOver2, RediancieDirector.FollowerRotLerp);
+            last.center = Vector2.Lerp(last.center, muzzle + (targetDir * 16f), RediancieDirector.IdleLerp);
+            last.rotation = last.rotation.AngleLerp(targetDir.ToRotation() + MathHelper.PiOver2, 0.2f);
             last.drawBehind = false;
-            last.scale = RediancieDirector.PulseMuzzleScale;
+            last.scale = 1.3f;
 
             float recoil = cycleTimer < 0f ? 0f : RecoilCurve(1f - (cycleTimer / RediancieDirector.PulseCycleFrames));
-            float length = RediancieDirector.PulseRingRadius + (recoil * RediancieDirector.PulseRingRecoil);
-            UpdateAimRing(timer * RediancieDirector.AimRingRotPerFrame, length, muzzle, targetDir, factor, centerLerpSpeed);
+            float length = 26f + (recoil * 86f);
+            UpdateAimRing(timer * 0.1f, length, muzzle, targetDir, factor, centerLerpSpeed);
         }
 
         /// <summary>后坐曲线 x·sin(x³)/norm：先猛后缓。</summary>
         private static float RecoilCurve(float timeFactor)
         {
-            float x = RediancieDirector.RecoilCurveX * timeFactor;
-            return x * MathF.Sin(x * x * x) / RediancieDirector.RecoilCurveNorm;
+            float x = 1.465f * timeFactor;
+            return x * MathF.Sin(x * x * x) / 1.186f;
         }
 
         /// <summary>除末位外的弹药排成朝向玩家的斜环（先绕 X 再绕 Y 旋转的圆，透视投影）。旧 FollowerAI_MagicShoot 的批处理。</summary>
         private void UpdateAimRing(float baseRot, float length, Vector2 center, Vector2 targetDir, float factor, float centerLerpSpeed)
         {
-            Matrix xRot = Matrix.CreateRotationX(RediancieDirector.AimTiltBase + (targetDir.Y * factor * RediancieDirector.AimTiltGain));
-            Matrix yRot = Matrix.CreateRotationY(-(RediancieDirector.AimTiltBase + (targetDir.X * factor * RediancieDirector.AimTiltGain)));
+            Matrix xRot = Matrix.CreateRotationX(0.2f + (targetDir.Y * factor * 1.1f));
+            Matrix yRot = Matrix.CreateRotationY(-(0.2f + (targetDir.X * factor * 1.1f)));
             int ringCount = Followers.Count - 1;
             float totalCount = ringCount == 0 ? 1f : ringCount;
 
@@ -489,14 +502,14 @@ namespace Coralite.Content.Bosses.Rediancie.Core
                 float k1 = -RediancieDirector.ProjectionDepth / (vector3D.Z - RediancieDirector.ProjectionDepth);
                 Vector2 circleDir = k1 * new Vector2(vector3D.X, vector3D.Y);
                 follower.center = Vector2.Lerp(follower.center, center + (circleDir * length), centerLerpSpeed);
-                follower.rotation = follower.rotation.AngleLerp(circleDir.ToRotation() + MathHelper.PiOver2, RediancieDirector.AimRingRotLerp);
+                follower.rotation = follower.rotation.AngleLerp(circleDir.ToRotation() + MathHelper.PiOver2, 0.4f);
                 follower.drawBehind = vector3D.Z > 0;
-                follower.scale = RediancieDirector.IdleScaleBase - (vector3D.Z * RediancieDirector.AimRingScaleDepth);
+                follower.scale = 0.9f - (vector3D.Z * 0.3f);
             }
         }
 
         /// <summary>单发弹药的环绕位：XY 平面圆先绕 X 轴倾斜、再随本体 rotation 绕 Z，透视到二维。旧 FollowersAI_Idle / FollowersAI_UpShoot。</summary>
-        private void FollowerIdle(RediancieFollower follower, int index, float baseRot, float length, float circleRot, float centerLerpSpeed, float scaleDepth, float scaleBase = RediancieDirector.IdleScaleBase)
+        private void FollowerIdle(RediancieFollower follower, int index, float baseRot, float length, float circleRot, float centerLerpSpeed, float scaleDepth, float scaleBase = 0.9f)
         {
             float rot = baseRot + (index / (float)Followers.Count * MathHelper.TwoPi);
             Vector3 vector3D = Vector3.Transform(rot.ToRotationVector2().Vec3(), Matrix.CreateRotationX(circleRot));
@@ -505,9 +518,9 @@ namespace Coralite.Content.Bosses.Rediancie.Core
             float k1 = -RediancieDirector.ProjectionDepth / (vector3D.Z - RediancieDirector.ProjectionDepth);
             Vector2 targetDir = k1 * new Vector2(vector3D.X, vector3D.Y);
             Vector2 targetCenter = Npc.Center + (targetDir * length)
-                + new Vector2(0, MathF.Sin(index * RediancieDirector.IdleBobFreq) * RediancieDirector.IdleBobAmp);
+                + new Vector2(0, MathF.Sin(index * 1.2f) * 6f);
             follower.center = Vector2.Lerp(follower.center, targetCenter, centerLerpSpeed);
-            follower.rotation = follower.rotation.AngleLerp(Npc.rotation, RediancieDirector.FollowerRotLerp);
+            follower.rotation = follower.rotation.AngleLerp(Npc.rotation, 0.2f);
             follower.drawBehind = vector3D.Z > 0;
             follower.scale = scaleBase - (vector3D.Z * scaleDepth);
         }

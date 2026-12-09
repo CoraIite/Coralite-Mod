@@ -31,8 +31,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             Brake,
         }
 
+        private static int TornadoDamage() => Helper.GetProjDamage(40, 65, 100);
+
         /// <summary>刹车段帧数：旧代码 200~209 共 10 帧。</summary>
-        private static int BrakeFrames => BabyIceDragonDirector.TornadoBrakeEnd - BabyIceDragonDirector.TornadoSpinAttackFrames;
+        private static int BrakeFrames => 210 - 200;
 
         protected override void SharedUpdate(VaultStateMachine<BabyIceDragonContext> machine, BabyIceDragonContext ctx)
         {
@@ -58,7 +60,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             switch ((Beat)BeatIndex)
             {
                 case Beat.Spin:
-                    if (Timer % BabyIceDragonDirector.TornadoProjInterval == 0)
+                    if (Timer % 8 == 0)
                     {
                         FireTornadoProj(ctx);
                     }
@@ -67,14 +69,14 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 case Beat.Brake:
                     if (Timer > BrakeFrames)
                     {
-                        return EnterRest(ctx, BabyIceDragonDirector.RestFramesAfterBreak);
+                        return EnterRest(ctx, (BabyIceDragonDirector.RestFrames + 1));
                     }
 
                     break;
                 case Beat.Prepare:
                     break;
                 default:
-                    if (Timer > BabyIceDragonDirector.TornadoApproachTimeout)
+                    if (Timer > 400)
                     {
                         return EndAttack(ctx);
                     }
@@ -89,27 +91,27 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private void UpdateApproach(BabyIceDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            if (Vector2.Distance(npc.Center, ctx.Target.Center) > BabyIceDragonDirector.TornadoApproachDistance)
+            if (Vector2.Distance(npc.Center, ctx.Target.Center) > 600f)
             {
                 ctx.FaceTarget();
                 ctx.DeclareFlyingFrame();
-                ctx.DeclareHoverY(BabyIceDragonDirector.TornadoHoverY, BabyIceDragonDirector.TornadoHoverY, BabyIceDragonDirector.TornadoDeadZoneY,
-                    BabyIceDragonDirector.TornadoApproachSpeedY, BabyIceDragonDirector.TornadoApproachAccelY, BabyIceDragonDirector.TornadoApproachTurnY,
-                    BabyIceDragonDirector.TornadoApproachDamp);
-                ctx.DeclareApproachX(BabyIceDragonDirector.TornadoApproachDeadZoneX, BabyIceDragonDirector.TornadoApproachSpeedX,
-                    BabyIceDragonDirector.TornadoApproachAccelX, BabyIceDragonDirector.TornadoApproachTurnX,
-                    BabyIceDragonDirector.TornadoApproachDamp, BabyIceDragonDirector.TornadoApproachIdleDampX);
+                ctx.DeclareHoverY(200f, 200f, 50f,
+                    8f, 0.18f, 0.6f,
+                    0.96f);
+                ctx.DeclareApproachX(160f, 14f,
+                    0.2f, 0.6f,
+                    0.96f, 0.98f);
                 return;
             }
 
             ctx.FaceTarget();
-            SparkCue(ctx, BabyIceDragonDirector.TornadoCueSparkScale);
+            SparkCue(ctx, 0.8f);
             if (!Main.dedServ)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.IceMagic_Item28, npc.Center);
             }
 
-            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * BabyIceDragonDirector.TornadoApproachLaunchSpeed;
+            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 8f;
             npc.rotation = npc.velocity.ToRotation() + ctx.FacingFlip;
             ctx.DeclareDirect();
             ctx.DeclareRotation(BabyIceDragonRotationMode.Direct);
@@ -123,32 +125,32 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             ctx.DeclareFlyingFrame(0, false);
             ctx.DeclareDirect();
 
-            if (Timer < BabyIceDragonDirector.TornadoSpinInitFrames)
+            if (Timer < 2)
             {
-                npc.velocity = Vector2.UnitY * BabyIceDragonDirector.TornadoSpinSpeed;
+                npc.velocity = Vector2.UnitY * 6f;
             }
 
-            if (Timer < BabyIceDragonDirector.TornadoSpinFrames)
+            if (Timer < 30)
             {
                 ctx.FaceTarget();
-                npc.velocity = npc.velocity.RotatedBy(BabyIceDragonDirector.TornadoSpinStepAngle);
+                npc.velocity = npc.velocity.RotatedBy((MathHelper.TwoPi / 30f));
                 npc.rotation = npc.velocity.ToRotation() + ctx.FacingFlip;
                 ctx.DeclareRotation(BabyIceDragonRotationMode.Direct);
                 return;
             }
 
-            if (Timer < BabyIceDragonDirector.TornadoBackFrames)
+            if (Timer < 60)
             {
                 ctx.FaceTarget();
-                npc.velocity = -(ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * BabyIceDragonDirector.TornadoBackSpeed;
-                ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, BabyIceDragonDirector.TornadoRotationStep);
+                npc.velocity = -(ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 2f;
+                ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsZero, 0.14f);
                 return;
             }
 
             WindSound(ctx);
             ctx.FaceTarget();
-            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.UnitX).RotatedBy(BabyIceDragonDirector.TornadoLaunchAngle)
-                * BabyIceDragonDirector.TornadoLaunchSpeed;
+            npc.velocity = (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.UnitX).RotatedBy(0.9f)
+                * 12f;
             ctx.Invulnerable = true;
             ChangeBeat(ctx, (int)Beat.Spin);
         }
@@ -158,7 +160,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
 
-            if (Timer >= BabyIceDragonDirector.TornadoSpinAttackFrames)
+            if (Timer >= 200)
             {
                 //旧代码这一帧就已经在跑刹车块了，换拍后补上本帧的刹车声明，别让它落回 Hold 的默认衰减
                 ChangeBeat(ctx, (int)Beat.Brake);
@@ -170,13 +172,13 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             ctx.DeclareFlyingFrame(1, false);
 
             float distance = Vector2.Distance(ctx.Target.Center, npc.Center);
-            float accel = distance < BabyIceDragonDirector.TornadoCloseDistance
-                ? BabyIceDragonDirector.TornadoCloseAccel
-                : BabyIceDragonDirector.TornadoFarAccel;
+            float accel = distance < 160f
+                ? 1.2f
+                : 0.65f;
             npc.velocity += Vector2.Normalize(ctx.Target.Center - npc.Center) * accel;
-            if (npc.velocity.Length() > BabyIceDragonDirector.TornadoMaxSpeed)
+            if (npc.velocity.Length() > 9.5f)
             {
-                npc.velocity = Vector2.Normalize(npc.velocity) * BabyIceDragonDirector.TornadoMaxSpeed;
+                npc.velocity = Vector2.Normalize(npc.velocity) * 9.5f;
             }
 
             ctx.DeclareDirect();
@@ -187,23 +189,23 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            if (Timer % BabyIceDragonDirector.TornadoWindInterval == 0)
+            if (Timer % 20 == 0)
             {
                 WindSound(ctx);
             }
 
-            if (Timer % BabyIceDragonDirector.TornadoDustInterval == 0)
+            if (Timer % 2 == 0)
             {
-                Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(BabyIceDragonDirector.TornadoDustSpread, BabyIceDragonDirector.TornadoDustSpread),
-                    DustID.FrostStaff, -npc.velocity * BabyIceDragonDirector.TornadoDustBack,
-                    Scale: Main.rand.NextFloat(BabyIceDragonDirector.TornadoDustScaleMin, BabyIceDragonDirector.TornadoDustScaleMax));
+                Dust dust = Dust.NewDustPerfect(npc.Center + Main.rand.NextVector2Circular(32f, 32f),
+                    DustID.FrostStaff, -npc.velocity * 0.3f,
+                    Scale: Main.rand.NextFloat(1.8f, 2f));
                 dust.noGravity = true;
             }
 
             Color tornadoColor = BabyIceDragonDirector.TornadoColors[Main.rand.Next(BabyIceDragonDirector.TornadoColors.Length)];
-            Tornado.Spawn(npc.Center + (npc.velocity * BabyIceDragonDirector.TornadoParticleAhead),
-                npc.velocity * BabyIceDragonDirector.TornadoParticleSpeedFactor, tornadoColor, BabyIceDragonDirector.TornadoParticleFadeIn,
-                npc.velocity.ToRotation(), Main.rand.NextFloat(BabyIceDragonDirector.TornadoParticleScaleMin, BabyIceDragonDirector.TornadoParticleScaleMax));
+            Tornado.Spawn(npc.Center + (npc.velocity * 8f),
+                npc.velocity * 0.05f, tornadoColor, 60f,
+                npc.velocity.ToRotation(), Main.rand.NextFloat(0.5f, 0.6f));
         }
 
         /// <summary>
@@ -213,10 +215,10 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
             ctx.DeclareFlyingFrame(0, false);
-            ctx.DeclareDamp(BabyIceDragonDirector.TornadoBrakeDamp);
+            ctx.DeclareDamp(0.98f);
 
-            float tilt = npc.direction * npc.velocity.Y * BabyIceDragonDirector.TiltPerSpeedY;
-            npc.rotation = tilt.AngleTowards(0f, BabyIceDragonDirector.TornadoRotationStep);
+            float tilt = npc.direction * npc.velocity.Y * 0.05f;
+            npc.rotation = tilt.AngleTowards(0f, 0.14f);
             ctx.DeclareRotation(BabyIceDragonRotationMode.Direct);
         }
 
@@ -225,17 +227,17 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
             int index = ctx.SpawnHostile<IceTornado>(npc.GetSource_FromAI(),
-                npc.Center + (npc.velocity * BabyIceDragonDirector.TornadoProjAhead),
-                npc.velocity * BabyIceDragonDirector.TornadoProjSpeedFactor,
-                BabyIceDragonDirector.TornadoDamage(), BabyIceDragonDirector.TornadoProjKnockback);
+                npc.Center + (npc.velocity * 6f),
+                npc.velocity * 0.2f,
+                TornadoDamage(), 10f);
 
             if (index > -1 && index < Main.maxProjectiles)
             {
-                Main.projectile[index].timeLeft = BabyIceDragonDirector.TornadoProjLife;
+                Main.projectile[index].timeLeft = 40;
                 Main.projectile[index].netUpdate = true;
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
 
         /// <summary>冰风声（纯本地）。旧 AI.IceTornado.cs:81</summary>
@@ -246,7 +248,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 return;
             }
 
-            Helper.PlayPitched("Icicle/Wind" + Main.rand.Next(1, 3).ToString(), BabyIceDragonDirector.WindSoundVolume, 0f, ctx.Npc.Center);
+            Helper.PlayPitched("Icicle/Wind" + Main.rand.Next(1, 3).ToString(), 0.2f, 0f, ctx.Npc.Center);
         }
     }
 }

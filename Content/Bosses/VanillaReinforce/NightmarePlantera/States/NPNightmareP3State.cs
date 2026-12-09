@@ -33,7 +33,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         protected override void SharedUpdate(VaultStateMachine<NightmarePlanteraContext> machine, NightmarePlanteraContext ctx)
         {
             P3Begin(ctx);
-            ctx.DeclareDamp(NightmarePlanteraDirector.P3RecoverDamp);
+            ctx.DeclareDamp(0.88f);
             P3End(ctx);
         }
 
@@ -55,10 +55,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             boss.RollAttackSeedForNextMove();
             ctx.ResetAttackLocals();
-            ctx.MarkDecision();
+            ctx.NetUpdate();
 
             int slot = (int)ctx.MoveCount;
-            ctx.MoveCount = slot >= NightmarePlanteraDirector.P3MoveCycleLength ? 0 : slot + 1;
+            ctx.MoveCount = slot >= 10 ? 0 : slot + 1;
 
             NightmarePlanteraStateId primary = SlotOf(ctx, slot);
             IVaultState<NightmarePlanteraContext> picked =
@@ -118,12 +118,12 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             if (checkRepeat)
             {
-                if (NightmarePlanteraDirector.P3ForbidImmediateRepeat && (int)id == ctx.LastPickedState)
+                if (false && (int)id == ctx.LastPickedState)
                 {
                     return null;
                 }
 
-                if (ctx.CountRecentPicks((int)id) >= NightmarePlanteraDirector.P3RepeatCap)
+                if (ctx.CountRecentPicks((int)id) >= int.MaxValue)
                 {
                     return null;
                 }

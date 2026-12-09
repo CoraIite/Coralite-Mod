@@ -1,4 +1,7 @@
-﻿using Coralite.Core.Systems.WorldValueSystem;
+﻿using Coralite.Content.CoraliteNotes.IceDragonChapter1;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
+using Coralite.Core.Systems.KeySystem;
+using Coralite.Core.Systems.WorldValueSystem;
 using Terraria;
 
 namespace Coralite.Core.Systems.BossSystems
@@ -14,6 +17,8 @@ namespace Coralite.Core.Systems.BossSystems
 
             if (!d.Value)
                 d.SetAndSync(true);
+
+            KnowledgeSystem.CheckForUnlock<ShadowBallKnowledge>(Coralite.ShadowPurple);
 
             //写一行字
             //string key = "赤色的矿物出现了";

@@ -48,7 +48,6 @@ MagicalAshesProj.DisplayName: 蕴魔灰烬
 CatClawsProj_shield.DisplayName: 猫猫盾
 CatClawsProj_Slash.DisplayName: 猫猫爪
 WateringPotProj.DisplayName: 洒水壶
-WatermelonKnifeProj.DisplayName: 切瓜小刀
 AncientCrimtaneYujianProj.DisplayName: 远古血腥御剑
 AncientDemoniteYujianProj.DisplayName: 远古腐化御剑
 CrimtaneYujianProj.DisplayName: 血腥御剑
@@ -75,7 +74,6 @@ ArethusaBullet.DisplayName: 幽兰花苞
 ArethusaExplosion.DisplayName: 幽兰绽放
 ArethusaHeldProj.DisplayName: 幽兰
 AstrosniperHeldProj.DisplayName: 天文狙击枪
-BarrageMicProj.DisplayName: ？
 DunkleosteusHeldProj.DisplayName: 邓氏鲨
 HyacinthBullet.DisplayName: 红色光芒
 HyacinthBullet2.DisplayName: 红色回忆
@@ -86,7 +84,6 @@ HyacinthRedBullet.DisplayName: 血色的爱
 RosemaryBullet.DisplayName: 迷迭香子弹
 RosemaryFog.DisplayName: 引渡亡魂的花雾
 RosemaryHeldProj.DisplayName: 迷迭香
-RosemaryHeldProj2.DisplayName: 迷迭香
 SnowBullet.DisplayName: 白雪弹
 SnowdropBloom.DisplayName: 消融冰雪之绽放
 SnowdropBud.DisplayName: 花苞弹
@@ -95,9 +92,6 @@ SnowSpirit.DisplayName: 绿意
 StarsBreathBullet.DisplayName: 群星之息
 StarsBreathExplosion.DisplayName: 爆破的新星
 StarsBreathHeldProj.DisplayName: 满天星
-WoodWaxBullet.DisplayName: 孢子
-WoodWaxHeldProj.DisplayName: 木蜡
-BaseIKProj.DisplayName: ？
 IcicleCoccyxSpurt_N.DisplayName: 冰寒刺骨
 IcicleCoccyx_Ex1.DisplayName: 冰寒刺骨
 IcicleCoccyx_Ex2.DisplayName: 冰寒刺骨
@@ -129,7 +123,6 @@ GelSpawner.DisplayName: 小凝胶球
 // ShadowSwordHeldProj.DisplayName: Shadow Sword
 MagicCrystalHookProjectile.DisplayName: 魔力水晶钩
 StickyGel.DisplayName: 黏黏凝胶
-// GOWTestProj.DisplayName: GOW Test Proj
 FrostySwordSlash.DisplayName: 霜冻剑
 FrostySwordSlash2.DisplayName: 霜冻剑
 FrostySwordRightSlash.DisplayName: 霜冻剑
@@ -177,7 +170,6 @@ NightmareBite_Firendly.DisplayName: 噩梦之咬
 EuphorbiaMiliiProj.DisplayName: 刺梅
 EuphorbiaSmallSpike.DisplayName: 刺梅尖刺
 EuphorbiaSpike.DisplayName: 刺梅尖刺
-EuphorbiaSilt.DisplayName: 刺梅裂隙
 EuphorbiaSpurt.DisplayName: 刺梅穿心击
 EuphorbiaMiliiRightClick.DisplayName: 刺梅穿斩
 EuphorbiaSpecialSpike.DisplayName: 噩梦尖刺
@@ -212,15 +204,11 @@ IcicleKniefChain.DisplayName: 冰晶链条
 ShadowMirrorProj.DisplayName: 影分身
 SlimeSceptreBall.DisplayName: 弹弹凝胶球
 MagConnectProj.DisplayName: 魔能连接仪
-LeafShield.DisplayName: 叶刃
 PhantomMirrorProj.DisplayName: 幻影分身
-FreosanProj.DisplayName: 冻冰块
-HeatanProj.DisplayName: 灼火球
 Page_MagikeBaseProj.DisplayName: 魔能仪式
 CrystalSwordProj.DisplayName: 水晶激光
 Bloodiancie_BigBoom.DisplayName: 赤血爆破
 BloodiancieBeam.DisplayName: 赤血射线
-DamnationHeldProj.DisplayName: 灾星
 BloodWave.DisplayName: 爆破浪潮
 RedBomb.DisplayName: 赤血爆弹
 Bloodiancie_OnSpawnAnim.DisplayName: 赤血玉灵
@@ -237,7 +225,6 @@ BloodJadeFrisbeeParry.DisplayName: 赤玉飞冲
 ShadowChainSwing.DisplayName: 影之链
 ShadowChainShadows.DisplayName: 链之影
 ShadowChainSpecial.DisplayName: 影之链
-RuneSoneSlash.DisplayName: 符文之歌
 BrokenHandleSlash.DisplayName: 断裂的剑柄
 RuneSongSlash.DisplayName: 符文之歌
 CraftUIProj.DisplayName: 传奇合成
@@ -255,16 +242,7 @@ ShadowWaveHeldProj.DisplayName: 影波
 ShadowWaveReLoad.DisplayName: 影波
 MercuryStream.DisplayName: 水银流
 SmallLaser.DisplayName: 影激光
-SmallLaserPredictionLine.DisplayName: 影激光
-StarsBack.DisplayName: 影之星
-ShadowBeam.DisplayName: 影射线
-ShadowPlayerSpurt.DisplayName: 影子突袭
 SpawnProj.DisplayName: 照出你的影子
-ShadowBallSlash.DisplayName: 影刃斩击
-ShadowGround.DisplayName: 影成地面
-ShadowBallSlash2.DisplayName: 影刃斩击
-ShadowFire.DisplayName: 影焰
-ShadowBallSmash.DisplayName: 影子球冲击
 ShadowBall_NameLine.DisplayName: 影子球
 GlassShieldGuard.DisplayName: 玻璃盾
 GlassShieldProj.DisplayName: 玻璃盾
@@ -332,23 +310,18 @@ HephaesthGuard.DisplayName: 炼心城
 HephaesthProj.DisplayName: 炼心城
 HephaesthFire.DisplayName: 炼狱之火
 HephaesthBurst.DisplayName: 炼狱爆破
-HephaesthWave.DisplayName: 熔铸波
 HephaesthSmeltingResults.DisplayName: 熔炼之成果
 SandWallGuard.DisplayName: 古沙之壁
 SandWallProj.DisplayName: 古沙之壁
 SandWallStorm.DisplayName: 沙龙卷
-LightingDash.DisplayName: 闪电突袭
 DischargingBurst.DisplayName: 放电
 LightingBreath.DisplayName: 闪电吐息
-LightingBall.DisplayName: 雷电球
 ChainBall.DisplayName: 闪电链
 CrossLightingBall.DisplayName: 十字雷球
 ThunderFalling.DisplayName: 落雷
 CrossLightingBallChasable.DisplayName: 十字雷球
 StrongerCrossLightingBall.DisplayName: 十字雷球
 StrongerLightingBreath.DisplayName: 闪电吐息
-StrongLightingDash.DisplayName: 闪电突袭
-ExchangePhaseAnmi.DisplayName: 荒雷龙
 StrongDischargingBurst.DisplayName: 放电
 GravitationThunderBall.DisplayName: 引力雷球
 StrongThunderFalling.DisplayName: 落雷
@@ -433,7 +406,6 @@ ShadowDartProj.DisplayName: 影镖
 VampireEarlGuard.DisplayName: 朱红盛宴
 VampireEarlProj.DisplayName: 朱红盛宴
 VampireEarlBat.DisplayName: 吸血蝙蝠
-VineLassoCatcher.DisplayName: 藤蔓套索
 
 GreenFairyProj: {
 	SkillText: 撞击！
@@ -461,7 +433,6 @@ PollenGunpowderProj.DisplayName: 花粉火药
 RoseGunpowderProj.DisplayName: 玫瑰火药
 RoseGunpowderProj2.DisplayName: 玫瑰火药
 VineLassoSwing.DisplayName: 藤蔓套索
-DevilsYokeCatcher.DisplayName: Devils Yoke Catcher
 DevilsYokeSwing.DisplayName: Devils Yoke Swing
 TwinRocketLauncherHeldProj.DisplayName: 双子火箭筒
 TwinRocketLauncherProj.DisplayName: 双子火箭弹
@@ -470,7 +441,6 @@ SteelBreakerProj.DisplayName: 破魔旋刃
 ElfTradeProj.DisplayName: 仙灵交易
 PyropeCrownProj.DisplayName: 红榴之冠
 PyropeProj.DisplayName: 魔法红榴石
-AmethystNeckLaceProj.DisplayName: 第六轮回项链
 AmethystLaser.DisplayName: 紫晶光束
 FriedShrimpProj.DisplayName: 炸虾
 ChocomintIceProj.DisplayName: 薄荷巧克力冰淇淋
@@ -518,7 +488,6 @@ BigMacExProj.DisplayName: 汉堡王中王
 BigMacHamburgerGuard.DisplayName: 汉堡王中王
 BigMacHamburgerProj.DisplayName: 汉堡王中王
 ZirconProj.DisplayName: 火彩
-SurviveAndPerishHeldProj.DisplayName: 生存与毁灭
 PerishProj.DisplayName: 毁灭
 SurviveHeldProj.DisplayName: 生存
 MiniDynamite.DisplayName: 迷你雷管
@@ -541,7 +510,6 @@ PlasmaBall.DisplayName: 电浆球
 LeafeoShield.DisplayName: 叶护盾
 AfterglowHeldProj.DisplayName: 晚霞
 FarAwaySkyHeldProj.DisplayName: 遥远青空
-EternalVengeanceSword.DisplayName: 龙蚀剑
 RadiantSunHeldProj.DisplayName: 旭日
 RadiantSunLaser.DisplayName: 流星闪击
 GreenOnionBurritosFSProj.DisplayName: 卷饼
@@ -566,16 +534,13 @@ PremissionProj: {
 }
 
 PurpleDash.DisplayName: 紫电闪击
-CircumhorizonHeldProj.DisplayName: Circumhorizon Held Proj
 HorizonArcHeldProj.DisplayName: 环彩弧
 RainbowArrow.DisplayName: 环彩箭
 TurbulenceArrow.DisplayName: 乱流箭
 TurbulenceHeldProj.DisplayName: 乱流
-TurbulencePin.DisplayName: 乱流针
 PreviewMultiblockPeoj.DisplayName: 多方块结构预览
 FullMoonHeldProj.DisplayName: 暗月
 FullMoonStrike.DisplayName: 暗影之光
-WhiteGardeniaAimProj.DisplayName: White Gardenia Aim Proj
 WhiteGardeniaFloat.DisplayName: White Gardenia Float
 WhiteGardeniaFloatLaser.DisplayName: White Gardenia Float Laser
 WhiteGardeniaHeldProj.DisplayName: 白冥栀
@@ -595,7 +560,6 @@ AuroraArrowTag.DisplayName: 极光印记
 AuroraHeldProj.DisplayName: 极光
 ThyphionArrow.DisplayName: 千气象箭
 ThyphionShadowBow.DisplayName: 气象之子
-SolunarBall.DisplayName: 同辉球
 SolunarHeldProj.DisplayName: 日月同辉
 CrystalBombProj.DisplayName: 晶体炸弹
 SolunarArrow.DisplayName: 同辉箭
@@ -748,7 +712,6 @@ FaintEagleFire.DisplayName: 原始之火
 FaintEagleHeldProj.DisplayName: 火石鹰鼎
 FaintEagleProj.DisplayName: 锡石鹰
 FlameBurst.DisplayName: 火石爆破
-FlameStar.DisplayName: 火星
 FlowerLassoSwing.DisplayName: Flower Lasso Swing
 FlowerLassoExProj.DisplayName: Flower Lasso Ex Proj
 RhombicMirrorProj.DisplayName: Rhombic Mirror Proj
@@ -802,27 +765,36 @@ TraceabilityBladeSwing.DisplayName: 溯源利刃
 TraceabilityBladeController.DisplayName: 溯源利刃
 TraceabilityBladeRollingTrail.DisplayName: 虚影利刃
 TraceabilityBladeTag.DisplayName: 溯源源晶
-// CrystallineSentinelSwingSlash.DisplayName: Crystalline Sentinel Swing Slash
-// NightsEdgeRESlash.DisplayName: Nights Edge R E Slash
-// NightsEdgeREExSlash.DisplayName: Nights Edge R E Ex Slash
-// NightsEdgeREController.DisplayName: Nights Edge R E Controller
-// ShadowBallEclipseMoon.DisplayName: Shadow Ball Eclipse Moon
-// ShadowBallOrbitShadow.DisplayName: Shadow Ball Orbit Shadow
-// ShadowBallShadowMissile.DisplayName: Shadow Ball Shadow Missile
-// ShadowBallStar.DisplayName: Shadow Ball Star
+CrystallineSentinelSwingSlash.DisplayName: 璀璨斩击
+NightsEdgeRESlash.DisplayName: 永夜刃
+NightsEdgeREExSlash.DisplayName: Nights Edge R E Ex Slash
+NightsEdgeREController.DisplayName: Nights Edge R E Controller
 SawBladePet.DisplayName: 锯片
-// NathanDuckProj.DisplayName: Nathan Duck Proj
-// EclipseMoon.DisplayName: Eclipse Moon
-// GravityStone.DisplayName: Gravity Stone
-// EyeShoot_Pro.DisplayName: Eye Shoot_ Pro
-// FightingRoar.DisplayName: Fighting Roar
-// CthulhuFlyingShieldGuard.DisplayName: Cthulhu Flying Shield Guard
-// CthulhuFlyingShieldProj.DisplayName: Cthulhu Flying Shield Proj
-// SmallCthulhuEye.DisplayName: Small Cthulhu Eye
-// HorseshoeCrabProjShooter.DisplayName: Horseshoe Crab Proj Shooter
-// GammaRayBurstLaser.DisplayName: Gamma Ray Burst Laser
-// GammaRayBurstRingLaser.DisplayName: Gamma Ray Burst Ring Laser
-// XiaoShiLongPetProj.DisplayName: Xiao Shi Long Pet Proj
-// FishronguardShooter.DisplayName: Fishronguard Shooter
-// LemonSlice.DisplayName: Lemon Slice
-// AbsorbProj.DisplayName: Absorb Proj
+NathanDuckProj.DisplayName: Nathan的鸭鸭
+EclipseMoon.DisplayName: 月食
+GravityStone.DisplayName: 一块大石头
+EyeShoot_Pro.DisplayName: 克苏鲁仆从
+FightingRoar.DisplayName: 战斗！
+CthulhuFlyingShieldGuard.DisplayName: 克苏鲁护盾
+CthulhuFlyingShieldProj.DisplayName: 克苏鲁护盾
+SmallCthulhuEye.DisplayName: 克苏鲁仆从
+HorseshoeCrabProjShooter.DisplayName: 冥铠鲎
+GammaRayBurstLaser.DisplayName: 伽马影激光
+GammaRayBurstRingLaser.DisplayName: 伽马水银环
+XiaoShiLongPetProj.DisplayName: 小史龙宠物
+FishronguardShooter.DisplayName: 亘古爵王
+LemonSlice.DisplayName: 柠檬片
+AbsorbProj.DisplayName: 吸取！
+StarCrown.DisplayName: 群星王冠
+StarsGuider.DisplayName: 星河摆渡人
+HawthornProj.DisplayName: 山楂
+TanghuluProj.DisplayName: 糖葫芦
+ShadowStar.DisplayName: 影之星
+ShiftStar.DisplayName: 偏移之星
+MucuryBurst.DisplayName: 水银喷发
+MucuryLaser.DisplayName: 水银流线
+MucuryDroplet.DisplayName: 水银滴
+MucuryLaser_4Proj.DisplayName: 水银流线
+MucuryLaserWithAim.DisplayName: 水银流线
+MucuryRingLaser.DisplayName: 水银环
+StarCrownP2.DisplayName: 群星王冠

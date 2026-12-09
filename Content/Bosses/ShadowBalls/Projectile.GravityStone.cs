@@ -1,5 +1,7 @@
+using Coralite.Content.Particles;
+using Coralite.Content.Prefixes.FairyWeaponPrefixes;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using System;
 using System.IO;
@@ -11,7 +13,7 @@ namespace Coralite.Content.Bosses.ShadowBalls;
 /// <summary>
 /// ai[0] 为1时表示冰雪环境; ai[1] 传入NPC索引
 /// </summary>
-public class GravityStone : CoraliteBossHostileProj
+public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
 {
     public override string Texture => AssetDirectory.Vanilla+"Projectile_962";
 
@@ -76,10 +78,10 @@ public class GravityStone : CoraliteBossHostileProj
             default:
             case 0://渐入
                 {
-                    if (Timer==0)
+                    if (Timer == 0)
                     {
                         //设置帧图
-                        if (Biome==1)
+                        if (Biome == 1)
                         {
                             Projectile.frame = Main.rand.Next(2, 4);
                         }
@@ -96,6 +98,7 @@ public class GravityStone : CoraliteBossHostileProj
 
                     Timer++;
                     DragToOwner(owner);
+
                     Alpha = Helper.BezierEase(Timer / 50f);
 
                     if (Timer > 50)
@@ -109,7 +112,14 @@ public class GravityStone : CoraliteBossHostileProj
             case 1://持续吸引
                 {
                     DragToOwner(owner);
-                    if (Vector2.Distance(Projectile.Center,owner.Center)< Recorder)
+                    Timer++;
+                    if (Timer % 8 == 0)
+                    {
+                        Vector2 dir = Projectile.velocity.SafeNormalize(Vector2.Zero);
+                        WindCircle.Spawn(Projectile.Center, -dir * 2f, dir.ToRotation(), Coralite.ShadowPurple, 0.65f, 0.6f, new Vector2(2f, 1f));
+                    }
+
+                    if (Vector2.Distance(Projectile.Center, owner.Center) < Recorder)
                     {
                         if (Projectile.IsOwnedByLocalPlayer())
                         {
@@ -141,16 +151,19 @@ public class GravityStone : CoraliteBossHostileProj
                         State = 4; 
                         for (int i = 0; i < 12; i++)
                         {
-                            Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame, Helper.NextVec2Dir(2, 4),Alpha:150, Scale: Main.rand.NextFloat(1, 1.5f));
+                            Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame, Helper.NextVec2Dir(2, 4), Alpha: 150, Scale: Main.rand.NextFloat(1, 1.5f));
                             d.noGravity = true;
                         }
 
+                        Vector2 dir = Projectile.velocity.SafeNormalize(Vector2.Zero);
+                        WindCircle.Spawn(Projectile.Center, -dir * 0.2f, dir.ToRotation(), Coralite.ShadowPurple, 0.65f, 0.8f, new Vector2(1.3f, 1f));
                     }
                 }
                 break;
             case 4:
                 {
                     Timer++;
+
                     if (Timer > 80)
                     {
                         Projectile.tileCollide = true;
@@ -169,6 +182,15 @@ public class GravityStone : CoraliteBossHostileProj
             Projectile.rotation += Projectile.velocity.Length() * MathF.Sign(Projectile.velocity.X) / 70f;
     }
 
+    public void StopAttack()
+    {
+        State = 4;
+        if (Timer<80)
+        {
+            Timer = 80;
+        }
+    }
+
     public void DragToOwner(NPC owner)
     {
         float length = Projectile.velocity.Length();
@@ -185,6 +207,27 @@ public class GravityStone : CoraliteBossHostileProj
         this.targetPlayer = targetPlayer;
 
         Projectile.velocity = (Main.player[targetPlayer].Center - Projectile.Center).SafeNormalize(Vector2.Zero) * 13;
+    }
+
+    public override void OnKill(int timeLeft)
+    {
+        int dustType = Projectile.frame switch
+        {
+            0 => DustID.Dirt,
+            1 => DustID.Stone,
+            2 => DustID.Ice,
+            _ => DustID.Snow,
+        };
+
+        for (int i = 0; i < 14; i++)
+        {
+            Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(20, 20), dustType, Helper.NextVec2Dir(0.3f, 3),Scale:Main.rand.NextFloat(1,2));
+        }
+
+        if (Projectile.frame < 2)
+            Helper.PlayPitched(CoraliteSoundID.StoneBurst_Item70, Projectile.Center);
+        else
+            Helper.PlayPitched(CoraliteSoundID.IceSpike_DeerclopsIceAttack, Projectile.Center);
     }
 
     public override bool PreDraw(ref Color lightColor)

@@ -4,6 +4,7 @@ using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {
@@ -16,30 +17,32 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     [VaultState((int)BloodiancieStateId.firework, typeof(BloodiancieContext))]
     internal sealed class BloodiancieFireworkState : BloodiancieStateBase
     {
+        private static int FireworkDamage() => Helper.GetProjDamage(60, 80, 120);
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.firework;
 
-        private bool FireBeat => Timer >= BloodiancieDirector.FireworkWarmup && Timer % BloodiancieDirector.FireworkInterval == 0;
+        private bool FireBeat => Timer >= 49 && Timer % 25 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            ctx.DeclareChaseX(BloodiancieDirector.FireworkSpeedX, BloodiancieDirector.FireworkAccelX,
-                BloodiancieDirector.FireworkTurnX, BloodiancieDirector.FireworkDamp);
-            ctx.DeclareChaseYWithDeadZone(BloodiancieDirector.FireworkSpeedY, BloodiancieDirector.FireworkAccelY,
-                BloodiancieDirector.FireworkTurnY, BloodiancieDirector.FireworkDamp);
+            ctx.DeclareChaseX(6f, 0.2f,
+                0.3f, 0.97f);
+            ctx.DeclareChaseYWithDeadZone(4f, 0.2f,
+                0.3f, 0.97f);
             ctx.DeclareRotation(BloodiancieRotationMode.Normal);
 
-            if (Timer == BloodiancieDirector.FireworkShieldFrame)
+            if (Timer == 2)
             {
                 if (!Main.dedServ)
                 {
-                    RedShield.Spawn(ctx.Npc, BloodiancieDirector.FireworkShieldFrames);
+                    RedShield.Spawn(ctx.Npc, 250);
                 }
 
-                ctx.SpawnFollowers(Main.getGoodWorld ? BloodiancieDirector.FireworkGainFollowersFtw : BloodiancieDirector.FireworkGainFollowers);
+                ctx.SpawnFollowers(Main.getGoodWorld ? 6 : 3);
             }
 
             // 起盾后全程无敌 + 反弹（旧代码在第 2 帧置位、收招时解除）
-            bool shielded = Timer >= BloodiancieDirector.FireworkShieldFrame;
+            bool shielded = Timer >= 2;
             ctx.Invulnerable = shielded;
             ctx.ReflectsProjectiles = shielded;
 
@@ -66,14 +69,14 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
             if (FireBeat)
             {
                 float rot = Main.rand.NextFloat(MathHelper.TwoPi);
-                int damage = BloodiancieDirector.FireworkDamage();
-                int howMany = Main.rand.Next(BloodiancieDirector.FireworkVolleyMin, BloodiancieDirector.FireworkVolleyMax);
+                int damage = FireworkDamage();
+                int howMany = Main.rand.Next(3, 6);
                 Vector2 anchor = ctx.Followers[^1].center;
                 for (int i = 0; i < howMany; i++)
                 {
-                    Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), anchor, rot.ToRotationVector2() * BloodiancieDirector.FireworkSpeed,
-                        ModContent.ProjectileType<RedFirework>(), damage, BloodiancieDirector.FireworkKnockback, ctx.Npc.target,
-                        0, BloodiancieDirector.FireworkLifeBase + (i * BloodiancieDirector.FireworkLifeStep));
+                    Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), anchor, rot.ToRotationVector2() * 12f,
+                        ModContent.ProjectileType<RedFirework>(), damage, 5f, ctx.Npc.target,
+                        0, 16 + (i * 10));
                     rot += MathHelper.TwoPi / howMany;
                 }
 
@@ -83,7 +86,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 }
             }
 
-            if (Timer > BloodiancieDirector.FireworkEndFrame)
+            if (Timer > 265)
             {
                 return EndAttack(ctx);
             }

@@ -42,19 +42,19 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             if ((Beat)BeatIndex == Beat.Approach)
             {
-                return Timer > BabyIceDragonDirector.RoarAttackApproachTimeout ? EndAttack(ctx) : null;
+                return Timer > 400 ? EndAttack(ctx) : null;
             }
 
-            if (Timer == BabyIceDragonDirector.RoarAttackSpawnFrame)
+            if (Timer == 60)
             {
                 Vector2 spawn = ctx.Target.Center
-                    + new Vector2(Main.rand.Next(-BabyIceDragonDirector.CloudOffsetX, BabyIceDragonDirector.CloudOffsetX), BabyIceDragonDirector.CloudOffsetY);
+                    + new Vector2(Main.rand.Next(-80, 80), -300f);
                 ctx.SpawnHostile<IceyCloud>(ctx.Npc.GetSource_FromAI(), spawn, Vector2.Zero,
-                    BabyIceDragonDirector.CloudDamage, BabyIceDragonDirector.CloudKnockback, ctx.Npc.target);
-                ctx.MarkDecision();
+                    1, 1f, ctx.Npc.target);
+                ctx.NetUpdate();
             }
 
-            if (Timer > BabyIceDragonDirector.RoarAttackEndFrame)
+            if (Timer > 120)
             {
                 return EndAttack(ctx);
             }

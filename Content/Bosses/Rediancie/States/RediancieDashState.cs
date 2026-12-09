@@ -6,6 +6,7 @@ using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {
@@ -18,44 +19,46 @@ namespace Coralite.Content.Bosses.Rediancie.States
     [VaultState((int)RediancieStateId.dash, typeof(RediancieContext))]
     internal sealed class RediancieDashState : RediancieStateBase
     {
+        private static int DashBoomDamage() => Helper.GetProjDamage(20, 25, 30);
+
         public override RediancieStateId StateIndex => RediancieStateId.dash;
 
-        private int CycleTime => Timer % RediancieDirector.DashCycleFrames;
+        private int CycleTime => Timer % 100;
 
         protected override void SharedUpdate(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
             int realTime = CycleTime;
 
-            if (realTime == RediancieDirector.DashCueFrame && !Main.dedServ)
+            if (realTime == 18 && !Main.dedServ)
             {
                 SoundEngine.PlaySound(SoundID.Item4, ctx.Npc.Center);
-                PRTLoader.NewParticle(ctx.Npc.Center + new Vector2(0, -16), Vector2.Zero, CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.RedJadeRed, RediancieDirector.DashCueSparkScale);
+                PRTLoader.NewParticle(ctx.Npc.Center + new Vector2(0, -16), Vector2.Zero, CoraliteContent.ParticleType<Sparkle_Big>(), Coralite.RedJadeRed, 1.5f);
             }
 
             // 旧代码 Dash 全程不调常规朝向：就位段与冲刺段保持 rotation 不动
             ctx.DeclareRotation(RediancieRotationMode.Keep);
 
-            if (realTime < RediancieDirector.DashWindupFrames)
+            if (realTime < 20)
             {
-                ctx.DeclareChaseX(RediancieDirector.DashWindupSpeed, RediancieDirector.DashWindupAccel, RediancieDirector.DashWindupTurn, RediancieDirector.DashWindupDamp);
-                ctx.DeclareChaseYWithDeadZone(RediancieDirector.DashWindupSpeed, RediancieDirector.DashWindupAccel, RediancieDirector.DashWindupTurn, RediancieDirector.DashWindupDamp);
+                ctx.DeclareChaseX(2f, 0.1f, 0.1f, 0.97f);
+                ctx.DeclareChaseYWithDeadZone(2f, 0.1f, 0.1f, 0.97f);
             }
-            else if (realTime == RediancieDirector.DashLaunchFrame)
+            else if (realTime == 22)
             {
-                ctx.SpawnFollowers(RediancieDirector.DashGainFollowers);
-                float offsetY = Timer / RediancieDirector.DashCycleFrames % 2 == 0 ? RediancieDirector.DashAimOffsetY : -RediancieDirector.DashAimOffsetY;
-                ctx.Npc.velocity = (ctx.Target.Center + new Vector2(0, offsetY) - ctx.Npc.Center).SafeNormalize(Vector2.One) * RediancieDirector.DashSpeed;
+                ctx.SpawnFollowers(2);
+                float offsetY = Timer / 100 % 2 == 0 ? 100f : -100f;
+                ctx.Npc.velocity = (ctx.Target.Center + new Vector2(0, offsetY) - ctx.Npc.Center).SafeNormalize(Vector2.One) * 10f;
                 ctx.Npc.rotation = ctx.Npc.velocity.ToRotation() + MathHelper.PiOver2;
                 ctx.DeclareDirect();
             }
-            else if (realTime < RediancieDirector.DashBoomEnd)
+            else if (realTime < 71)
             {
                 ctx.DeclareKeep();
             }
             else
             {
-                ctx.DeclareDamp(RediancieDirector.DashBrakeDamp);
-                ctx.DeclareRotation(RediancieRotationMode.LerpToSpeed, RediancieDirector.RotationLerpDash);
+                ctx.DeclareDamp(0.98f);
+                ctx.DeclareRotation(RediancieRotationMode.LerpToSpeed, 0.08f);
             }
 
             ctx.UpdateFollowersIdle(Timer);
@@ -65,20 +68,20 @@ namespace Coralite.Content.Bosses.Rediancie.States
         {
             int realTime = CycleTime;
 
-            if (realTime >= RediancieDirector.DashWindupFrames && realTime < RediancieDirector.DashBoomEnd)
+            if (realTime >= 20 && realTime < 71)
             {
-                if (realTime % RediancieDirector.DashBoomInterval == 0)
+                if (realTime % 10 == 0)
                 {
                     Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), Ahead(ctx), Vector2.Zero,
-                        ModContent.ProjectileType<Rediancie_Explosion>(), RediancieDirector.DashBoomDamage(), RediancieDirector.DashBoomKnockback);
+                        ModContent.ProjectileType<Rediancie_Explosion>(), DashBoomDamage(), 5f);
                 }
             }
-            else if (realTime == RediancieDirector.DashSlamCheckFrame && AboveTarget(ctx) && Main.rand.NextBool(RediancieDirector.DashSlamChance))
+            else if (realTime == 99 && AboveTarget(ctx) && Main.rand.NextBool(3))
             {
                 return Create(RediancieStateId.slamDown);
             }
 
-            if (Timer > RediancieDirector.DashEndFrame)
+            if (Timer > 300)
             {
                 return EndAttack(ctx);
             }

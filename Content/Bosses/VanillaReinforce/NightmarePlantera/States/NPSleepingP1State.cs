@@ -58,7 +58,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// </summary>
         internal static IVaultState<NightmarePlanteraContext> Commit(NightmarePlanteraContext ctx)
         {
-            if (ctx.Npc.life < ctx.Npc.lifeMax * NightmarePlanteraDirector.Phase1EndLifeRatio)
+            if (ctx.Npc.life < ctx.Npc.lifeMax * (3f / 4f))
             {
                 ctx.Boss.PreparePhase1Exchange();
                 return Create(NightmarePlanteraStateId.exchange_P1_P2);
@@ -74,8 +74,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// </summary>
         internal static IVaultState<NightmarePlanteraContext> PickAttack(NightmarePlanteraContext ctx)
         {
-            if (Vector2.Distance(ctx.Npc.Center, ctx.TargetCenter) < NightmarePlanteraDirector.P1CloseDistance
-                && Main.rand.NextBool(NightmarePlanteraDirector.P1FogChance))
+            if (Vector2.Distance(ctx.Npc.Center, ctx.TargetCenter) < 300f
+                && Main.rand.NextBool(3))
             {
                 SoundStyle style = CoraliteSoundID.WallOfFlesh_NPCDeath10;
                 style.Pitch = -0.5f;

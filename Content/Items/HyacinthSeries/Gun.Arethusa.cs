@@ -19,8 +19,8 @@ using static Terraria.ModLoader.ModContent;
 namespace Coralite.Content.Items.HyacinthSeries
 {
     /// <summary>
-    /// Arethusa閿涙艾鍙為懞杈╂畱閹板繑鈧繐绱濇担鍡樻Ц娑旂喐妲哥敮宀冨帪缁佺偠鐦芥稉顓㈡▼閻熺偛顢ｉ懢搴ｆ畱閸氬秴鐡ч敍灞藉徔娴ｆ挾顨ｇ拠婵呯炊鐠囨潙缂撶拋顔炬鎼达讣绱濋崣锕€顦绘潻娆庨嚋閹存垶妲搁崷銊︽簚缂堢粯妞傞崑鍓佸姧閸欐垹骞囬惃鍕┾偓?
-    /// 閸欙箑顦绘潻娆愬Ω濮濓箑娅掗崣顐窗楠炶棄鍙?
+    /// Arethusa：兰花的意思，但是也是希腊神话中阿瑞塞莎的名字，具体神话传说建议百度，另外这个我是在机翻时偶然发现的。
+    /// 另外这把武器叫：幽兰
     /// </summary>
     public class Arethusa : ModItem, IConsultableItem
     {
@@ -32,7 +32,7 @@ namespace Coralite.Content.Items.HyacinthSeries
 
         public override void SetDefaults()
         {
-            Item.SetWeaponValues(39, 6);
+            Item.SetWeaponValues(43, 6);
             Item.DefaultToRangedWeapon(ProjectileType<ArethusaHeldProj>(), AmmoID.Bullet, 23, 10f, true);
             Item.SetShopValues(Terraria.Enums.ItemRarityColor.LightRed4, Item.sellPrice(0, 1));
 

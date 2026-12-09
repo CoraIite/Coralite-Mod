@@ -35,7 +35,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
 
                 Vector2 pos = boss.GetPhase1MousePos();
                 float factor = Timer / (float)NightmarePlanteraDirector.FogChargeFrames;
-                float width = NightmarePlanteraDirector.FogRingRadius - (factor * NightmarePlanteraDirector.FogRingShrink);
+                float width = 60f - (factor * 50f);
 
                 for (int i = 0; i < 2; i++)
                 {
@@ -52,7 +52,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             if (Timer == NightmarePlanteraDirector.FogChargeFrames)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.SpiritFlame_Item117, npc.Center);
-                npc.velocity = -npc.rotation.ToRotationVector2() * NightmarePlanteraDirector.FogRecoil;
+                npc.velocity = -npc.rotation.ToRotationVector2() * 6f;
             }
         }
 
@@ -68,15 +68,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
                 for (int i = -1; i < 2; i++)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), pos,
-                        dir.RotatedBy(i * NightmarePlanteraDirector.FogSpread)
-                            * Main.rand.NextFloat(NightmarePlanteraDirector.FogSpeedMin, NightmarePlanteraDirector.FogSpeedMax),
+                        dir.RotatedBy(i * 0.35f)
+                            * Main.rand.NextFloat(6f, 14f),
                         ModContent.ProjectileType<HypnotizeFog>(), damage, 4, ctx.Target.whoAmI);
                 }
 
-                ctx.MarkDecision();
+                ctx.NetUpdate();
             }
 
-            return Timer >= NightmarePlanteraDirector.FogEndFrames ? EndAttack(ctx) : null;
+            return Timer >= 200 ? EndAttack(ctx) : null;
         }
     }
 }

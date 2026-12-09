@@ -4,6 +4,7 @@ using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {
@@ -15,40 +16,44 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
     [VaultState((int)BloodiancieStateId.upShoot, typeof(BloodiancieContext))]
     internal sealed class BloodiancieUpShootState : BloodiancieStateBase
     {
+        private static int UpShootDamage() => Helper.GetProjDamage(60, 80, 120);
+
+        private static int UpShootCount() => Helper.ScaleValueForDiffMode(2, 3, 3, 4);
+
         public override BloodiancieStateId StateIndex => BloodiancieStateId.upShoot;
 
         /// <summary>出手拍：30 帧起、200 帧前每 20 帧（两端同算）。</summary>
-        private bool FireBeat => Timer >= BloodiancieDirector.UpShootWarmup
-            && Timer < BloodiancieDirector.UpShootFireEnd
-            && Timer % BloodiancieDirector.UpShootInterval == 0;
+        private bool FireBeat => Timer >= 30
+            && Timer < 200
+            && Timer % 20 == 0;
 
         protected override void SharedUpdate(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
-            ctx.DeclareChaseXBeyond(BloodiancieDirector.UpShootKeepX, BloodiancieDirector.UpShootSpeedX,
-                BloodiancieDirector.UpShootAccelX, BloodiancieDirector.UpShootTurnX, BloodiancieDirector.UpShootDampX);
+            ctx.DeclareChaseXBeyond(250f, 7.5f,
+                0.2f, 0.3f, 0.97f);
             ctx.DeclareRotation(BloodiancieRotationMode.Normal);
 
             // Y 自管：够不着高度就上浮、太高了就回落（旧代码的回落钳位等于一帧拍到 +6，原样保留）
             float yLength = ctx.Npc.Center.Y - ctx.Target.Center.Y;
-            if (yLength > BloodiancieDirector.UpShootRiseBelow)
+            if (yLength > -250f)
             {
-                ctx.Npc.velocity.Y -= BloodiancieDirector.UpShootRiseAccel;
-                if (ctx.Npc.velocity.Y < BloodiancieDirector.UpShootRiseLimit)
+                ctx.Npc.velocity.Y -= 0.25f;
+                if (ctx.Npc.velocity.Y < -6f)
                 {
-                    ctx.Npc.velocity.Y = BloodiancieDirector.UpShootRiseLimit;
+                    ctx.Npc.velocity.Y = -6f;
                 }
             }
-            else if (yLength < BloodiancieDirector.UpShootFallAbove)
+            else if (yLength < -400f)
             {
-                ctx.Npc.velocity.Y += BloodiancieDirector.UpShootFallAccel;
-                if (ctx.Npc.velocity.Y < BloodiancieDirector.UpShootFallLimit)
+                ctx.Npc.velocity.Y += 0.2f;
+                if (ctx.Npc.velocity.Y < 6f)
                 {
-                    ctx.Npc.velocity.Y = BloodiancieDirector.UpShootFallLimit;
+                    ctx.Npc.velocity.Y = 6f;
                 }
             }
             else
             {
-                ctx.Npc.velocity.Y *= BloodiancieDirector.UpShootSettleDampY;
+                ctx.Npc.velocity.Y *= 0.98f;
             }
 
             if (ctx.FollowersEmpty)
@@ -74,15 +79,15 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
             if (FireBeat)
             {
                 int index = Main.rand.Next(ctx.Followers.Count);
-                int damage = BloodiancieDirector.UpShootDamage();
-                int shootCount = BloodiancieDirector.UpShootCount();
+                int damage = UpShootDamage();
+                int shootCount = UpShootCount();
                 Vector2 position = ctx.Followers[index].center;
                 for (int i = 0; i < shootCount; i++)
                 {
-                    Vector2 velocity = new Vector2(0, -BloodiancieDirector.UpShootSpeed)
-                        .RotatedBy(Main.rand.NextFloat(-BloodiancieDirector.UpShootSpread, BloodiancieDirector.UpShootSpread));
+                    Vector2 velocity = new Vector2(0, -10f)
+                        .RotatedBy(Main.rand.NextFloat(-0.8f, 0.8f));
                     Projectile.NewProjectile(ctx.Npc.GetSource_FromThis(), position, velocity,
-                        ModContent.ProjectileType<Rediancie_Strike>(), damage, BloodiancieDirector.UpShootKnockback, ctx.Npc.target);
+                        ModContent.ProjectileType<Rediancie_Strike>(), damage, 5f, ctx.Npc.target);
                 }
 
                 if (!ctx.DespawnFollowers(1))
@@ -91,7 +96,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
                 }
             }
 
-            if (Timer > BloodiancieDirector.UpShootEndFrame)
+            if (Timer > 260)
             {
                 return EndAttack(ctx);
             }

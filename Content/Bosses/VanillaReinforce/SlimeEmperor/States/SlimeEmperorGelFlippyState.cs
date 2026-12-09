@@ -4,6 +4,7 @@ using Coralite.Core;
 using InnoVault.StateMachines;
 using Terraria;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
+using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {
@@ -35,12 +36,15 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
             Done = 5,
         }
 
+        /// <summary>压扁 (1.2, 0.9) / 回弹 (0.8, 1.25) 插值 0.2，回弹到位时召唤 1/1/2/2 只僚机。沿用旧值 AI.GelFlippy.cs:19-30</summary>
+        private static int FlippyCount() => Helper.ScaleValueForDiffMode(1, 1, 2, 2);
+
         protected override void SharedUpdate(VaultStateMachine<SlimeEmperorContext> machine, SlimeEmperorContext ctx)
         {
             switch ((Beat)BeatIndex)
             {
                 case Beat.Ground:
-                    if (ctx.UpdateJump(SlimeEmperorDirector.GroundJumpY, SlimeEmperorDirector.GroundJumpX) == SlimeJumpEvent.Landed)
+                    if (ctx.UpdateJump(2f, 8f) == SlimeJumpEvent.Landed)
                     {
                         EnterBeat(ctx, (int)Beat.Flatten);
                     }
@@ -62,7 +66,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                     break;
 
                 case Beat.Jump1:
-                    if (ctx.UpdateJump(SlimeEmperorDirector.FlippyJump1Y, SlimeEmperorDirector.FlippyJumpX) == SlimeJumpEvent.JumpFinished)
+                    if (ctx.UpdateJump(1f, 6f) == SlimeJumpEvent.JumpFinished)
                     {
                         EnterBeat(ctx, (int)Beat.Jump2);
                     }
@@ -76,7 +80,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
                         break;
                     }
 
-                    if (ctx.UpdateJump(SlimeEmperorDirector.FlippyJump2Y, SlimeEmperorDirector.FlippyJumpX) == SlimeJumpEvent.JumpFinished)
+                    if (ctx.UpdateJump(4f, 6f) == SlimeJumpEvent.JumpFinished)
                     {
                         EnterBeat(ctx, (int)Beat.Done);
                     }
@@ -89,7 +93,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
         {
             if (EnteredBeat == (int)Beat.Jump1)
             {
-                int count = SlimeEmperorDirector.FlippyCount();
+                int count = FlippyCount();
                 for (int i = 0; i < count; i++)
                 {
                     NPC.NewNPC(ctx.Npc.GetSource_FromAI(), (int)ctx.Npc.Center.X, (int)ctx.Npc.Center.Y,

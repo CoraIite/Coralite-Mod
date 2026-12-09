@@ -22,12 +22,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 case 2:
                     return Finish(ctx, ZacurrentElectricBreathMiddleMove.Run(ctx));
                 default:
-                    if (ZacurrentElectricChainMove.Run(ctx, ZacurrentDirector.ChainTimeVoltChainCombo))
+                    if (ZacurrentElectricChainMove.Run(ctx, 140))
                     {
                         ctx.ResetAttackFields(false);
                         ZacurrentVoltBreakMove.SetStartValue(ctx);
                         ctx.Combo = 1;
-                        ctx.MarkDecision();
+                        ctx.NetUpdate();
                     }
 
                     return false;

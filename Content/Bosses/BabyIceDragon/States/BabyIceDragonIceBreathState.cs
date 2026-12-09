@@ -38,15 +38,15 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             if ((Beat)BeatIndex == Beat.Approach)
             {
-                return Timer > BabyIceDragonDirector.BreathApproachTimeout ? EndAttack(ctx) : null;
+                return Timer > 400 ? EndAttack(ctx) : null;
             }
 
-            if (Timer >= BabyIceDragonDirector.BreathFireEnd)
+            if (Timer >= 41)
             {
                 return EnterRest(ctx, BabyIceDragonDirector.RestFramesAfterBreath());
             }
 
-            if (Timer >= BabyIceDragonDirector.BreathFireStart && Timer % BabyIceDragonDirector.BreathFireInterval == 0)
+            if (Timer >= BabyIceDragonDirector.BreathFireStart && Timer % 5 == 0)
             {
                 Fire(ctx);
             }
@@ -57,15 +57,15 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         /// <summary>就位：距离超过 440 就追到目标上方 200 px。旧 AI.IceBreath.cs:18-45</summary>
         private void UpdateApproach(BabyIceDragonContext ctx)
         {
-            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) > BabyIceDragonDirector.BreathApproachDistance)
+            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) > 440f)
             {
                 ctx.FaceTarget();
-                ctx.DeclareHoverY(BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathDeadZoneY,
-                    BabyIceDragonDirector.BreathApproachSpeedY, BabyIceDragonDirector.BreathApproachAccelY, BabyIceDragonDirector.BreathApproachTurnY,
+                ctx.DeclareHoverY(BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathHoverY, 50f,
+                    8f, 0.18f, 0.6f,
                     BabyIceDragonDirector.BreathApproachDamp);
-                ctx.DeclareApproachX(BabyIceDragonDirector.BreathApproachDeadZoneX, BabyIceDragonDirector.BreathApproachSpeedX,
-                    BabyIceDragonDirector.BreathApproachAccelX, BabyIceDragonDirector.BreathApproachTurnX,
-                    BabyIceDragonDirector.BreathApproachDamp, BabyIceDragonDirector.BreathApproachIdleDampX);
+                ctx.DeclareApproachX(200f, 14f,
+                    0.3f, 0.6f,
+                    BabyIceDragonDirector.BreathApproachDamp, 0.98f);
                 ctx.DeclareFlyingFrame();
                 return;
             }
@@ -80,28 +80,28 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             ctx.DeclareFlyingFrame(1);
 
-            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) > BabyIceDragonDirector.BreathKeepDistance)
+            if (Vector2.Distance(ctx.Npc.Center, ctx.Target.Center) > 200f)
             {
                 ctx.FaceTarget();
-                ctx.DeclareHoverY(BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathDeadZoneY,
+                ctx.DeclareHoverY(BabyIceDragonDirector.BreathHoverY, BabyIceDragonDirector.BreathHoverY, 50f,
                     BabyIceDragonDirector.BreathFollowSpeed, BabyIceDragonDirector.BreathFollowAccel, BabyIceDragonDirector.BreathFollowTurn,
                     BabyIceDragonDirector.BreathApproachDamp);
-                ctx.DeclareApproachX(BabyIceDragonDirector.BreathFollowDeadZoneX, BabyIceDragonDirector.BreathFollowSpeed,
+                ctx.DeclareApproachX(160f, BabyIceDragonDirector.BreathFollowSpeed,
                     BabyIceDragonDirector.BreathFollowAccel, BabyIceDragonDirector.BreathFollowTurn,
-                    BabyIceDragonDirector.BreathApproachDamp, BabyIceDragonDirector.BreathApproachIdleDampX);
+                    BabyIceDragonDirector.BreathApproachDamp, 0.98f);
             }
             else
             {
                 ctx.DeclareKeep();
             }
 
-            if (CueDue(BabyIceDragonDirector.BreathChargeCueFrame))
+            if (CueDue(10))
             {
                 ChargeCue(ctx);
             }
 
-            if (Timer >= BabyIceDragonDirector.BreathFireStart && Timer < BabyIceDragonDirector.BreathFireEnd
-                && Timer % BabyIceDragonDirector.BreathFireInterval == 0 && !Main.dedServ)
+            if (Timer >= BabyIceDragonDirector.BreathFireStart && Timer < 41
+                && Timer % 5 == 0 && !Main.dedServ)
             {
                 SoundEngine.PlaySound(SoundID.DD2_BetsyFlameBreath, ctx.Npc.Center);
             }
@@ -119,11 +119,11 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             for (int i = -1; i < 1; i++)
             {
                 ctx.SpawnHostile<IceBreath>(npc.GetSource_FromAI(), mouth,
-                    targetDir.RotatedBy(i * BabyIceDragonDirector.BreathSpreadStep) * BabyIceDragonDirector.BreathSpeed,
-                    damage, BabyIceDragonDirector.BreathKnockback);
+                    targetDir.RotatedBy(i * 0.05f) * 10f,
+                    damage, 5f);
             }
 
-            ctx.MarkDecision();
+            ctx.NetUpdate();
         }
     }
 }

@@ -111,7 +111,7 @@ namespace Coralite.Content.Items.FlyingShields.Accessories
                 .AddIngredient<SnowflakeCharm>()
                 .AddIngredient<AmberAmulet>()
                 .AddIngredient<JungleTurtleShell>()
-                .AddIngredient<ShadowCrystal>(8)
+                .AddIngredient<ShadowLiquid>(8)
                 .AddTile(TileID.TinkerersWorkbench)
                 .Register();
         }

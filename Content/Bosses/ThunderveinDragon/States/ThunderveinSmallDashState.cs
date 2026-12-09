@@ -1,6 +1,6 @@
 using Coralite.Content.Bosses.ThunderveinDragon.Core;
 using Coralite.Core;
-using Coralite.Core.Systems.BossSystem;
+using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -28,6 +28,14 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             /// <summary>收势（旧 P1 的 2 / P2 的 3）</summary>
             Settle = 1,
         }
+
+        /// <summary>单段短冲时长 P1 15 / P2 17 帧，提前 2 帧收（<c>Timer &gt; smallDashTime - 2</c>）。沿用旧值 AI.SmallDash.cs:13,128,53</summary>
+        private static int SmallDashFrames(int phase) => phase == 1 ? 15 : 17;
+
+        private static int SmallDashMaxCount(int phase) => phase == 1 ? 2 : 3;
+
+        /// <summary>短冲弹幕伤害 20/30/40，弹幕 ai2 = 55。沿用旧值 AI.SmallDash.cs:35-39</summary>
+        private static int SmallDashDamage() => Helper.GetProjDamage(20, 30, 40);
 
         private Beat CurrentBeat => (Beat)BeatIndex;
 
@@ -72,10 +80,10 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
                 // 首段带随机偏角（确定性 AttackRandom，两端同序消费）
                 if (dashCount == 0)
                 {
-                    targetRot += ctx.AttackRandSign() * ctx.AttackRandFloat(ThunderveinDirector.SmallDashOffsetMin, ThunderveinDirector.SmallDashOffsetMax);
+                    targetRot += ctx.AttackRandSign() * ctx.AttackRandFloat(0.9f, 1f);
                 }
 
-                npc.velocity = targetRot.ToRotationVector2() * ThunderveinDirector.SmallDashSpeed;
+                npc.velocity = targetRot.ToRotationVector2() * 35f;
                 npc.rotation = npc.velocity.ToRotation();
                 npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
 
@@ -89,13 +97,13 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
 
             ctx.Boss.UpdateAllOldCaches();
 
-            if (Timer <= ThunderveinDirector.SmallDashFrames(ctx.Phase) - ThunderveinDirector.SmallDashEndEarly)
+            if (Timer <= SmallDashFrames(ctx.Phase) - 2)
             {
                 return;
             }
 
-            bool again = ctx.TargetDistance > ThunderveinDirector.SmallDashContinueDistance
-                && dashCount < ThunderveinDirector.SmallDashMaxCount(ctx.Phase);
+            bool again = ctx.TargetDistance > 700f
+                && dashCount < SmallDashMaxCount(ctx.Phase);
 
             npc.velocity *= 0;
             npc.TargetClosest();
@@ -129,13 +137,13 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             if (launchThisFrame)
             {
                 launchThisFrame = false;
-                ctx.MarkDecision();
+                ctx.NetUpdate();
                 int type = ctx.Phase == 1 ? ModContent.ProjectileType<LightningDash>() : ModContent.ProjectileType<StrongLightningDash>();
-                ctx.Npc.NewProjectileDirectInAI(ctx.Npc.Center, Vector2.Zero, type, ThunderveinDirector.SmallDashDamage(), 0,
-                    ctx.Npc.target, ThunderveinDirector.SmallDashFrames(ctx.Phase), ctx.Npc.whoAmI, ThunderveinDirector.SmallDashProjAi2);
+                ctx.Npc.NewProjectileDirectInAI(ctx.Npc.Center, Vector2.Zero, type, SmallDashDamage(), 0,
+                    ctx.Npc.target, SmallDashFrames(ctx.Phase), ctx.Npc.whoAmI, 55f);
             }
 
-            if (CurrentBeat == Beat.Settle && Timer > ThunderveinDirector.SmallDashSettleFrames)
+            if (CurrentBeat == Beat.Settle && Timer > 7)
             {
                 return EndAttack(ctx);
             }

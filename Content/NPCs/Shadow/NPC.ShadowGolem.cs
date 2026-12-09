@@ -243,7 +243,7 @@ namespace Coralite.Content.NPCs.Shadow
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowEnergy>(), 2, 3, 6));
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 2, 3, 6));
         }
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
