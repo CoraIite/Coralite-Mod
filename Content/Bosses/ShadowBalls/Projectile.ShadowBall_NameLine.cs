@@ -62,7 +62,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             SpriteBatch spriteBatch = Main.spriteBatch;
             Texture2D mainTex = Projectile.GetTextureValue();
 
-            var pos = Main.ScreenSize.ToVector2()/2;
+            var pos = Main.ScreenSize.ToVector2() / 2;
             var origin = mainTex.Size() / 2;
 
             Vector2 size = new(RectScale * RectScale * 380, Main.screenHeight);

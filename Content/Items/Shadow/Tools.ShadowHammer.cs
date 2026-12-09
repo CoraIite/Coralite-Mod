@@ -8,13 +8,6 @@ namespace Coralite.Content.Items.Shadow
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
 
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("影子锤");
-
-            // Tooltip.SetDefault("影子凝聚在这把锤子中");
-        }
-
         public override void SetDefaults()
         {
             Item.height = Item.width = 40;
@@ -35,10 +28,10 @@ namespace Coralite.Content.Items.Shadow
 
         public override void AddRecipes()
         {
-            Recipe recipe = CreateRecipe();
-            recipe.AddIngredient(ModContent.ItemType<ShadowCrystal>(), 8);
-            recipe.AddTile(TileID.Anvils);
-            recipe.Register();
+            CreateRecipe()
+                .AddIngredient(ModContent.ItemType<ShadowLiquid>(), 8)
+                .AddTile(TileID.Anvils)
+                .Register();
         }
     }
 }

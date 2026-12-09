@@ -1,4 +1,5 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
+using Coralite.Content.Items.Icicle;
 using Coralite.Content.Items.Shadow;
 using Coralite.Core;
 using Coralite.Core.Loaders;
@@ -263,7 +264,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<ShadowBallRelic>()));
             npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<ShadowBallBossBag>()));
-            //npcLoot.Add(ItemDropRule.Common(ItemType<BabyIceDragonTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowBallTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowBallMask>(), 7));
 
             LeadingConditionRule notExpertRule = new LeadingConditionRule(new Conditions.NotExpert());
             notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 3, 5));

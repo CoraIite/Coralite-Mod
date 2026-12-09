@@ -7311,3 +7311,18 @@ NightsEdgeREa6: {
 	// DisplayName: Nights Edge R Ea6
 	// Tooltip: ""
 }
+
+ShadowBallMask: {
+	// DisplayName: Shadow Ball Mask
+	// Tooltip: ""
+}
+
+ShadowBallTrophy: {
+	// DisplayName: Shadow Ball Trophy
+	// Tooltip: ""
+}
+
+MucuryWick: {
+	// DisplayName: Mucury Wick
+	// Tooltip: ""
+}

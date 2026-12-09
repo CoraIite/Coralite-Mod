@@ -7435,3 +7435,22 @@ NightsEdgeREa6: {
 		{$Mods.Coralite.Misc.ComeFrom.Originate}
 		'''
 }
+
+ShadowBallMask: {
+	DisplayName: 水银灯面具
+	Tooltip: ""
+}
+
+ShadowBallTrophy: {
+	DisplayName: 水银灯纪念章
+	Tooltip: ""
+}
+
+MucuryWick: {
+	DisplayName: 水银灯芯
+	Tooltip:
+		'''
+		在白天召唤水银灯
+		*服装商售卖
+		'''
+}

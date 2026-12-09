@@ -2,6 +2,7 @@
 using Coralite.Content.Items.AlchorthentSeries;
 using Coralite.Core;
 using Coralite.Core.Loaders;
+using Coralite.Core.Systems.BossSystems;
 using Coralite.Core.Systems.DotSystem;
 using Coralite.Helpers;
 using InnoVault.Actors;
@@ -105,6 +106,7 @@ namespace Coralite.Content.WorldGeneration
             //NPC.downedHalloweenKing = true;
             //Main.hardMode = true;
             //DownedBossSystem.downedNightmarePlantera = true;
+            ModContent.GetInstance<DownedRediancie>().Set(true);
 
             //WorldGen.paintTile();
             //WorldGen.paintWall();

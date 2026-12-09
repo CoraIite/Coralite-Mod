@@ -86,7 +86,7 @@ namespace Coralite.Content.Items.Shadow
 
         public override void AI()
         {
-            if (++Projectile.frameCounter>1)
+            if (++Projectile.frameCounter > 1)
             {
                 Projectile.frame++;
                 Projectile.frameCounter = 0;

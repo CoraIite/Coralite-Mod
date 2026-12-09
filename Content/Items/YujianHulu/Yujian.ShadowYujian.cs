@@ -23,7 +23,7 @@ namespace Coralite.Content.Items.YujianHulu
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient<ShadowCrystal>(10)
+                .AddIngredient<ShadowLiquid>(10)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

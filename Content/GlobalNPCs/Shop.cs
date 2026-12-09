@@ -1,4 +1,5 @@
-﻿using Coralite.Content.Items.CoreKeeper;
+﻿using Coralite.Content.Items.BossSummons;
+using Coralite.Content.Items.CoreKeeper;
 using Coralite.Content.Items.FlyingShields;
 using Coralite.Content.Items.MagikeSeries2;
 using Coralite.Content.Items.Materials;
@@ -46,6 +47,7 @@ namespace Coralite.Content.GlobalNPCs
                     break;
                 case NPCID.Clothier:
                     {
+                        shop.Add<MucuryWick>();
                         shop.Add<IncredibleFlag>(CoraliteConditions.DownedThunderveinDragon);
                     }
                     break;

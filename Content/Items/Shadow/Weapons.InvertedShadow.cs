@@ -34,6 +34,7 @@ namespace Coralite.Content.Items.Shadow
         public override void AddRecipes()
         {
             CreateRecipe()
+                .AddIngredient<MucuryHardware>()
                 .AddIngredient<ShadowLiquid>(7)
                 .AddTile(TileID.Anvils)
                 .Register();

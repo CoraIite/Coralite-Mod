@@ -64,9 +64,9 @@ namespace Coralite.Content.Items.Shadow
         public override void AddRecipes()
         {
             CreateRecipe()
-            .AddIngredient<ShadowCrystal>(12)
-            .AddTile(TileID.Anvils)
-            .Register();
+                .AddIngredient<ShadowLiquid>(12)
+                .AddTile(TileID.Anvils)
+                .Register();
         }
     }
 

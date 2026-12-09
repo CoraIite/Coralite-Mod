@@ -49,7 +49,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             if (npc.active
                 && npc.type == NPCID.OldMan
-                && Main.IsItDay())
+                && Main.IsItDay()&& ModContent.GetInstance<DownedRediancie>().Value)
             {
                 // 原版“诅咒”的本地化文字。
                 // 老人的诅咒使用第一个按钮。
@@ -57,6 +57,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
         }
     }
+
     public class DungeonManChat : GlobalNPC, ILocalizedModType
     {
         public override bool InstancePerEntity => false;

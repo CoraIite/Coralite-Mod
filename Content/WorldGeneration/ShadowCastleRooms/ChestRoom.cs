@@ -61,7 +61,7 @@ namespace Coralite.Content.WorldGeneration.ShadowCastleRooms
 
                 //放影水晶
                 if (WorldGen.genRand.NextBool(1, 2))
-                    RandChestItem(chest, ModContent.ItemType<ShadowCrystal>()
+                    RandChestItem(chest, ModContent.ItemType<ShadowLiquid>()
                         , WorldGen.genRand.Next(1, 5));
 
                 //放第一批药水
