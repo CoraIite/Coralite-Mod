@@ -1,11 +1,7 @@
 using Coralite.Content.Bosses.BabyIceDragon;
 using Coralite.Core;
 using Coralite.Core.Prefabs.Items;
-using Microsoft.Xna.Framework.Graphics;
-using Terraria;
-using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
-using Terraria.ID;
 
 namespace Coralite.Content.Items.Icicle
 {

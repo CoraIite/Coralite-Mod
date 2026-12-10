@@ -28,6 +28,8 @@ namespace Coralite.Content.Items.Shadow
 
         public override void ModifyItemLoot(ItemLoot itemLoot)
         {
+            itemLoot.Add(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<AnimaMundi>()));
+
             itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 15, 24));
             itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 4, 7));
             itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(ModContent.NPCType<ShadowBall>()));

@@ -63,10 +63,10 @@ namespace Coralite.Content.Items.HyacinthSeries
         public override void AddRecipes()
         {
             CreateRecipe()
-            .AddIngredient<Floette>()
-            .AddIngredient<RegrowthTentacle>(5)
-            .AddTile(TileID.MythrilAnvil)
-            .Register();
+                .AddIngredient<Floette>()
+                .AddIngredient<RegrowthTentacle>(5)
+                .AddTile(TileID.MythrilAnvil)
+                .Register();
         }
     }
 

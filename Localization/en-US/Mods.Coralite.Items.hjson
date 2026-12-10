@@ -7230,3 +7230,13 @@ MucuryWick: {
 	DisplayName: Mucury Wick
 	Tooltip: ""
 }
+
+AnimaMundi: {
+	DisplayName: Anima Mundi
+	Tooltip: ""
+}
+
+BlackMagic: {
+	DisplayName: Black Magic
+	Tooltip: ""
+}

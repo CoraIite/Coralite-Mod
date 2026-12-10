@@ -16,7 +16,7 @@ namespace Coralite.Content.Items.Shadow
 
         public override void SetDefaults()
         {
-            Item.damage = 40;
+            Item.damage = 60;
             Item.knockBack = 2;
             Item.accessory = true;
             Item.maxStack = 1;
@@ -34,7 +34,7 @@ namespace Coralite.Content.Items.Shadow
                 if (player.whoAmI == Main.myPlayer
                     && player.ownedProjectileCounts[ModContent.ProjectileType<ShadowMirrorProj>()] < 1)
                 {
-                    Projectile.NewProjectile(player.GetSource_Accessory(Item), player.position, Microsoft.Xna.Framework.Vector2.Zero, ModContent.ProjectileType<ShadowMirrorProj>()
+                    Projectile.NewProjectile(player.GetSource_Accessory(Item), player.position, Vector2.Zero, ModContent.ProjectileType<ShadowMirrorProj>()
                         , Item.damage, Item.knockBack, player.whoAmI);
                 }
             }

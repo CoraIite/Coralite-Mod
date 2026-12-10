@@ -319,7 +319,7 @@ namespace Coralite.Content.GlobalItems
                     >= IDashable.AccessoryDashHigh and < 40 => DashPriorityLevel[1].Value,//较高
                     _ => DashPriorityLevel[0].Value,//最高
                 };
-                TooltipLine line = new TooltipLine(Mod, "DashPriority", DashPriority.Value + level);
+                TooltipLine line = new TooltipLine(Mod, "DashPriority", $"    ▶ {DashPriority.Value}{level}");
                 tooltips.Add(line);
             }
         }

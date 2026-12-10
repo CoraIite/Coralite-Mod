@@ -314,7 +314,6 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly);
             effect.Parameters["uTextImage"].SetValue(ModContent.Request<Texture2D>(AssetDirectory.ShadowCastleEvents + "Trail").Value);
 
-            //与弹幕精灵批次一致：World = -screenPosition * TransformationMatrix * 正交（含反重力 Effects）
             VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",

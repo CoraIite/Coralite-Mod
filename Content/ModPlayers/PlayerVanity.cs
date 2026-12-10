@@ -4,6 +4,7 @@ using Coralite.Content.Items.LandOfTheLustrousSeries.Accessories;
 using Coralite.Content.Items.Misc_Equip;
 using Coralite.Content.Items.Misc_Magic;
 using Coralite.Content.Items.Nightmare;
+using Coralite.Content.Items.Shadow;
 using Coralite.Content.Items.Steel;
 using Coralite.Content.Items.Vanity;
 using System;
@@ -124,6 +125,24 @@ namespace Coralite.Content.ModPlayers
                 return EquipLoader.GetEquipSlot(Mod, BloodmarkTopper.PrisonSetVanityName, EquipType.Head);
 
             return null;
+        }
+
+        public override void HideDrawLayers(PlayerDrawSet drawInfo)
+        {
+            if (HasEffect(nameof(AnimaMundi)))
+            {
+                foreach (PlayerDrawLayer layer in PlayerDrawLayerLoader.Layers)
+                {
+                    //保留一些
+                    if (layer == PlayerDrawLayers.HeldItem)
+                        continue;
+                    if (layer == PlayerDrawLayers.ProjectileOverArm)
+                        continue;
+                    if (layer == PlayerDrawLayers.BladedGlove)
+                        continue;
+                    layer.Hide();
+                }
+            }    
         }
     }
 }

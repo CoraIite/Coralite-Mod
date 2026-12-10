@@ -372,6 +372,11 @@ namespace Coralite.Content.ModPlayers
                 Player.GetDamage(DamageClass.Ranged) += count * 0.01f;
             }
 
+            if (HasEffect(nameof(Items.Shadow.AnimaMundi)))
+            {
+                Player.velocity *= 0.8f;
+            }
+
             //为什么在这里呢，因为在这里才能覆盖掉原版冲刺
             //所以tml什么时候加个ModDash？？？？
             UpdateDash();

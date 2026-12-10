@@ -7454,3 +7454,22 @@ MucuryWick: {
 		*服装商售卖
 		'''
 }
+
+AnimaMundi: {
+	DisplayName: 裂影之刻
+	Tooltip:
+		'''
+		双击任意方向键进入影子世界
+		期间免疫伤害并对敌怪造成接触伤害，可以正常攻击
+		[c/d3cfff:“记录了泰拉世界坐标的世界灵魂”]
+		'''
+}
+
+BlackMagic: {
+	DisplayName: 黑蔷薇
+	Tooltip: 
+	'''
+	每6次攻击射出红玉弹，命中后分裂
+	{$Mods.Coralite.Misc.ComeFrom.YiLin}
+	'''
+}
