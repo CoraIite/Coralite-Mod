@@ -1,6 +1,6 @@
-﻿using Coralite.Content.Biomes;
-using Coralite.Content.Items.Shadow;
+﻿using Coralite.Content.Items.Shadow;
 using Coralite.Core;
+using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -19,7 +19,6 @@ namespace Coralite.Content.NPCs.Shadow
 
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("影子守卫");
             Main.npcFrameCount[NPC.type] = 3;
         }
 
@@ -28,7 +27,7 @@ namespace Coralite.Content.NPCs.Shadow
             NPC.width = 60;
             NPC.height = 64;
             NPC.lifeMax = 75;
-            NPC.damage = 15;
+            NPC.damage = 30;
             NPC.defense = 8;
             NPC.value = Item.buyPrice(0, 0, 2, 0);
             NPC.noGravity = true;
@@ -48,7 +47,7 @@ namespace Coralite.Content.NPCs.Shadow
         public override void PostAI()
         {
             NPC.frameCounter += 1;
-            if (NPC.frameCounter > 10)
+            if (NPC.frameCounter > 7)
             {
                 NPC.frameCounter = 0;
                 NPC.frame.Y++;
@@ -75,13 +74,13 @@ namespace Coralite.Content.NPCs.Shadow
                 effects = SpriteEffects.None;
 
             Vector2 pos = NPC.Center - screenPos;
-            Color c = Color.Purple;
+            Color c = Coralite.ShadowPurple;
             c.A = 0;
-            c *= 0.4f;
+            c *= 0.3f;
             for (int i = 0; i < 3; i++)
-                spriteBatch.Draw(mainTex, pos + ((Main.GlobalTimeWrappedHourly + (i * MathHelper.TwoPi / 3)).ToRotationVector2() * 2)
+                spriteBatch.Draw(mainTex, pos + ((Main.GlobalTimeWrappedHourly + (i * MathHelper.TwoPi / 3)).ToRotationVector2() * 3)
                     , frameBox, c, NPC.rotation, origin, NPC.scale, effects, 0f);
-            spriteBatch.Draw(mainTex, pos, frameBox, drawColor * 0.7f, NPC.rotation, origin, NPC.scale, effects, 0f);
+            spriteBatch.Draw(mainTex, pos, frameBox, drawColor * 0.8f, NPC.rotation, origin, NPC.scale, effects, 0f);
             return false;
         }
 
@@ -89,25 +88,38 @@ namespace Coralite.Content.NPCs.Shadow
         {
             if (Main.netMode != NetmodeID.Server)
             {
-                Helper.PlayPitched("Shadows/Shadow_Hurt0", 0.4f, 0f, NPC.Center);
                 for (int i = 0; i < 3; i++)
                     Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), DustID.Granite, null, 0, default, 1f);
 
                 if (NPC.life <= 0)
+                {
+                    Helper.PlayPitched(CoraliteSoundID.Wraith_NPCDeath52, NPC.Center, pitch: -0.4f);
+
                     for (int j = 0; j < 3; j++)
                         Gore.NewGoreDirect(NPC.GetSource_Death(), NPC.position + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("ShadowGuard_Gore" + j).Type);
+                }
+                else
+                    Helper.PlayPitched(CoraliteSoundID.Wraith_NPCHit54, NPC.Center,pitch:-0.4f);
             }
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 2, 1, 3));
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 3, 1, 3));
         }
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
-            if (spawnInfo.Player.InModBiome<ShadowCastleBiome>() && CoraliteSets.Tiles.ShadowCastle[spawnInfo.SpawnTileType])
+            if (spawnInfo.Player.ZoneDungeon
+                && ModContent.GetInstance<DownedShadowBall>().Value)
+            {
+                if (NPC.downedPlantBoss)
+                    return 0.06f;
+
                 return 0.1f;
+            }
+            //if (spawnInfo.Player.InModBiome<ShadowCastleBiome>() && CoraliteSets.Tiles.ShadowCastle[spawnInfo.SpawnTileType])
+            //    return 0.1f;
             return 0f;
         }
     }

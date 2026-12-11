@@ -38,7 +38,7 @@ public class RhombicMirror : BaseAlchorthentItem
         Item.useTime = Item.useAnimation = 30;
         Item.shoot = ModContent.ProjectileType<RhombicMirrorProj>();
 
-        Item.SetWeaponValues(38, 4);
+        Item.SetWeaponValues(36, 4);
         Item.SetShopValues(Terraria.Enums.ItemRarityColor.Green2, Item.sellPrice(0, 1));
 
         Item.useTurn = false;

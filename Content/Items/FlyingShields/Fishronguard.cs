@@ -26,7 +26,7 @@ namespace Coralite.Content.Items.FlyingShields
             Item.shoot = ModContent.ProjectileType<FishronguardProj>();
             Item.knockBack = 4.5f;
             Item.shootSpeed = 28;
-            Item.damage = 110;
+            Item.damage = 60;
         }
 
         public override void AddRecipes()
@@ -236,10 +236,10 @@ namespace Coralite.Content.Items.FlyingShields
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            modifiers.SourceDamage += maxPuncture * 0.06f;
+            modifiers.SourceDamage += maxPuncture * 0.04f;
             modifiers.SourceDamage += maxJump * 0.1f;
             if (canChase)
-                modifiers.SourceDamage += 0.15f;
+                modifiers.SourceDamage += 0.1f;
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

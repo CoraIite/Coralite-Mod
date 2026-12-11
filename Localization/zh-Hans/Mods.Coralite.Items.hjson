@@ -6763,7 +6763,7 @@ SteelBreastplate: {
 		'''
 		获得[c/8f939e:碎裂铠甲]！
 		    ▶ 每30秒获得高额伤害减免，只对较高的伤害生效，效果存在时 +4 防御
-		    ▶ 触发后 -8 防御，+10% 移动速度，头盔对应伤害类型 +13% 伤害和 +5% 暴击率
+		    ▶ 触发后 -11 防御，+10% 移动速度，头盔对应伤害类型 +8% 伤害和 +3% 暴击率
 		'''
 }
 
@@ -7467,9 +7467,19 @@ AnimaMundi: {
 
 BlackMagic: {
 	DisplayName: 黑蔷薇
-	Tooltip: 
-	'''
-	每6次攻击射出红玉弹，命中后分裂
-	{$Mods.Coralite.Misc.ComeFrom.YiLin}
-	'''
+	Tooltip:
+		'''
+		每6次攻击射出红玉弹，命中后分裂
+		{$Mods.Coralite.Misc.ComeFrom.YiLin}
+		'''
+}
+
+ShadowShield: {
+	DisplayName: 绝影盾
+	Tooltip: 命中时产生裂隙
+}
+
+SteelFacialMakeup: {
+	DisplayName: 钢假面
+	Tooltip: +10% 妖精伤害，+6% 妖精暴击率
 }

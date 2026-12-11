@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.CoraliteNotes;
 using Coralite.Content.CoraliteNotes.SteelChapter;
+using Coralite.Content.DamageClasses;
 using Coralite.Content.ModPlayers;
 using Coralite.Core;
 using Coralite.Core.Attributes;
@@ -25,7 +26,7 @@ namespace Coralite.Content.Items.Steel
         public override void SetDefaults()
         {
             Item.SetShopValues(ItemRarityColor.LightRed4, Item.sellPrice(0, 1, 50));
-            Item.defense = 26;
+            Item.defense = 22;
         }
 
         public override bool IsArmorSet(Item head, Item body, Item legs)
@@ -192,6 +193,47 @@ namespace Coralite.Content.Items.Steel
         }
     }
 
+    /// <summary>
+    /// 仙灵头
+    /// </summary>
+    [AutoloadEquip(EquipType.Head)]
+    public class SteelFacialMakeup : ModItem, IConsultableItem
+    {
+        public override string Texture => AssetDirectory.SteelItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<SteelKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<SteelPage1>();
+
+        public override void SetDefaults()
+        {
+            Item.SetShopValues(ItemRarityColor.LightRed4, Item.sellPrice(0, 1, 50));
+            Item.defense = 8;
+        }
+
+        public override bool IsArmorSet(Item head, Item body, Item legs)
+        {
+            return body.type == ItemType<SteelBreastplate>() && legs.type == ItemType<SteelLegs>();
+        }
+
+        public override void UpdateEquip(Player player)
+        {
+            player.GetDamage(FairyDamage.Instance) += 0.1f;
+            player.GetCritChance(FairyDamage.Instance) += 6f;
+        }
+
+        public override void UpdateArmorSet(Player player)
+        {
+            SteelBreastplate.SteelArmorSet(player, FairyDamage.Instance);
+        }
+
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient<SteelBar>(12)
+                .AddTile(TileID.MythrilAnvil)
+                .Register();
+        }
+    }
+
     [PlayerEffect]
     [AutoloadEquip(EquipType.Body)]
     public class SteelBreastplate : ModItem, IConsultableItem
@@ -234,9 +276,9 @@ namespace Coralite.Content.Items.Steel
                     player.statDefense += 4;
                 else
                 {
-                    player.statDefense -= 8;
-                    player.GetDamage(targetDamageClass) += 0.13f;
-                    player.GetCritChance(targetDamageClass) += 5;
+                    player.statDefense -= 11;
+                    player.GetDamage(targetDamageClass) += 0.08f;
+                    player.GetCritChance(targetDamageClass) += 3;
 
                     player.moveSpeed += 0.1f;
                 }

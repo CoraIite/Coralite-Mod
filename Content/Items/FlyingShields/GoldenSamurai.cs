@@ -12,7 +12,7 @@ namespace Coralite.Content.Items.FlyingShields
 {
     public class GoldenSamurai : BaseFlyingShieldItem<GoldenSamuraiGuard>
     {
-        public GoldenSamurai() : base(Item.sellPrice(0, 0, 50), ItemRarityID.Orange, AssetDirectory.FlyingShieldItems)
+        public GoldenSamurai() : base(Item.sellPrice(0, 2), ItemRarityID.Orange, AssetDirectory.FlyingShieldItems)
         {
         }
 

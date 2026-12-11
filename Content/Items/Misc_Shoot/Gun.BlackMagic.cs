@@ -2,6 +2,7 @@
 using Coralite.Content.Items.LandOfTheLustrousSeries;
 using Coralite.Content.Items.Materials;
 using Coralite.Core;
+using Coralite.Core.Configs;
 using Coralite.Core.Loaders;
 using Coralite.Core.Prefabs.Projectiles;
 using Coralite.Helpers;
@@ -10,6 +11,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent;
 using Terraria.ID;
 using static Terraria.ModLoader.ModContent;
 
@@ -24,7 +26,7 @@ namespace Coralite.Content.Items.Misc_Shoot
         public override void SetDefaults()
         {
             Item.SetWeaponValues(57, 5.5f, 20);
-            Item.DefaultToRangedWeapon(ProjectileType<EternalBloomHeldProj>(), AmmoID.Bullet, 9, 16f, true);
+            Item.DefaultToRangedWeapon(ProjectileType<EternalBloomHeldProj>(), AmmoID.Bullet, 20, 16f, true);
             Item.SetShopValues(Terraria.Enums.ItemRarityColor.LightPurple6, Item.sellPrice(0, 7));
             Item.rare = RarityType<BlackMagicRarity>();
 
@@ -40,13 +42,13 @@ namespace Coralite.Content.Items.Misc_Shoot
             Projectile.NewProjectile(new EntitySource_ItemUse(player, Item), player.Center, Vector2.Zero, ProjectileType<BlackMagicHeldProj>(), 0, knockback, player.whoAmI);
 
             shootCount++;
-            if (shootCount<6)
+            if (shootCount < 6)
             {
                 return true;
             }
 
             shootCount = 0;
-            Projectile.NewProjectile(source, position, velocity, ProjectileType<RubyBullet>(), 0, knockback, player.whoAmI);
+            Projectile.NewProjectile(source, position, velocity, ProjectileType<RubyBullet>(), damage*2, knockback, player.whoAmI);
 
             return false;
         }
@@ -57,7 +59,7 @@ namespace Coralite.Content.Items.Misc_Shoot
                 .AddIngredient<BloodyOrb>(5)
                 .AddIngredient(ItemID.Ruby)
                 .AddIngredient(ItemID.JungleRose)
-                .AddIngredient(ItemID.SoulofNight,8)
+                .AddIngredient(ItemID.SoulofNight, 8)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }
@@ -87,9 +89,9 @@ namespace Coralite.Content.Items.Misc_Shoot
         }
     }
 
-    public class RubyBullet : ModProjectile, IDrawPrimitive,IDrawNonPremultiplied
+    public class RubyBullet : ModProjectile, IDrawPrimitive, IDrawNonPremultiplied
     {
-        public override string Texture => AssetDirectory.LandOfTheLustrousSeriesItems+ "LozengeProj";
+        public override string Texture => AssetDirectory.LandOfTheLustrousSeriesItems + "LozengeProj";
 
         private StrokeStyle trailStyle;
         public Vector2 rand = Main.rand.NextVector2CircularEdge(64, 64);
@@ -149,6 +151,23 @@ namespace Coralite.Content.Items.Misc_Shoot
             return Color.Lerp(Color.Transparent, RubyProj.brightC * 0.5f, t);
         }
 
+        public override void OnKill(int timeLeft)
+        {
+            if (VisualEffectSystem.HitEffect_SpecialParticles)
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector2 dir = Helper.NextVec2Dir();
+                    RubyProj.SpawnTriangleParticle(Projectile.Center + (dir * Main.rand.NextFloat(6, 12)), dir * Main.rand.NextFloat(1f, 3f));
+                }
+
+            float rot = Main.rand.NextFloat(MathHelper.TwoPi);
+            for (int i = 0; i < 5; i++)
+            {
+                Projectile.NewProjectileFromThis<RubyShape>(Projectile.Center, (rot+Main.rand.NextFloat(-0.3f,0.3f)).ToRotationVector2()*Main.rand.NextFloat(14, 20), (int)(Projectile.damage * 0.35f), Projectile.knockBack * 0.3f);
+                rot += MathHelper.TwoPi / 5;
+            }
+        }
+
         public static void SpawnTriangleParticle(Vector2 pos, Vector2 velocity)
         {
             Color c1 = RubyProj.highlightC;
@@ -201,8 +220,95 @@ namespace Coralite.Content.Items.Misc_Shoot
         }
     }
 
-    public class RubyShape
+    public class RubyShape : ModProjectile, IDrawAdditive
     {
+        public override string Texture => AssetDirectory.Blank;
+        public ref float Timer => ref Projectile.ai[0];
 
+        public override void SetDefaults()
+        {
+            Projectile.DamageType = DamageClass.Ranged;
+            Projectile.friendly = true;
+            Projectile.timeLeft = 400;
+            Projectile.width = Projectile.height = 16;
+            Projectile.penetrate = -1;
+            Projectile.tileCollide = true;
+            Projectile.idStaticNPCHitCooldown = 10;
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.ignoreWater = true;
+        }
+
+        public override void AI()
+        {
+            Projectile.velocity *= 0.93f;
+            Timer++;
+
+            if (Main.rand.NextBool())
+            {
+                Projectile.SpawnTrailDust(DustID.RedTorch, Main.rand.NextFloat(0.2f, 0.4f));
+            }
+
+            float length = Projectile.velocity.Length();
+            if (length < 1f * 1f)
+            {
+                Projectile.Kill();
+            }
+
+            Projectile.rotation += MathF.Sign(Projectile.velocity.X) * length / 60;
+        }
+
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            Projectile.TileReflect(oldVelocity, 0.95f);
+            return false;
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            Projectile.velocity *= 0.9f;
+            Projectile.damage = (int)(Projectile.damage * 0.95f);
+        }
+
+        public override void OnKill(int timeLeft)
+        {
+            if (VisualEffectSystem.HitEffect_Dusts)
+                for (int i = 0; i < 4; i++)
+                {
+                    Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.RedTorch, Helper.NextVec2Dir(2, 4), Scale: Main.rand.NextFloat(1f, 1.5f));
+                    d.noGravity = true;
+                }
+
+            if (VisualEffectSystem.HitEffect_SpecialParticles)
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector2 dir = Helper.NextVec2Dir();
+                    RubyProj.SpawnTriangleParticle(Projectile.Center + (dir * Main.rand.NextFloat(6, 12)), dir * Main.rand.NextFloat(1f, 3f));
+                }
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Main.instance.LoadItem(ItemID.Ruby);
+            Texture2D mainTex = TextureAssets.Item[ItemID.Ruby].Value;
+
+            Main.spriteBatch.Draw(mainTex, Projectile.Center - Main.screenPosition, null, lightColor, Projectile.rotation,
+                mainTex.Size() / 2, Projectile.scale, 0, 0);
+            return false;
+        }
+
+        public virtual void DrawAdditive(SpriteBatch spriteBatch)
+        {
+            Color color = RubyProj.brightC;
+
+            Vector2 startPos = Projectile.Center - Main.screenPosition;
+
+            float factor = Timer / 10;
+            float fadeFactor = Math.Abs(factor - MathF.Truncate(factor));
+            float rot = ((int)factor) * MathHelper.TwoPi / 3;
+
+            for (int i = 0; i < 3; i++)
+                Helper.DrawPrettyStarSparkle(1, 0, startPos, color, Color.White
+                , fadeFactor, 0, 0.25f, 0.75f, 1, rot, new Vector2(4f, 2f), Vector2.One);
+        }
     }
 }

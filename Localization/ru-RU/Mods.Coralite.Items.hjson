@@ -7336,3 +7336,13 @@ BlackMagic: {
 	// DisplayName: Black Magic
 	// Tooltip: ""
 }
+
+ShadowShield: {
+	// DisplayName: Shadow Shield
+	// Tooltip: ""
+}
+
+SteelFacialMakeup: {
+	// DisplayName: Steel Facial Makeup
+	// Tooltip: ""
+}
