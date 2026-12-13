@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls;
+using Coralite.Content.Bosses.ShadowBalls;
 using Coralite.Core;
 using Coralite.Core.Prefabs.Items;
 using Coralite.Helpers;
@@ -31,7 +31,7 @@ namespace Coralite.Content.Items.Shadow
             itemLoot.Add(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<AnimaMundi>()));
 
             itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 15, 24));
-            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 4, 7));
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<MercuryHardware>(), 1, 4, 7));
             itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(ModContent.NPCType<ShadowBall>()));
         }
 

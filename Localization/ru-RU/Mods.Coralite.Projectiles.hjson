@@ -791,12 +791,12 @@ TraceabilityBladeTag.DisplayName: Кристалл прослеживания
 // TanghuluProj.DisplayName: Tanghulu Proj
 // ShadowStar.DisplayName: Shadow Star
 // ShiftStar.DisplayName: Shift Star
-// MucuryBurst.DisplayName: Mucury Burst
-// MucuryLaser.DisplayName: Mucury Laser
-// MucuryDroplet.DisplayName: Mucury Droplet
-// MucuryLaser_4Proj.DisplayName: Mucury Laser_4 Proj
-// MucuryLaserWithAim.DisplayName: Mucury Laser With Aim
-// MucuryRingLaser.DisplayName: Mucury Ring Laser
+// MercuryBurst.DisplayName: Mercury Burst
+// MercuryLaser.DisplayName: Mercury Laser
+// MercuryDroplet.DisplayName: Mercury Droplet
+// MercuryLaser_4Proj.DisplayName: Mercury Laser_4 Proj
+// MercuryLaserWithAim.DisplayName: Mercury Laser With Aim
+// MercuryRingLaser.DisplayName: Mercury Ring Laser
 // StarCrownP2.DisplayName: Star Crown P2
 // AnimaMundiProj.DisplayName: Anima Mundi Proj
 // AnimaMundiSplit.DisplayName: Anima Mundi Split
@@ -806,3 +806,6 @@ TraceabilityBladeTag.DisplayName: Кристалл прослеживания
 // ShadowShieldProj.DisplayName: Shadow Shield Proj
 // ShadowShieldSpit.DisplayName: Shadow Shield Spit
 // RubyShape.DisplayName: Ruby Shape
+// Forena.DisplayName: Forena
+// NeutrinoProj.DisplayName: Neutrino Proj
+// NeutrinoWave.DisplayName: Neutrino Wave

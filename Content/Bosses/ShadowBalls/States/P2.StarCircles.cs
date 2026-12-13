@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls.Core;
+using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         if (Timer > 5)
                         {
-                            if (ctx.Recorder2.GetProjectileOwner<MucuryBurst>(out Projectile burst))
+                            if (ctx.Recorder2.GetProjectileOwner<MercuryBurst>(out Projectile burst))
                             {
                                 Vector2 dir = (burst.rotation + MathHelper.Pi).ToRotationVector2();
                                 ctx.Npc.velocity = dir * ctx.Recorder3_P2Only;

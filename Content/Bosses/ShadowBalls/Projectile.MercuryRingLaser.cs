@@ -1,8 +1,8 @@
-﻿using Terraria;
+using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls
 {
-    public class MucuryRingLaser : GammaRayBurstRingLaser
+    public class MercuryRingLaser : GammaRayBurstRingLaser
     {
         public override void Initialize()
         {

@@ -1,4 +1,4 @@
-﻿using Coralite.Core;
+using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
@@ -14,7 +14,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// ai0传入持有者，ai1传入时间，ai2传入长度
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class MucuryBurst : CoraliteBossHostileProj, IShadowBallProj
+    public class MercuryBurst : CoraliteBossHostileProj, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Trails + "LightShotSPA";
 
@@ -91,7 +91,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         if (timer < ShootTime - 30 && timer % 5 == 0)
                         {
                             float r = Projectile.rotation + Main.rand.NextFloat(-0.7f, 0.7f);
-                            Particle p = group.NewParticle<MucuryBurstParticle>(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 20), Vector2.Zero);
+                            Particle p = group.NewParticle<MercuryBurstParticle>(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 20), Vector2.Zero);
                             p.Rotation = r;
                         }
 

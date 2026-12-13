@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls.Core;
+using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -6,10 +6,10 @@ using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
-    [VaultState((int)ShadowBallStates.MucuryBroken, typeof(ShadowBallContext))]
-    public class MucuryBroken : ShadowBallStateBase
+    [VaultState((int)ShadowBallStates.MercuryBroken, typeof(ShadowBallContext))]
+    public class MercuryBroken : ShadowBallStateBase
     {
-        public override ShadowBallStates StateIndex => ShadowBallStates.MucuryBroken;
+        public override ShadowBallStates StateIndex => ShadowBallStates.MercuryBroken;
 
         private enum Beat
         {
@@ -36,7 +36,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     if (Timer > 30)
                     {
-                        if (ctx.Recorder2.GetProjectileOwner<MucuryBurst>(out Projectile p))
+                        if (ctx.Recorder2.GetProjectileOwner<MercuryBurst>(out Projectile p))
                         {
                             ctx.Npc.velocity = (p.rotation + MathHelper.Pi).ToRotationVector2() * p.ai[2] / 32;
                         }
@@ -92,7 +92,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                                 dir = (ctx.Target.Center - ctx.Npc.Center).ToRotation() + Main.rand.NextFloat(-0.5f, 0.5f);
                             }
 
-                            Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<MucuryBurst>(ctx.Npc.Center, (dir + MathHelper.Pi).ToRotationVector2(), Helper.GetProjDamage(80, 90, 100), 0, ai0: ctx.Npc.whoAmI, ai1: 120, ai2: 32 * speed);
+                            Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<MercuryBurst>(ctx.Npc.Center, (dir + MathHelper.Pi).ToRotationVector2(), Helper.GetProjDamage(80, 90, 100), 0, ai0: ctx.Npc.whoAmI, ai1: 120, ai2: 32 * speed);
                             ctx.Recorder2 = p.whoAmI;
 
                             ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0);

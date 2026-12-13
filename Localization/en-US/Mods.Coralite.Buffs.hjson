@@ -332,3 +332,8 @@ XiaoShiLongPetBuff: {
 	DisplayName: Xiao Shi Long Pet Buff
 	Description: Mods.Coralite.Buffs.XiaoShiLongPetBuff.Description
 }
+
+ForenaBuff: {
+	DisplayName: Forena Buff
+	Description: Mods.Coralite.Buffs.ForenaBuff.Description
+}

@@ -21,9 +21,7 @@ namespace Coralite.Content.Items.Thunder
         public override void SetDefaults()
         {
             Item.DefaultToVanitypet(ModContent.ProjectileType<ThunderveinSoul>(), ModContent.BuffType<ThunderveinSoulBuff>());
-            Item.width = 28;
-            Item.height = 20;
-            Item.rare = ItemRarityID.Master;
+            Item.rare = ItemRarityID.Yellow;
             Item.master = true;
             Item.value = Item.sellPrice(0, 5);
         }
@@ -40,6 +38,12 @@ namespace Coralite.Content.Items.Thunder
     public class ThunderveinSoulBuff : BasePetBuff<ThunderveinSoul>
     {
         public override string Texture => AssetDirectory.ThunderItems + Name;
+
+        public override void SetStaticDefaults()
+        {
+            Main.buffNoTimeDisplay[Type] = true;
+            Main.lightPet[Type] = true;
+        }
     }
 
     public class ThunderveinSoul : BasePetProj
@@ -54,7 +58,6 @@ namespace Coralite.Content.Items.Thunder
         {
             ProjectileID.Sets.LightPet[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 4;
-
         }
 
         protected override void SetPetDefaults()

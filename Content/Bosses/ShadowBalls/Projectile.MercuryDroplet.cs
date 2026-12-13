@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Particles;
+using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Helpers;
 using InnoVault.PRT;
@@ -11,7 +11,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// <summary>
     /// ai0传入状态，0大1小，ai1传入飞行时间
     /// </summary>
-    public class MucuryDroplet : ModProjectile, IShadowBallProj
+    public class MercuryDroplet : ModProjectile, IShadowBallProj
     {
         public override string Texture => AssetDirectory.ShadowBalls + Name;
 
@@ -122,7 +122,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     }
                     else if (Timer == FlyTime + slowTime + Projectile.ai[2])
                     {
-                        R = Projectile.NewProjectileFromThis<MucuryLaser_4Proj>(Projectile.Center, Vector2.Zero, Projectile.damage, 0, Projectile.whoAmI, 80, 0);
+                        R = Projectile.NewProjectileFromThis<MercuryLaser_4Proj>(Projectile.Center, Vector2.Zero, Projectile.damage, 0, Projectile.whoAmI, 80, 0);
                     }
                     else if (Timer < FlyTime + slowTime + Projectile.ai[2] + 30)
                     {
@@ -174,7 +174,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void OnKill(int timeLeft)
         {
-            if (State == 0 && R.GetProjectileOwner<MucuryLaser_4Proj>(out Projectile p) && p.ai[0] == Projectile.whoAmI)
+            if (State == 0 && R.GetProjectileOwner<MercuryLaser_4Proj>(out Projectile p) && p.ai[0] == Projectile.whoAmI)
             {
                 p.Kill();
             }

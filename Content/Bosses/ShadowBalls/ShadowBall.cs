@@ -268,7 +268,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowBallMask>(), 7));
 
             LeadingConditionRule notExpertRule = new LeadingConditionRule(new Conditions.NotExpert());
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MucuryHardware>(), 1, 3, 5));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MercuryHardware>(), 1, 3, 5));
             notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 12, 20));
             npcLoot.Add(notExpertRule);
         }
@@ -630,11 +630,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 ShadowBallStates.P1Dizziness or
                 ShadowBallStates.P1Test => AIPhases.P1_WithSmallBalls,
                 ShadowBallStates.P1ToP2Exchange or
-                ShadowBallStates.MucuryBurst or
+                ShadowBallStates.MercuryBurst or
                 ShadowBallStates.UnstableEruption or
                 ShadowBallStates.MultiEruption or
                 ShadowBallStates.CoronaRing or
-                ShadowBallStates.MucuryBroken or
+                ShadowBallStates.MercuryBroken or
                 ShadowBallStates.P2Movement or
                 ShadowBallStates.StarCircles or
                 ShadowBallStates.P2Test => AIPhases.P2_BigBallSmash,

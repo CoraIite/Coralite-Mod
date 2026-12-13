@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls;
+using Coralite.Content.Bosses.ShadowBalls;
 using Coralite.Content.CoraliteNotes;
 using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core;
@@ -10,7 +10,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.BossSummons
 {
-    public class MucuryWick : ModItem, IConsultableItem
+    public class MercuryWick : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.BossSummons + Name;
 

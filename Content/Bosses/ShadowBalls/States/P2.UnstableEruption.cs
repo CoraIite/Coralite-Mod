@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls.Core;
+using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.MultiroundEruption:
 
                     ctx.Npc.noTileCollide = !Collision.CanHit(ctx.Npc, ctx.Target);
-                    if (ctx.Recorder2.GetProjectileOwner<MucuryBurst>(out Projectile burst))
+                    if (ctx.Recorder2.GetProjectileOwner<MercuryBurst>(out Projectile burst))
                     {
                         //朝向目标加速
                         Vector2 dir = (burst.rotation + MathHelper.Pi).ToRotationVector2();
@@ -108,13 +108,13 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         ctx.Recorder3_P2Only = 12 + Helper.Clamp(distance / (16 * 80), 0, 1) * 22;
 
-                        Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<MucuryBurst>(ctx.Npc.Center, (dir + MathHelper.Pi).ToRotationVector2(), Helper.GetProjDamage(80, 90, 100), 0, ai0: ctx.Npc.whoAmI, ai1: 90, ai2: 16 * ctx.Recorder3_P2Only);
+                        Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<MercuryBurst>(ctx.Npc.Center, (dir + MathHelper.Pi).ToRotationVector2(), Helper.GetProjDamage(80, 90, 100), 0, ai0: ctx.Npc.whoAmI, ai1: 90, ai2: 16 * ctx.Recorder3_P2Only);
                         ctx.Recorder2 = p.whoAmI;
 
                         ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.005f), 0);
                     }
 
-                    if (ctx.Recorder2.GetProjectileOwner<MucuryBurst>(out Projectile burst))
+                    if (ctx.Recorder2.GetProjectileOwner<MercuryBurst>(out Projectile burst))
                     {
                         if (Timer <= 30)
                         {

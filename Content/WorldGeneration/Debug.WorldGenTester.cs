@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls;
+using Coralite.Content.Bosses.ShadowBalls;
 using Coralite.Content.Items.AlchorthentSeries;
 using Coralite.Core;
 using Coralite.Core.Loaders;
@@ -59,7 +59,7 @@ namespace Coralite.Content.WorldGeneration
             //if (player.whoAmI == Main.myPlayer)
             //    Projectile.NewProjectile(player.GetSource_ItemUse(Item), Main.MouseWorld, Vector2.Zero, ModContent.ProjectileType<TestProj>(), 0, 0, player.whoAmI);
 
-            //Projectile.NewProjectile(player.GetSource_FromThis(), player.Center, new Vector2(0,1), ModContent.ProjectileType<MucuryBurst>(), 0, 0, Main.myPlayer,0,60,16*20);
+            //Projectile.NewProjectile(player.GetSource_FromThis(), player.Center, new Vector2(0,1), ModContent.ProjectileType<MercuryBurst>(), 0, 0, Main.myPlayer,0,60,16*20);
 
             //SentinelSpawner.SpawnNow();
 

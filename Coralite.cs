@@ -1,4 +1,4 @@
-﻿//global usings
+//global usings
 global using InnoVault;
 global using Microsoft.Xna.Framework;
 global using Terraria.ModLoader;
@@ -227,7 +227,7 @@ namespace Coralite
                 "ShadowBalls" or
                 "Shadow Ball" or
                 "ShadowBall" or
-                "Mucury Lantern"
+                "Mercury Lantern"
                     => ModContent.GetInstance<DownedShadowBall>().Value,
                 "荒雷龙" or
                 "thunderveindragon" or

@@ -7127,7 +7127,7 @@ B9Bullet: {
 
 Neutrino: {
 	DisplayName: 中子球
-	Tooltip: ""
+	Tooltip: "生成微波攻击附近的敌人"
 }
 
 PterodactylusHelmet: {
@@ -7416,7 +7416,7 @@ ShadowBallBossBag: {
 	Tooltip: 右键单击以打开
 }
 
-MucuryHardware: {
+MercuryHardware: {
 	DisplayName: 水银机械零件
 	Tooltip: 不知为何一直保持固态的水银，可以变幻成各种机械零件
 }
@@ -7446,7 +7446,7 @@ ShadowBallTrophy: {
 	Tooltip: ""
 }
 
-MucuryWick: {
+MercuryWick: {
 	DisplayName: 水银灯芯
 	Tooltip:
 		'''
@@ -7482,4 +7482,14 @@ ShadowShield: {
 SteelFacialMakeup: {
 	DisplayName: 钢假面
 	Tooltip: +10% 妖精伤害，+6% 妖精暴击率
+}
+
+RedWizardHat: {
+	DisplayName: 红巫帽
+	Tooltip:
+		'''
+		近战攻击造成火焰伤害
+		召唤[c/:焰巫猫]和你一同攻击！
+		偶尔发射爆炎弹
+		'''
 }

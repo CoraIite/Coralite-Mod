@@ -413,7 +413,7 @@ namespace Coralite.Content.Items.Pets
                  maxFallSpeed: 10f,
                  maxFollowDistance: 500f,
                  maxVerticalDistance: 300f,
-                 Vector2.Zero);
+                 targetVelocityX: target.velocity.X);
 
                 if (Projectile.velocity.Y > 0 && target.Bottom.Y < Projectile.Top.Y && MathF.Abs(target.Bottom.Y - Projectile.Top.Y) > 16 * 4)
                 {

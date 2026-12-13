@@ -332,3 +332,8 @@ XiaoShiLongPetBuff: {
 	DisplayName: 小史龙
 	Description: 小家伙想要黏在你身上~
 }
+
+ForenaBuff: {
+	// DisplayName: Forena Buff
+	// Description: Mods.Coralite.Buffs.ForenaBuff.Description
+}

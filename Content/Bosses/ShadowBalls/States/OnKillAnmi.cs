@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls.Core;
+using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Content.Particles;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
@@ -38,7 +38,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 {
                     float r = Main.rand.NextFloat(MathHelper.TwoPi);
                     Vector2 dir = r.ToRotationVector2();
-                    ctx.SpawnMucuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
+                    ctx.SpawnMercuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
 
                     for (int i = 0; i < 3; i++)
                     {

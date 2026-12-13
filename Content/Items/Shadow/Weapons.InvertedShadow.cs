@@ -1,4 +1,4 @@
-﻿using Coralite.Core;
+using Coralite.Core;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -34,7 +34,7 @@ namespace Coralite.Content.Items.Shadow
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient<MucuryHardware>()
+                .AddIngredient<MercuryHardware>()
                 .AddIngredient<ShadowLiquid>(7)
                 .AddTile(TileID.Anvils)
                 .Register();

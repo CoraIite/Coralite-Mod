@@ -1,4 +1,4 @@
-﻿using Coralite.Core;
+using Coralite.Core;
 using Coralite.Core.Prefabs.Particles;
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
@@ -7,7 +7,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Bosses.ShadowBalls
 {
-    public class MucuryBurstParticle() : BaseFrameParticle(4, 13, 2)
+    public class MercuryBurstParticle() : BaseFrameParticle(4, 13, 2)
     {
         public override string Texture => AssetDirectory.ShadowBalls + Name;
 

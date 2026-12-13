@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls;
+using Coralite.Content.Bosses.ShadowBalls;
 using Coralite.Core;
 using Coralite.Core.Systems.FlyingShieldSystem;
 using Coralite.Helpers;
@@ -26,7 +26,7 @@ namespace Coralite.Content.Items.Shadow
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient<MucuryHardware>(2)
+                .AddIngredient<MercuryHardware>(2)
                 .AddIngredient<ShadowLiquid>(8)
                 .AddTile(TileID.Anvils)
                 .Register();

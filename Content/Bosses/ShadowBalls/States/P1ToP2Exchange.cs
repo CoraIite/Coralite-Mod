@@ -73,7 +73,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         {
                             float r = Main.rand.NextFloat(MathHelper.TwoPi);
                             Vector2 dir = r.ToRotationVector2();
-                            ctx.SpawnMucuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
+                            ctx.SpawnMercuryDust(ctx.Npc.Center + dir * Main.rand.NextFloat(12, 30), r);
                         }
 
                         if (Timer > 15 + 80)
@@ -93,7 +93,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             for (int i = 0; i < 8; i++)
                             {
                                 float r = Main.rand.NextFloat(MathHelper.TwoPi);
-                                ctx.SpawnMucuryDust(ctx.Npc.Center + r.ToRotationVector2() * Main.rand.NextFloat(12, 30), r);
+                                ctx.SpawnMercuryDust(ctx.Npc.Center + r.ToRotationVector2() * Main.rand.NextFloat(12, 30), r);
                             }
 
                             SwitchBeat(ctx, (int)Beat.Burst);

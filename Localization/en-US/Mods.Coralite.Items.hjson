@@ -7201,8 +7201,8 @@ ShadowBallBossBag: {
 	Tooltip: ""
 }
 
-MucuryHardware: {
-	DisplayName: Mucury Hardware
+MercuryHardware: {
+	DisplayName: Mercury Hardware
 	Tooltip: ""
 }
 
@@ -7226,8 +7226,8 @@ ShadowBallTrophy: {
 	Tooltip: ""
 }
 
-MucuryWick: {
-	DisplayName: Mucury Wick
+MercuryWick: {
+	DisplayName: Mercury Wick
 	Tooltip: ""
 }
 
@@ -7248,5 +7248,10 @@ ShadowShield: {
 
 SteelFacialMakeup: {
 	DisplayName: Steel Facial Makeup
+	Tooltip: ""
+}
+
+RedWizardHat: {
+	DisplayName: Red Wizard Hat
 	Tooltip: ""
 }

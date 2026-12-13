@@ -38,6 +38,11 @@ namespace Coralite.Core.Prefabs.Projectiles
 
         public Player Owner => Main.player[Projectile.owner];
 
+        /// <summary>
+        /// 归位时忽略微小的水平速度变化，避免贴图反复翻转
+        /// </summary>
+        protected bool CanTurnHorizontally => MathF.Abs(Projectile.velocity.X) > 0.9f;
+
         public override void SetStaticDefaults()
         {
             Main.projPet[Type] = true;
@@ -160,7 +165,7 @@ namespace Coralite.Core.Prefabs.Projectiles
             AdjustVelocity(toPlayer.Y, ref Projectile.velocity.Y, acceleration, verticalCorrection);
 
             // 更新面向方向
-            if (Projectile.velocity.X != 0f && MathF.Abs(player.Center.X - Projectile.Center.X) > Projectile.width / 2)
+            if (CanTurnHorizontally && MathF.Abs(player.Center.X - Projectile.Center.X) > Projectile.width / 2)
                 Projectile.spriteDirection = Math.Sign(Projectile.velocity.X);
 
             return false;
@@ -169,7 +174,7 @@ namespace Coralite.Core.Prefabs.Projectiles
         /// <summary>
         /// 地面宠物的移动逻辑，使宠物在地面上跟随玩家行走
         /// </summary>
-        /// <param name="player">宠物的主人</param>
+        /// <param name="basePos">跟随目标的中心位置</param>
         /// <param name="maxSpeed">最大移动速度，默认4</param>
         /// <param name="acceleration">加速度，默认0.5</param>
         /// <param name="braking">减速度，默认0.1</param>
@@ -177,11 +182,12 @@ namespace Coralite.Core.Prefabs.Projectiles
         /// <param name="maxFallSpeed">最大下落速度，默认10</param>
         /// <param name="maxFollowDistance">最大跟随距离，超过此距离将传送回玩家，默认500像素</param>
         /// <param name="maxVerticalDistance">最大垂直距离，超过此距离将传送回玩家，默认300像素</param>
-        /// <param name="followOffset">跟随偏移量，默认在玩家身后40像素</param>
+        /// <param name="followOffset">相对目标的跟随偏移量</param>
+        /// <param name="targetVelocityX">目标水平速度，默认跟随主人</param>
         protected void GroundMovement(Vector2 basePos, float maxSpeed = 4f, float acceleration = 0.5f,
             float braking = 0.1f, float gravity = 0.4f, float maxFallSpeed = 10f,
             float maxFollowDistance = 500f, float maxVerticalDistance = 300f,
-            Vector2 followOffset = default)
+            Vector2 followOffset = default, float? targetVelocityX = null)
         {
             // 计算目标位置（玩家身后）
             Vector2 target = basePos + followOffset;
@@ -217,6 +223,7 @@ namespace Coralite.Core.Prefabs.Projectiles
 
             // 水平移动逻辑
             float horizontalDistance = target.X - Projectile.Center.X;
+            float targetSpeedX = MathHelper.Clamp(targetVelocityX ?? Owner.velocity.X, -maxSpeed, maxSpeed);
             int direction = 0;
             if (Math.Abs(horizontalDistance) > 5f)
             {
@@ -225,13 +232,15 @@ namespace Coralite.Core.Prefabs.Projectiles
                     Projectile.velocity.X -= Projectile.velocity.X > -maxSpeed ? acceleration : braking;
                 else
                     Projectile.velocity.X += Projectile.velocity.X < maxSpeed ? acceleration : braking;
+
+                // 限制最后一步的相对位移，防止高速时一帧越过待机点
+                if ((Projectile.velocity.X - targetSpeedX) * direction > Math.Abs(horizontalDistance))
+                    Projectile.velocity.X = targetSpeedX + horizontalDistance;
             }
             else
             {
-                // 距离很近时减速停止
-                Projectile.velocity.X *= 0.9f;
-                if (Math.Abs(Projectile.velocity.X) < acceleration * 2f)
-                    Projectile.velocity.X = 0f;
+                // 待机范围内保持相对静止，目标停下时同步停下。
+                Projectile.velocity.X = targetSpeedX;
             }
 
             // 检测前方障碍物
@@ -262,13 +271,11 @@ namespace Coralite.Core.Prefabs.Projectiles
             // 限制速度范围
             Projectile.velocity.X = MathHelper.Clamp(Projectile.velocity.X, -maxSpeed, maxSpeed);
 
-            // 更新面向方向
-            if (direction != 0)
-                Projectile.direction = direction;
-            else if (MathF.Abs(target.X - Projectile.Center.X) > Projectile.width / 2)
-                Projectile.direction = target.X >= Projectile.Center.X ? 1 : -1;
+            // 原版会在水平速度为零时将 direction 重置为 1，静止时保留上次的贴图朝向。
+            if (CanTurnHorizontally)
+                Projectile.spriteDirection = direction != 0 ? direction : Math.Sign(Projectile.velocity.X);
 
-            Projectile.spriteDirection = Projectile.direction;
+            Projectile.direction = Projectile.spriteDirection;
 
             // 应用重力
             Projectile.velocity.Y += gravity;

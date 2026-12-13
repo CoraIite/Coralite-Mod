@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Bosses.ShadowBalls.Core;
+using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -120,7 +120,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             int damage = Helper.GetProjDamage(80, 90, 100);
 
                             //生成一个环弹幕
-                            ctx.Npc.NewProjectileDirectInAI_Server<MucuryRingLaser>(ctx.Npc.Center, ctx.Npc.Center+(ctx.Recorder2 + Main.rand.NextFloat(-0.2f, 0.2f)).ToRotationVector2() * ringLength, damage, 0, ai0: ctx.Npc.whoAmI, ai1: 0);
+                            ctx.Npc.NewProjectileDirectInAI_Server<MercuryRingLaser>(ctx.Npc.Center, ctx.Npc.Center+(ctx.Recorder2 + Main.rand.NextFloat(-0.2f, 0.2f)).ToRotationVector2() * ringLength, damage, 0, ai0: ctx.Npc.whoAmI, ai1: 0);
 
                             //生成激光，前3次必定不会射向玩家
                             float laserDir = (ctx.Recorder2 + Main.rand.NextFloat(-0.2f, 0.2f) + MathHelper.Pi + ExAngle);
@@ -130,7 +130,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                                 laserDir += Main.rand.NextFromList(-1, 1) * Main.rand.NextFloat(0.6f, 0.9f);
                             }
 
-                            ctx.Npc.NewProjectileDirectInAI_Server<MucuryLaserWithAim>(ctx.Npc.Center, laserDir.ToRotationVector2(), damage, 0, ai0: ctx.Npc.whoAmI, ai1: 40 + 20 * round, ai2: Vector2.Distance(ctx.Npc.Center, ctx.Target.Center));
+                            ctx.Npc.NewProjectileDirectInAI_Server<MercuryLaserWithAim>(ctx.Npc.Center, laserDir.ToRotationVector2(), damage, 0, ai0: ctx.Npc.whoAmI, ai1: 40 + 20 * round, ai2: Vector2.Distance(ctx.Npc.Center, ctx.Target.Center));
 
                             ctx.Recorder2 += (MathHelper.TwoPi / 2) * Main.rand.NextFloat(0.6f, 1.6f);
                         }

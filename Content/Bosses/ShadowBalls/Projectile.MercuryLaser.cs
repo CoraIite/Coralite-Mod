@@ -1,4 +1,4 @@
-﻿using Coralite.Content.Particles;
+using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossStateSystem;
@@ -15,7 +15,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     /// 使用ai0传入持有者,ai1传入射击时间，ai2传入基础长度
     /// </summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class MucuryLaser : CoraliteBossHostileProj, IShadowBallProj
+    public class MercuryLaser : CoraliteBossHostileProj, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Lasers + "MultLines";
 
@@ -86,7 +86,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 if (timer < ShootTime - 30 && timer % 5 == 0)
                 {
                     float r = Projectile.rotation + Main.rand.NextFloat(-0.7f, 0.7f);
-                    Particle p = group.NewParticle<MucuryBurstParticle>(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 20), Vector2.Zero);
+                    Particle p = group.NewParticle<MercuryBurstParticle>(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 20), Vector2.Zero);
                     p.Rotation = r;
                 }
 
@@ -139,7 +139,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             if (timer < ShootTime - 30 && timer % 5 == 0)
             {
                 float r = Projectile.rotation + Main.rand.NextFloat(-0.7f, 0.7f);
-                Particle p = group.NewParticle<MucuryBurstParticle>(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 20), Vector2.Zero);
+                Particle p = group.NewParticle<MercuryBurstParticle>(Projectile.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 20), Vector2.Zero);
                 p.Rotation = r;
             }
         }
@@ -259,7 +259,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
     }
 
-    public class MucuryLaser_4Proj: MucuryLaser
+    public class MercuryLaser_4Proj: MercuryLaser
     {
         public override void AI()
         {
@@ -314,7 +314,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
     }
 
-    public class MucuryLaserWithAim : MucuryLaser
+    public class MercuryLaserWithAim : MercuryLaser
     {
         public override void Initialize()
         {

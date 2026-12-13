@@ -791,12 +791,12 @@ HawthornProj.DisplayName: 山楂
 TanghuluProj.DisplayName: 糖葫芦
 ShadowStar.DisplayName: 影之星
 ShiftStar.DisplayName: 偏移之星
-MucuryBurst.DisplayName: 水银喷发
-MucuryLaser.DisplayName: 水银流线
-MucuryDroplet.DisplayName: 水银滴
-MucuryLaser_4Proj.DisplayName: 水银流线
-MucuryLaserWithAim.DisplayName: 水银流线
-MucuryRingLaser.DisplayName: 水银环
+MercuryBurst.DisplayName: 水银喷发
+MercuryLaser.DisplayName: 水银流线
+MercuryDroplet.DisplayName: 水银滴
+MercuryLaser_4Proj.DisplayName: 水银流线
+MercuryLaserWithAim.DisplayName: 水银流线
+MercuryRingLaser.DisplayName: 水银环
 StarCrownP2.DisplayName: 群星王冠
 // AnimaMundiProj.DisplayName: Anima Mundi Proj
 // AnimaMundiSplit.DisplayName: Anima Mundi Split
@@ -806,3 +806,6 @@ StarCrownP2.DisplayName: 群星王冠
 // ShadowShieldProj.DisplayName: Shadow Shield Proj
 // ShadowShieldSpit.DisplayName: Shadow Shield Spit
 // RubyShape.DisplayName: Ruby Shape
+// Forena.DisplayName: Forena
+// NeutrinoProj.DisplayName: Neutrino Proj
+// NeutrinoWave.DisplayName: Neutrino Wave

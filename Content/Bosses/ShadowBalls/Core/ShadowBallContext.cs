@@ -84,7 +84,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>
         /// 为true时表示进入一阶段的能够使用水银招式
         /// </summary>
-        public bool Phase1Mucury => Hot[BossSlots.H] > 1;
+        public bool Phase1Mercury => Hot[BossSlots.H] > 1;
 
         public ShadowBallContext(ShadowBall boss) : base(boss.NPC, boss)
         {
@@ -403,12 +403,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
             if (Phase2Picker.elements.Count < 1)
             {
-                Phase2Picker.Add(ShadowBallStates.MucuryBurst, 1f);
+                Phase2Picker.Add(ShadowBallStates.MercuryBurst, 1f);
                 Phase2Picker.Add(ShadowBallStates.UnstableEruption, 1f);
                 Phase2Picker.Add(ShadowBallStates.MultiEruption, 1f);
                 Phase2Picker.Add(ShadowBallStates.CoronaRing, 1f);
                 Phase2Picker.Add(ShadowBallStates.StarCircles, 1f);
-                Phase2Picker.Add(ShadowBallStates.MucuryBroken, 1f);
+                Phase2Picker.Add(ShadowBallStates.MercuryBroken, 1f);
             }
             ShadowBallStates state = Phase2Picker.Get();
             Phase2Picker.elements.RemoveAll(i => i.Item1 == state);
@@ -427,7 +427,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             switch (Boss.GetPhaseByState(LastPickedState))
             {
                 case ShadowBall.AIPhases.P1_WithSmallBalls://一阶段前半和后半用不同的
-                    if (Phase1Mucury)
+                    if (Phase1Mercury)
                         return P1LastPick();
                     else
                         return P1EarlyPick();
@@ -466,9 +466,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public Vector2 DizzyStarCenter()
             => Npc.Center + new Vector2(0, -80);
 
-        public void SpawnMucuryDust(Vector2 pos, float rot, float scale = 1)
+        public void SpawnMercuryDust(Vector2 pos, float rot, float scale = 1)
         {
-            Particle p = PRTLoader.NewParticle<MucuryBurstParticle>(pos,  Vector2.Zero, Scale: scale);
+            Particle p = PRTLoader.NewParticle<MercuryBurstParticle>(pos,  Vector2.Zero, Scale: scale);
             p.Rotation = rot;
         }
 
