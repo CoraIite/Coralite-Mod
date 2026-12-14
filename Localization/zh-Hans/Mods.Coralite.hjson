@@ -48,6 +48,7 @@ Conditions: {
 		UnlockCrystallineSkyIsland: 需要解锁蕴魔空岛的封印
 		DownedSlimeEmperor: 需要击败史莱姆皇帝
 		DownedCrystallineSentinel: 需要击败结晶战斗体
+		DownedShadowBall: 需要击败水银灯
 	}
 }
 
@@ -118,6 +119,7 @@ Misc: {
 		DDMod: 来自[c/72a0ff:黎明制作组]的世界
 		CoV: 来自[c/ec9afa:虚空召唤]的世界
 		BearAndKnight: 来自[c/ffcfd9:熊与小骑士]的世界
+		Sein: 来自[c/87001b:塞恩sein]的世界
 		NoName: 来自另一个世界
 	}
 }

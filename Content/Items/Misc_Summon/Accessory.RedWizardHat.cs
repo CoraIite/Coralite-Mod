@@ -124,7 +124,7 @@ namespace Coralite.Content.Items.Misc_Summon
                 return;
             }
 
-            GroundMovement(Owner.Center, maxSpeed: 6f, acceleration: 0.6f,
+            GroundMovement(Owner.Center, maxSpeed: 7f, acceleration: 0.25f,
                 followOffset: new Vector2(FollowOffsetX + Projectile.width * 0.5f, 0f));
 
             if (Projectile.velocity.X == 0f)

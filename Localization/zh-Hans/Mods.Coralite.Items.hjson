@@ -7127,7 +7127,7 @@ B9Bullet: {
 
 Neutrino: {
 	DisplayName: 中子球
-	Tooltip: "生成微波攻击附近的敌人"
+	Tooltip: 生成微波攻击附近的敌人
 }
 
 PterodactylusHelmet: {
@@ -7489,7 +7489,37 @@ RedWizardHat: {
 	Tooltip:
 		'''
 		近战攻击造成火焰伤害
-		召唤[c/:焰巫猫]和你一同攻击！
+		召唤[c/ff4141:焰巫狐]和你一同攻击！
 		偶尔发射爆炎弹
+		'''
+}
+
+ShadowSwordfish: {
+	DisplayName: 剑影鱼
+	Tooltip: 召唤会群游的剑影鱼戳向敌人！
+}
+
+AtomicHeart: {
+	DisplayName: 理想化芭蕾舞机器人
+	Tooltip: ""
+}
+
+CelebratingMoment: {
+	DisplayName: 值得庆祝的一刻
+	Tooltip: “OHHHHHH!”
+}
+
+FinalTrial: {
+	DisplayName: 最终试炼
+	Tooltip: ""
+}
+
+NightsEdgeREa7: {
+	DisplayName: 黑夜潮汐
+	Tooltip:
+		'''
+		{$Mods.Coralite.Items.NightsEdgeRE0.Attack}
+		{$Mods.Coralite.Misc.ComeFrom.Sein}
+		{$Mods.Coralite.Misc.ComeFrom.Originate}
 		'''
 }

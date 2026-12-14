@@ -1,13 +1,18 @@
-﻿using Coralite.Core;
+﻿using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
+using Coralite.Core;
+using Coralite.Core.Systems.KeySystem;
 using Terraria;
 using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
     [AutoloadEquip(EquipType.Face)]
-    public class ShadowMask : ModItem
+    public class ShadowMask : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetStaticDefaults()
         {

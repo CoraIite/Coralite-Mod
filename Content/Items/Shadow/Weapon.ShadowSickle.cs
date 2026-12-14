@@ -1,13 +1,18 @@
+using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core;
+using Coralite.Core.Systems.KeySystem;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class ShadowSickle : ModItem
+    public class ShadowSickle : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetStaticDefaults()
         {

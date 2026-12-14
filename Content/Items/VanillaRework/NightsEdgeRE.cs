@@ -91,6 +91,8 @@ namespace Coralite.Content.Items.VanillaRework
 
     public class NightsEdgeREa6 : NightsEdgeREModed { }
 
+    public class NightsEdgeREa7 : NightsEdgeREModed { }
+
     [VaultLoaden(AssetDirectory.VanillaRework)]
     public class NightsEdgeRESlash() : BaseSwingProj_ScaledItem(trailCount: 30), IDrawWarp
     {
@@ -114,6 +116,7 @@ namespace Coralite.Content.Items.VanillaRework
         public static ATex NightsColora4 { get; private set; }
         public static ATex NightsColora5 { get; private set; }
         public static ATex NightsColora6 { get; private set; }
+        public static ATex NightsColora7 { get; private set; }
 
         public static ATex NightsColorB0 { get; private set; }
         public static ATex NightsColorB1 { get; private set; }
@@ -131,6 +134,7 @@ namespace Coralite.Content.Items.VanillaRework
         public static ATex NightsColorBa4 { get; private set; }
         public static ATex NightsColorBa5 { get; private set; }
         public static ATex NightsColorBa6 { get; private set; }
+        public static ATex NightsColorBa7 { get; private set; }
 
         protected override float ControlTrailBottomWidth(float factor)
         {
@@ -179,6 +183,8 @@ namespace Coralite.Content.Items.VanillaRework
                 return NightsColora5.Value;
             else if (ItemType == ItemType<NightsEdgeREa6>())
                 return NightsColora6.Value;
+            else if (ItemType == ItemType<NightsEdgeREa7>())
+                return NightsColora7.Value;
 
             return NightsColor0.Value;
         }
@@ -215,6 +221,8 @@ namespace Coralite.Content.Items.VanillaRework
                 return NightsColorBa5.Value;
             else if (ItemType == ItemType<NightsEdgeREa6>())
                 return NightsColorBa6.Value;
+            else if (ItemType == ItemType<NightsEdgeREa7>())
+                return NightsColorBa7.Value;
 
             return NightsColorB0.Value;
         }

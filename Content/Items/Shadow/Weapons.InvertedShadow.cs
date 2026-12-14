@@ -1,4 +1,7 @@
+using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core;
+using Coralite.Core.Systems.KeySystem;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -6,9 +9,11 @@ using static Terraria.ModLoader.ModContent;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class InvertedShadow : ModItem
+    public class InvertedShadow : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetDefaults()
         {

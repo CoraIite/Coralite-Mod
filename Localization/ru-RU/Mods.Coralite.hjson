@@ -48,6 +48,7 @@ Conditions: {
 		UnlockCrystallineSkyIsland: Требуется снять печать Зачарованного небесного острова
 		DownedSlimeEmperor: Требуется победить Императора слизи
 		// DownedCrystallineSentinel: Requires defeating Crystalline Sentinel
+		// DownedShadowBall: Mods.Coralite.Conditions.CoraliteConditions.DownedShadowBall
 	}
 }
 
@@ -118,6 +119,7 @@ Misc: {
 		// DDMod: 来自[c/72a0ff:黎明制作组]的世界
 		// CoV: 来自[c/ec9afa:虚空召唤]的世界
 		// BearAndKnight: 来自[c/ffcfd9:熊与小骑士]的世界
+		// Sein: 来自[c/87001b:塞恩sein]的世界
 		// NoName: ""
 	}
 }

@@ -32,6 +32,5 @@ namespace Coralite.Content.Items.RedJades
         {
             this.PaintingPrefab(2, 3, Coralite.RedJadeRed, DustID.GemRuby);
         }
-
     }
 }

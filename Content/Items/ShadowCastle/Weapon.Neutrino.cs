@@ -1,5 +1,8 @@
+using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core;
 using Coralite.Core.Loaders;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -10,13 +13,17 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
-    public class Neutrino : ModItem
+    public class Neutrino : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetStaticDefaults()
         {
             ItemID.Sets.ToolTipDamageMultiplier[Type] = 2f;
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.BlueMoon;
+            ItemID.Sets.ShimmerTransformToItem[ItemID.BlueMoon] = Type;
         }
 
         public override void SetDefaults()

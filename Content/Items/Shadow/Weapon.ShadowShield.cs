@@ -1,6 +1,9 @@
 using Coralite.Content.Bosses.ShadowBalls;
+using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core;
 using Coralite.Core.Systems.FlyingShieldSystem;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using Terraria;
@@ -8,11 +11,14 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class ShadowShield : BaseFlyingShieldItem<ShadowShieldGuard>
+    public class ShadowShield : BaseFlyingShieldItem<ShadowShieldGuard>,IConsultableItem
     {
         public ShadowShield() : base(Item.sellPrice(0, 2), ItemRarityID.Orange, AssetDirectory.ShadowItems)
         {
         }
+
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetDefaults2()
         {

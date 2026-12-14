@@ -1,4 +1,7 @@
-﻿using Coralite.Core;
+﻿using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
+using Coralite.Core;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using Terraria;
 using Terraria.DataStructures;
@@ -6,9 +9,11 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
-    public class ShadowDart : ModItem
+    public class ShadowDart : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetStaticDefaults()
         {

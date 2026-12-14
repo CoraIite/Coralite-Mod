@@ -10,7 +10,7 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
         public static LocalizedText Title { get; private set; }
         public static LocalizedText Description { get; private set; }
 
-        private ScaleController _scale1 = new ScaleController(1f, 0.2f);
+        //private ScaleController _scale1 = new ScaleController(1f, 0.2f);
 
         //public static ATex NightmarePlantera { get; private set; }
 
@@ -20,11 +20,11 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
             Description = this.GetLocalization(nameof(Description));
         }
 
-        public override void Recalculate()
-        {
-            _scale1.ResetScale();
-            base.Recalculate();
-        }
+        //public override void Recalculate()
+        //{
+        //    _scale1.ResetScale();
+        //    base.Recalculate();
+        //}
 
         protected override void DrawSelf(SpriteBatch spriteBatch)
         {

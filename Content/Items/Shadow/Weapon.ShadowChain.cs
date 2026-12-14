@@ -1,9 +1,12 @@
-﻿using Coralite.Content.Items.Misc_Melee;
+﻿using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
+using Coralite.Content.Items.Misc_Melee;
 using Coralite.Core;
 using Coralite.Core.Configs;
 using Coralite.Core.Loaders;
 using Coralite.Core.Prefabs.Items;
 using Coralite.Core.Prefabs.Projectiles;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -20,9 +23,11 @@ using static Terraria.ModLoader.ModContent;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class ShadowChain : BaseSilkKnifeItem
+    public class ShadowChain : BaseSilkKnifeItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetDefaults()
         {
@@ -74,7 +79,8 @@ namespace Coralite.Content.Items.Shadow
         {
             CreateRecipe()
                 .AddIngredient<IronSilkKnief>()
-                .AddIngredient<ShadowLiquid>(8)
+                .AddIngredient<MercuryHardware>()
+                .AddIngredient<ShadowLiquid>(6)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

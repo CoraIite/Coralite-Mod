@@ -55,8 +55,13 @@ namespace Coralite.Content.Items.RedJades
             if (Projectile.IsOwnedByLocalPlayer())
             {
                 if (Main.rand.NextBool())
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero,
-                        ModContent.ProjectileType<RedJadeBoom>(), (int)(Projectile.damage * 0.5f), Projectile.knockBack, Projectile.owner);
+                {
+                    int damage = (int)(Projectile.damage * 0.3f);
+                    if (damage > 18)
+                        damage = 18;
+
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<RedJadeBoom>(), damage, Projectile.knockBack, Projectile.owner);
+                }
             }
         }
 

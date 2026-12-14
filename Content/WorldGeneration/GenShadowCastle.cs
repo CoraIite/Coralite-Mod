@@ -4252,7 +4252,7 @@ namespace Coralite.Content.WorldGeneration
         {
             [Color.Black] = (-1, 0),
             [new Color(186, 255, 196)] = (ModContent.TileType<MercuryPlatformTile>(), 0),//水银平台baffc4
-            [new Color(184, 0, 255)] = (ModContent.TileType<ShadowCandelabraTile>(), 0),//灯之影b800ff
+            //[new Color(184, 0, 255)] = (ModContent.TileType<ShadowCandelabraTile>(), 0),//灯之影b800ff
         };
 
         public RoomType roomType;

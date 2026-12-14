@@ -32,3 +32,8 @@ ZacurrentDragon: {
 	SpawnInfo: A Thundervein dragon that has long lived in high-energy thunderclouds, mastering the overloaded state. You could call it "Zacurrent · Thundervein Dragon".
 	Despawn: The Zacurrent dragon left like lightning.
 }
+
+ShadowBall: {
+	SpawnInfo: 在影之城的高耸城墙上游荡的守卫，同时轮换着在影之城的天空中划过用来提供照明。
+	Despawn: 水银灯回到了裂隙之中
+}

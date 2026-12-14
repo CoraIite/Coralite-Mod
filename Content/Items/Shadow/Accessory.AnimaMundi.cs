@@ -1,9 +1,12 @@
 ﻿using Coralite.Content.Bosses.ShadowBalls;
+using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Content.ModPlayers;
 using Coralite.Core;
 using Coralite.Core.Attributes;
 using Coralite.Core.Loaders;
 using Coralite.Core.Prefabs.Items;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.Vectors;
@@ -15,11 +18,14 @@ using Terraria.ID;
 namespace Coralite.Content.Items.Shadow
 {
     [PlayerEffect]
-    public class AnimaMundi() : BaseAccessory(ItemRarityID.Orange, Item.sellPrice(0, 4)), IDashable
+    public class AnimaMundi() : BaseAccessory(ItemRarityID.Orange, Item.sellPrice(0, 4)), IDashable, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
 
         public float Priority => IDashable.AccessoryDashHigh;
+
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public bool Dash(Player Player, int DashDir)
         {
@@ -43,7 +49,7 @@ namespace Coralite.Content.Items.Shadow
             Player.AddImmuneTime(ImmunityCooldownID.General, 200);
             Player.immune = true;
 
-            Player.GetModPlayer<CoralitePlayer>().DashDelay = 180+180;
+            Player.GetModPlayer<CoralitePlayer>().DashDelay = 180 + 60 * 6;
             Player.GetModPlayer<CoralitePlayer>().DashTimer = 180;
 
             return true;

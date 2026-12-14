@@ -177,7 +177,7 @@ namespace Coralite.Core.Prefabs.Projectiles
         /// <param name="basePos">跟随目标的中心位置</param>
         /// <param name="maxSpeed">最大移动速度，默认4</param>
         /// <param name="acceleration">加速度，默认0.5</param>
-        /// <param name="braking">减速度，默认0.1</param>
+        /// <param name="braking">减速或转向时的额外制动力，默认0.1</param>
         /// <param name="gravity">重力加速度，默认0.4</param>
         /// <param name="maxFallSpeed">最大下落速度，默认10</param>
         /// <param name="maxFollowDistance">最大跟随距离，超过此距离将传送回玩家，默认500像素</param>
@@ -221,29 +221,13 @@ namespace Coralite.Core.Prefabs.Projectiles
             Projectile.tileCollide = true;
             Projectile.rotation = 0f;
 
-            // 水平移动逻辑
             float horizontalDistance = target.X - Projectile.Center.X;
             float targetSpeedX = MathHelper.Clamp(targetVelocityX ?? Owner.velocity.X, -maxSpeed, maxSpeed);
-            int direction = 0;
-            if (Math.Abs(horizontalDistance) > 5f)
-            {
-                direction = Math.Sign(horizontalDistance);
-                if (direction < 0)
-                    Projectile.velocity.X -= Projectile.velocity.X > -maxSpeed ? acceleration : braking;
-                else
-                    Projectile.velocity.X += Projectile.velocity.X < maxSpeed ? acceleration : braking;
-
-                // 限制最后一步的相对位移，防止高速时一帧越过待机点
-                if ((Projectile.velocity.X - targetSpeedX) * direction > Math.Abs(horizontalDistance))
-                    Projectile.velocity.X = targetSpeedX + horizontalDistance;
-            }
-            else
-            {
-                // 待机范围内保持相对静止，目标停下时同步停下。
-                Projectile.velocity.X = targetSpeedX;
-            }
+            Projectile.velocity.X = GetGroundSpeedX(horizontalDistance, Projectile.velocity.X, targetSpeedX,
+                maxSpeed, acceleration, braking);
 
             // 检测前方障碍物
+            int direction = Math.Sign(horizontalDistance);
             bool obstacle = false;
             if (direction != 0 && (Math.Abs(target.X - Projectile.Center.X) >= 64f
                 || (target.Y - Projectile.Center.Y <= -48f && Math.Abs(target.X - Projectile.Center.X) >= 8f)))
@@ -273,7 +257,7 @@ namespace Coralite.Core.Prefabs.Projectiles
 
             // 原版会在水平速度为零时将 direction 重置为 1，静止时保留上次的贴图朝向。
             if (CanTurnHorizontally)
-                Projectile.spriteDirection = direction != 0 ? direction : Math.Sign(Projectile.velocity.X);
+                Projectile.spriteDirection = Math.Sign(Projectile.velocity.X);
 
             Projectile.direction = Projectile.spriteDirection;
 
@@ -281,6 +265,27 @@ namespace Coralite.Core.Prefabs.Projectiles
             Projectile.velocity.Y += gravity;
             if (Projectile.velocity.Y > maxFallSpeed)
                 Projectile.velocity.Y = maxFallSpeed;
+        }
+
+        private static float GetGroundSpeedX(float distance, float velocity, float targetSpeed,
+            float maxSpeed, float acceleration, float braking)
+        {
+            // 目标停下后只在待机范围内急停，落后时仍要追到位。
+            bool stopped = MathF.Abs(targetSpeed) < 0.01f;
+            if (stopped && MathF.Abs(distance) <= 5f)
+                return 0f;
+
+            // 根据距离补足跟随速度，留出少量跟随延迟。减速和掉头时额外施加制动。
+            float desiredSpeed = Math.Clamp(targetSpeed * 0.9f + distance * 0.15f, -maxSpeed, maxSpeed);
+            float change = desiredSpeed - velocity;
+            float limit = change * velocity < 0f ? acceleration + braking : acceleration;
+            velocity += Math.Clamp(change * 0.35f, -limit, limit);
+
+            // 限制最后一步，避免高速跨过已停下的目标。
+            if (stopped && velocity * Math.Sign(distance) > MathF.Abs(distance))
+                return distance;
+
+            return velocity;
         }
 
         /// <summary>

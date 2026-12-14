@@ -1229,9 +1229,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             spriteBatch.Draw(tex, center, frameBox, drawColor, -Main.GlobalTimeWrappedHourly * 2f, frameBox.Size() / 2, NPC.scale, 0, 0);
         }
 
-        public void DrawP1Lines(Vector2 center)
+        internal static Effect GetP1LinesEffect(Color color, float opacity)
         {
-            Texture2D tex = ShadowBallP1LinesBack.Value;
             Effect effect = ShaderLoader.GetShader("RandomContour");
 
             Color c1 = new Color(250, 124, 142);
@@ -1245,13 +1244,19 @@ namespace Coralite.Content.Bosses.ShadowBalls
             effect.Parameters["uWarpStrength"].SetValue(0.4f);
             effect.Parameters["uDistortStrength"].SetValue(0.3f);
             effect.Parameters["uDistortSpeed"].SetValue(0.30f);
-            effect.Parameters["uContourColorCenter"].SetValue(centerC.ToVector3());
-            effect.Parameters["uContourColorEdge"].SetValue(edgeC.ToVector3());
-            effect.Parameters["uContourOpacity"].SetValue(LayerAlpha);
+            effect.Parameters["uContourColorCenter"].SetValue(centerC.ToVector3() * color.ToVector3());
+            effect.Parameters["uContourColorEdge"].SetValue(edgeC.ToVector3() * color.ToVector3());
+            effect.Parameters["uContourOpacity"].SetValue(opacity);
             effect.Parameters["uNoiseScale"].SetValue(0.60f);
             effect.Parameters["uContourLevels"].SetValue(5f);
             effect.Parameters["uLineWidth"].SetValue(1.8f);
+            return effect;
+        }
 
+        public void DrawP1Lines(Vector2 center)
+        {
+            Texture2D tex = ShadowBallP1LinesBack.Value;
+            Effect effect = GetP1LinesEffect(Color.White, LayerAlpha);
             SpriteBatch spriteBatch = Main.spriteBatch;
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend,

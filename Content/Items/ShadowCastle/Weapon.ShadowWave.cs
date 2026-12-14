@@ -1,6 +1,9 @@
-﻿using Coralite.Content.Items.Shadow;
+﻿using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
+using Coralite.Content.Items.Shadow;
 using Coralite.Core;
 using Coralite.Core.Prefabs.Projectiles;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using InnoVault.GameContent.BaseEntity;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,9 +15,11 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
-    public class ShadowWave : ModItem
+    public class ShadowWave : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public int ShootCount = 9;
 
@@ -177,19 +182,19 @@ namespace Coralite.Content.Items.ShadowCastle
                         //if (!DownRight)//清空弹夹！！
                         //{
 
-                        if (Item.ModItem is ShadowWave sw)//清空弹药
-                            sw.ShootCount = 0;
-
                         SoundEngine.PlaySound(CoraliteSoundID.Shotgun_Item36, Owner.Center);
 
                         if (Owner.PickAmmo(Item, out int proj, out float speed, out int damage, out float knockBack, out _))
                             for (int i = 0; i < 9; i++)
                             {
-                                Vector2 dir=i==0? UnitToMouseV : UnitToMouseV.RotatedBy(Main.rand.NextFloat(-0.2f, 0.2f));
+                                Vector2 dir = i == 0 ? UnitToMouseV : UnitToMouseV.RotatedBy(Main.rand.NextFloat(-0.3f, 0.3f));
 
                                 Projectile.NewProjectileFromThis(Owner.Center, dir * speed * Main.rand.NextFloat(0.9f, 1.1f), proj,
-                                (int)(damage * 0.55f), knockBack);
+                                (int)(damage * 0.45f), knockBack);
                             }
+
+                        if (Item.ModItem is ShadowWave sw)//清空弹药
+                            sw.ShootCount = 0;
 
                         State++;
                         Projectile.Kill();

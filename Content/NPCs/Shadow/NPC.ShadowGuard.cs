@@ -1,4 +1,5 @@
 ﻿using Coralite.Content.Items.Shadow;
+using Coralite.Content.Items.ShadowCastle;
 using Coralite.Core;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
@@ -106,6 +107,7 @@ namespace Coralite.Content.NPCs.Shadow
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 3, 1, 3));
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AtomicHeart>(), 25));
         }
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)

@@ -24,6 +24,9 @@ namespace Coralite.Compat.BossCheckList
                 //史莱姆皇帝
                 AddSlimeEmperor(bcl);
 
+                //水银灯
+                AddShadowBall(bcl);
+
                 //赤血玉灵
                 AddBloodiancie(bcl);
 
@@ -73,11 +76,13 @@ namespace Coralite.Compat.BossCheckList
             List<int> BabyIceDragonCollection = new()
                 {
                     ItemType<Content.Items.Icicle.IcicleCrystal>(),
+                    ItemType<Content.Items.Icicle.IcicleBreath>(),
+                    ItemType<Content.Items.Icicle.IcicleScale>(),
                     //ItemType<Content.Items.Icicle.BabyIceDragonBossBag>(),
                     ItemType<Content.Items.Icicle.IcicleCoccyx>(),
                     ItemType<Content.Items.Icicle.BabyIceDragonTrophy>(),
                     ItemType<Content.Items.Icicle.BabyIceDragonRelic>(),
-                    //ItemType<Content.Items.Icicle.RedianciePet>(),
+                    ItemType<Content.Items.Icicle.IcicleSoulStone>(),
                 };
 
             string BabyIceDragonInfo = "刚刚破壳而出的小冰龙，还不能完全掌握冰魔法的力量";
@@ -132,6 +137,35 @@ namespace Coralite.Compat.BossCheckList
                     ["availability"] = () => GetInstance<LearnedMagikeBase>().Value
                 });
 
+        }
+
+        public static void AddShadowBall(Mod bcl)
+        {
+            List<int> ShadowBallCollection = new()
+                {
+                    ItemType<Content.Items.Shadow.MercuryHardware>(),
+                    ItemType<Content.Items.Shadow.ShadowLiquid>(),
+                    ItemType<Content.Items.Shadow.AnimaMundi>(),
+                    ItemType<Content.Items.Shadow.ShadowBallTrophy>(),
+                    ItemType<Content.Items.Shadow.ShadowBallRelic>(),
+                };
+
+            string ShadowBallInfo = "在影之城的高耸城墙上游荡的守卫，同时轮换着在影之城的天空中划过用来提供照明。";
+            bcl.Call(
+                "LogBoss",
+                Coralite.Instance,
+                "水银灯",
+                4.99f,
+                () => GetInstance<DownedShadowBall>().Value,
+                NPCType<Content.Bosses.ShadowBalls.ShadowBall>(),
+                new Dictionary<string, object>()
+                {
+                    ["spawnInfo"] = Language.GetOrRegister($"Mods.Coralite.Compat.BossChecklist.ShadowBall.SpawnInfo", () => ShadowBallInfo),
+                    ["despawnMessage"] = Language.GetOrRegister($"Mods.Coralite.Compat.BossChecklist.ShadowBall.Despawn", () => "水银灯回到了裂隙之中"),
+                    ["spawnItems"] = ItemType<MercuryWick>(),
+                    ["customPortrait"] = ShadowBallPortrait.DrawPortrait,
+                    ["collectibles"] = ShadowBallCollection,
+                });
         }
 
         public static void AddBloodiancie(Mod bcl)

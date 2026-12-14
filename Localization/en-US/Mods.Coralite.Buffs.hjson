@@ -337,3 +337,8 @@ ForenaBuff: {
 	DisplayName: Forena Buff
 	Description: Mods.Coralite.Buffs.ForenaBuff.Description
 }
+
+ShadowSwordfishBuff: {
+	DisplayName: Shadow Swordfish Buff
+	Description: Mods.Coralite.Buffs.ShadowSwordfishBuff.Description
+}

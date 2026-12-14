@@ -15,7 +15,8 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
         public override UIPage[] GetUIPages()
         {
             return [
-                    new ShadowBallPage()
+                    new ShadowBallPage(),
+                    new ShadowPage1(),
                 ];
         }
     }

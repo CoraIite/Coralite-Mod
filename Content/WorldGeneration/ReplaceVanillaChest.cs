@@ -85,15 +85,20 @@ public partial class CoraliteWorld
                                             break;
                                         case ItemID.Muramasa://村正添加影煌
                                             chest.RandAddItem<Shadura>();
+                                            chest.RandAddItem<CelebratingMoment>();//画作
                                             break;
                                         case ItemID.BlueMoon://蓝月添加中子球
                                             chest.RandAddItem<Neutrino>();
+                                            chest.RandAddItem<FinalTrial>();//画作
                                             break;
                                         case ItemID.CobaltShield://钴盾添加影面
                                             chest.RandAddItem<ShadowMask>();
                                             break;
                                         case ItemID.AquaScepter://海蓝权杖添加水银权杖
                                             chest.RandAddItem<MercuryScepter>();
+                                            break;
+                                        case ItemID.Handgun://手枪添加剑影鱼
+                                            chest.RandAddItem<ShadowSwordfish>();
                                             break;
                                     }
                                 }

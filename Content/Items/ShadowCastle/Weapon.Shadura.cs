@@ -1,7 +1,10 @@
-﻿using Coralite.Core;
+﻿using Coralite.Content.CoraliteNotes;
+using Coralite.Content.CoraliteNotes.ShadowChapter1;
+using Coralite.Core;
 using Coralite.Core.Configs;
 using Coralite.Core.Loaders;
 using Coralite.Core.Prefabs.Projectiles;
+using Coralite.Core.Systems.KeySystem;
 using Coralite.Core.Systems.SlashBladeSystem;
 using Coralite.Helpers;
 using InnoVault.GameContent.BaseEntity;
@@ -25,9 +28,11 @@ namespace Coralite.Content.Items.ShadowCastle
     /// 连段3：左键侧下挥，右键横挥
     /// 左键攻击后摇长但是伤害高，右键伤害低但是攻速快
     /// </summary>
-    public class Shadura : ModItem
+    public class Shadura : ModItem,IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
+        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
+        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public int shadowShootCount;
 
@@ -77,12 +82,12 @@ namespace Coralite.Content.Items.ShadowCastle
                 .AddCombo((int)ComboManager.ControlType.Left, 0, type, 1.2f)
                 .AddCombo((int)ComboManager.ControlType.Left, 1, type, 1f)
                 .AddCombo((int)ComboManager.ControlType.Left, 2, type, 1.4f)
-                .AddCombo((int)ComboManager.ControlType.Left, 3, type, 2f, ComboData.ResetCombo)
+                .AddCombo((int)ComboManager.ControlType.Left, 3, type, 2.5f, ComboData.ResetCombo)
 
                 .AddCombo((int)ComboManager.ControlType.Right, 0, type, 0.5f)
                 .AddCombo((int)ComboManager.ControlType.Right, 1, type, 0.6f)
                 .AddCombo((int)ComboManager.ControlType.Right, 2, type, 0.8f)
-                .AddCombo((int)ComboManager.ControlType.Right, 3, type, 1.1f, ComboData.ResetCombo)
+                .AddCombo((int)ComboManager.ControlType.Right, 3, type, 1.2f, ComboData.ResetCombo)
 
                 .AddCombo((int)ComboManager.ControlType.Right_Down, 3, type, 0.9f, ShootShadowSword)
                 .AddCombo((int)ComboManager.ControlType.Right_Up, 3, type, 0.9f, ShootShadowSword);

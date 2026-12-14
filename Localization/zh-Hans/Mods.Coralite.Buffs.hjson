@@ -334,6 +334,16 @@ XiaoShiLongPetBuff: {
 }
 
 ForenaBuff: {
-	// DisplayName: Forena Buff
-	// Description: Mods.Coralite.Buffs.ForenaBuff.Description
+	DisplayName: 焰巫狐
+	Description:
+		'''
+		这种帕鲁能操控阳之力量，施展奇妙的法术。
+		不论任何食物都喜欢吃全熟。
+		和暗巫猫的关系相当不好。
+		'''
+}
+
+ShadowSwordfishBuff: {
+	DisplayName: 剑影鱼
+	Description: 小鱼群游中
 }
