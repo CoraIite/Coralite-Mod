@@ -11,6 +11,7 @@ namespace Coralite.Core
             public const string Misc = "Misc/";
             public const string UI = "UI/";
             public const string Nighrmare = "Nightmare/";
+            public const string ShadowBall = "ShadowBall/";
             public const string Stars = "Stars/";
             public const string Crystalline = "Crystalline/";
             public const string CoraliteNote = "CoraliteNote/";

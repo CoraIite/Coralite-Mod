@@ -945,6 +945,14 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         #endregion
 
+        #region 音效合集
+
+        public static void SmallLaserSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.AlchSeries + "ShadowLaser", 0.25f, -0.1f, pos, maxInstances: 3);
+        }
+
+        #endregion
 
         #region HelperMethods
 

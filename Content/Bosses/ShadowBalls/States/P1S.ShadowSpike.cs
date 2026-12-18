@@ -98,7 +98,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     if (Timer > ctx.LaserChannelTime())
                     {
                         SwitchBeat(ctx, (int)Beat.ShootLaser);
-                        PlayLaserSound(ctx);
+                        ShadowBall.SmallLaserSound(ctx.Npc.Center);
                     }
                     break;
                 case Beat.ShootLaser://射激光中
@@ -158,7 +158,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             (owner.Target.Center - ctx.Npc.Center).ToRotation(), 0.05f);
 
                     if (Timer > ctx.LaserChannelTime())
+                    {
                         SwitchBeat(ctx, (int)Beat.ShootLaser2);
+                        ShadowBall.SmallLaserSound(ctx.Npc.Center);
+                    }
                     break;
                 case Beat.ShootLaser2:
                     if (Timer < 16)
@@ -199,14 +202,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
             ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, Helper.ScaleValueForDiffMode(30, 50, 40, 40), 2, ai0: ctx.Npc.whoAmI, ai1:laserTime, ai2: (target.Center - ctx.Npc.Center).Length());
             ctx.NetUpdate();
-        }
-
-        private static void PlayLaserSound(SmallShadowBallContext ctx)
-        {
-            if (!Main.dedServ)
-            {
-                Helper.PlayPitched("Shadows/ShadowLaser", 0.2f, 0f, ctx.Npc.Center);
-            }
         }
     }
 }

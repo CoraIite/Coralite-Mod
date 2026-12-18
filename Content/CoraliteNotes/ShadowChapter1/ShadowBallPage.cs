@@ -1,4 +1,5 @@
 ﻿using Coralite.Core;
+using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria.Localization;
 
@@ -12,7 +13,7 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
 
         //private ScaleController _scale1 = new ScaleController(1f, 0.2f);
 
-        //public static ATex NightmarePlantera { get; private set; }
+        public static ATex MercuryLantern { get; private set; }
 
         public override void OnInitialize()
         {
@@ -31,17 +32,9 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
             DrawTitleH1(spriteBatch, Title, Coralite.ShadowPurple);
             DrawParaNormal(spriteBatch, Description, Position.Y + TitleHeight, out _);
 
-            //Texture2D tex = NightmarePlantera.Value;
+            Texture2D tex = MercuryLantern.Value;
 
-            //绘制图2
-            //SamplerState anisotropicClamp = SamplerState.AnisotropicClamp;
-            //spriteBatch.End();
-            //spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, OverrideSamplerState ?? anisotropicClamp, DepthStencilState.None, EffectLoader.OverflowHiddenRasterizerState, null, Main.UIScaleMatrix);
-
-            //tex.QuickBottomDraw(spriteBatch, Bottom - new Vector2(0, 10));
-
-            //spriteBatch.End();
-            //spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, anisotropicClamp, DepthStencilState.None, EffectLoader.OverflowHiddenRasterizerState, null, Main.UIScaleMatrix);
+            tex.QuickBottomDraw(spriteBatch, Bottom - new Vector2(0, 10));
 
             //#region 绘制噩梦竖琴
 

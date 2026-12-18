@@ -240,7 +240,7 @@ namespace Coralite.Helpers
             return combined;
         }
 
-        public static SlotId PlayPitched(string path, float volume, float pitch, Vector2? position = null, Action<SoundStyle> soundAdjust = null, int maxInstances = 0)
+        public static SlotId PlayPitched(string path, float volume, float pitch, Vector2? position = null, Func<SoundStyle, SoundStyle> soundAdjust = null, int maxInstances = 0)
         {
             if (VaultUtils.isServer)
                 return SlotId.Invalid;
@@ -252,7 +252,8 @@ namespace Coralite.Helpers
                 MaxInstances = maxInstances
             };
 
-            soundAdjust?.Invoke(style);
+            if (soundAdjust != null)
+                style = soundAdjust.Invoke(style);
 
             return SoundEngine.PlaySound(style, position);
         }
