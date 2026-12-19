@@ -11,14 +11,11 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class ShadowShield : BaseFlyingShieldItem<ShadowShieldGuard>,IConsultableItem
+    public class ShadowShield : BaseFlyingShieldItem<ShadowShieldGuard>
     {
         public ShadowShield() : base(Item.sellPrice(0, 2), ItemRarityID.Orange, AssetDirectory.ShadowItems)
         {
         }
-
-        public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
-        public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();
 
         public override void SetDefaults2()
         {

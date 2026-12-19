@@ -97,7 +97,6 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         }
                     }
                     break;
-
                 case 2:
                     Projectile.rotation = (Owner.Center - Projectile.Center).ToRotation();
                     LineWidth = 16 * 8;
@@ -116,6 +115,32 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         SpawnStars_Starline();
                     }
                     break;
+                case 3:
+                    {
+                        LineWidth = 16*8;
+                        Projectile.rotation = Projectile.velocity.ToRotation();
+
+                        if (Timer < 30)//生成十字星星
+                        {
+                            for (int i = 0; i < 2; i++)
+                            {
+                                var p = PRTLoader.NewParticle<CrossLightParticle>(
+                                    Projectile.Center
+                                    + Projectile.rotation.ToRotationVector2() * Distance * LinePercent
+                                    + (Projectile.rotation + MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f),
+                                    Vector2.Zero, new Color(180, 210, 81) * 0.3f, Main.rand.NextFloat(0.4f, 1));
+                                p.maxTime = Main.rand.Next(16, 32);
+                                //p.Rotation = MathHelper.PiOver4;
+                            }
+                        }
+
+                        if (Timer > 30 && Timer < WarnTime + 50 && Timer % 4 == 0)
+                        {
+                            SpawnStars_MeteorShower();
+                        }
+                    }
+                    break;
+
             }
 
             Timer++;
@@ -154,7 +179,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Vector2 n = Projectile.velocity.RotatedBy(-MathHelper.PiOver2);
             //for (int i = 0; i < howmany; i++)
             {
-                Vector2 pos = Projectile.Center + n * (Main.rand.NextFloat(-MeteorShowerWidth * 0.4f, MeteorShowerWidth * 0.4f));
+                Vector2 pos = Projectile.Center + n * (Main.rand.NextFloat(-LineWidth * 0.4f, LineWidth * 0.4f));
                 int runTime = Main.rand.Next(10, 30);
                 float speed = Distance / (30 + runTime + 30);
 
@@ -171,7 +196,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 List<ColoredVertex> bars = Style switch
                 {
-                    1 => PrepareMeteorShowerBars(mainTex),
+                    1 or 3=> PrepareMeteorShowerBars(mainTex),
                     _ => PrepareArcBars(mainTex),
                 };
 
@@ -185,6 +210,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 effect.Parameters["cOff"].SetValue(0.05f);
 
                 Main.graphics.GraphicsDevice.SamplerStates[0] = SamplerState.PointWrap;
+                Main.graphics.GraphicsDevice.BlendState = BlendState.AlphaBlend;
                 foreach (EffectPass pass in effect.CurrentTechnique.Passes)
                 {
                     pass.Apply();

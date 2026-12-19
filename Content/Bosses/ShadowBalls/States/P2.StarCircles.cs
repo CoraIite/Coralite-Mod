@@ -57,6 +57,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.Npc.rotation +=  0.05f;
                         ctx.CoreOffset_AngledTo_P2(0.25f);
 
+                        if (Timer%20==0)
+                        {
+                            ShadowBall.StarlineSound(ctx.Npc.Center);
+                        }
+
                         if (Timer > 20 * 2)
                         {
                             SwitchBeat(ctx, (int)Beat.Over);

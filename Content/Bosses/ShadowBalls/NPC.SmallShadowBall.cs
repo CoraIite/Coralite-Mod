@@ -100,8 +100,28 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public override bool CheckActive()
             => OwnerIndex.GetNPCOwner<ShadowBall>(out _);
 
+        public override void HitEffect(NPC.HitInfo hit)
+        {
+            ShadowBall.ShadowHitSound(NPC.Center);
+        }
+
         public override void OnKill()
         {
+            for (int i = 0; i < 12; i++)
+            {
+                float r = Main.rand.NextFloat(MathHelper.TwoPi);
+
+                int type = Main.rand.NextFromList(0, 1, 2, 2);
+                type = type switch
+                {
+                    0 => PRTLoader.GetParticleID<SmallBlackBall>(),
+                    1 => PRTLoader.GetParticleID<MiddleBlackBall>(),
+                    _ => PRTLoader.GetParticleID<BigBlackBall>(),
+                };
+
+                PRTLoader.NewParticle(NPC.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 10), (r + Main.rand.NextFloat(-0.6f, 0.6f)).ToRotationVector2() * Main.rand.NextFloat(1f, 7f), type, Color.White, Scale: 1);
+            }
+
             if (OwnerIndex.GetNPCOwner<ShadowBall>(out NPC bigBall))
                 (bigBall.ModNPC as ShadowBall).CheckP1Dizziness();
         }

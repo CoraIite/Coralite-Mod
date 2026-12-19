@@ -88,12 +88,9 @@ WorldGeneration: {
 
 Important.CoraliteSystem.OnEnterWorld:
 	'''
-	v0.2.4.99x Update Notice
+	v0.3.0.x Update Notice
 	Fairy Catcher content is still in development and testing, and is not yet playable!
-	Shadow Ball is currently being tested! You can summon it during the day by selecting the Old Man's "Curse" option at the Dungeon.
-	Stats are not final and still need adjustment!!! Feel free to leave balance suggestions in the comments!
-	Shadow Ball's sound effects and BGM are still in production!
-	Stats for some new and reworked weapons need further adjustment! Feel free to leave comments about them too!
+	Mercury Lantern's sound effects and BGM are still in production!
 	'''
 
 Misc: {

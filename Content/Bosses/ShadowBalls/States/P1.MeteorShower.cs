@@ -124,6 +124,9 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
                 ctx.Boss.ShellBreath_ShowCore(1);
                 ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 1f, 0.15f);
 
+                if (Timer == 3)
+                    ShadowBall.StarlineSound(ctx.Npc.Center);
+
                 int overTime;
                 if (Main.getGoodWorld)
                     overTime = WarnTime / 2;

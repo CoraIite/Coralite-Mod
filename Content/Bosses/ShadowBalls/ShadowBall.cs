@@ -180,8 +180,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             NPC.BossBar = ModContent.GetInstance<ShadowBallBossBar>();
 
-            //BGM：冰结寒流
-            //if (!Main.dedServ)
+            //BGM：
+            if (!Main.dedServ)
+                Music = MusicID.OtherworldlyBoss2;
             //    Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/IcyColdStream");
         }
 
@@ -235,9 +236,20 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public override void HitEffect(NPC.HitInfo hit)
         {
             //一阶段的受击效果
-            if (Phase == AIPhases.P1_WithSmallBalls)
-            {
-            }
+            //if (Phase == AIPhases.P1_WithSmallBalls)
+            //{
+            //}
+
+        }
+
+        public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
+        {
+            MercuryHitSound(NPC.Center);
+        }
+
+        public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
+        {
+            MercuryHitSound(NPC.Center);
         }
 
         public override bool? CanFallThroughPlatforms() => true;
@@ -949,8 +961,57 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public static void SmallLaserSound(Vector2 pos)
         {
-            Helper.PlayPitched(AssetDirectory.Sounds.AlchSeries + "ShadowLaser", 0.25f, -0.1f, pos, maxInstances: 3);
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "ShadowLaser", 0.3f, -0.1f, pos, maxInstances: 10);
         }
+
+        public static void GammaLaserSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "ShadowLaser", 0.35f, -0.1f, pos, maxInstances: 3);
+            Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104,volume:0.15f);
+        }
+
+        public static void ShadowHitSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "ShadowHit", 0.3f, 0, pos, maxInstances: 3);
+        }
+
+        public static void RoarSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "Roar", 0.25f, -0.3f, pos, maxInstances: 1);
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "Split2", 0.4f, -2f, pos, maxInstances: 1);
+        }
+
+        public static void LunarShootSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "LunarShoot", 0.4f, 0f, pos, maxInstances: 1);
+        }
+
+        public static void MercuryHitSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "MercuryHit1", 0.25f, -0.1f, pos, maxInstances: 4);
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "MercuryHit2", 0.25f, -0.2f, pos, maxInstances: 1);
+        }
+
+        public static void SplitSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "Split", 0.4f, 0.5f, pos, maxInstances: 1);
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "Split2", 0.25f, -2f, pos, maxInstances: 1);
+        }
+
+        public static void MurcuryLaserSound(Vector2 pos)
+        {
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "ShadowLaser", 0.1f, -0.1f, pos, maxInstances: 10);
+
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "MercuryLaser", 0.4f, 0.2f, pos, maxInstances: 6);
+            Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "MercuryLaser2", 0.4f, 0.2f, pos, maxInstances: 6);
+        }
+
+        public static void StarlineSound(Vector2 pos)
+        {
+            Helper.PlayPitchedVariants(AssetDirectory.Sounds.Stars + "PiscesSwing", 0.3f, 0, 1, 5, pos);
+        }
+
+
 
         #endregion
 

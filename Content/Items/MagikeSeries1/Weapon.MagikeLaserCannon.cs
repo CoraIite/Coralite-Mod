@@ -319,7 +319,7 @@ namespace Coralite.Content.Items.MagikeSeries1
                         {
                             for (int i = 0; i < 4; i++)
                             {
-                                Helper.PlayPitched("Crystal/CrystalBurst", 0.8f, 0f, Projectile.Center, (s) => s.PitchVariance = 1f);
+                                Helper.PlayPitched("Crystal/CrystalBurst", 0.8f, 0f, Projectile.Center, (s) => s with { PitchVariance = 1f });
                             }
                         }
                         if (Timer == frameRate * 5)

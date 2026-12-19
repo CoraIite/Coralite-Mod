@@ -52,6 +52,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             ctx.Recorder1 = owner.NPC.rotation;
                             ctx.Npc.velocity = ctx.Recorder1.ToRotationVector2() * minShootSpeed;
                             SwitchBeat(ctx, (int)Beat.ShootEclipse);
+                            ShadowBall.LunarShootSound(ctx.Npc.Center);
                         }
                     }
                     break;

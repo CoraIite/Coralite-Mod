@@ -45,6 +45,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     {
                         if (!VaultUtils.isServer)
                         {
+                            ShadowBall.SplitSound(Projectile.Center);
                             InitDrag();
                             InitSplit(owner);
                             InitWarp(owner);
@@ -65,6 +66,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         Vector2 startPos = owner.Center;
                         Vector2 endPos = Vector2.Lerp(owner.Center, Projectile.Center, LerpValue);
                         Vector2 endPos2 = Vector2.Lerp(owner.Center, Projectile.Center, LerpValue / 0.7f);
+
+                        if (Timer % 23 == 0)
+                            Helper.PlayPitched(CoraliteSoundID.LaserSwing_Item15, Projectile.Center,volume:0.2f);
 
                         for (int i = 0; i < 30; i++)
                         {

@@ -2002,7 +2002,11 @@ FloralHarmonyMedallion: {
 
 PearlRay: {
 	DisplayName: 白玉鳐
-	Tooltip: 一次丢出2只白玉鳐，每只白玉鳐占用 1/2 个飞盾数量上限
+	Tooltip:
+		'''
+		一次丢出2只白玉鳐，每只白玉鳐占用 1/2 个飞盾数量上限
+		*游弋于海洋之中
+		'''
 }
 
 FlyingShieldCore: {
@@ -2184,6 +2188,7 @@ HorseshoeCrab: {
 		'''
 		一次性丢出3只冥凯鲎，每只冥凯鲎占用 1/3 个飞盾槽位
 		首领冥凯鲎命中敌人时呼唤同伴一同攻击
+		*游弋于困难模式的海洋之中
 		'''
 }
 

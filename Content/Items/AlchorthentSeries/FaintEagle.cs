@@ -1213,6 +1213,7 @@ public class FaintEagleProj : BaseAlchorthentMinion<FaintEagleBuff>
                 {
                     s.SoundLimitBehavior = Terraria.Audio.SoundLimitBehavior.ReplaceOldest;
                     s.MaxInstances = 3;
+                    return s;
                 });
 
             SpawnFlameParticlesOnBody();

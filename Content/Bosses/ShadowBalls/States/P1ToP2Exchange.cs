@@ -1,5 +1,6 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Content.Bosses.VanillaReinforce.EoC;
+using Coralite.Core;
 using Coralite.Core.Systems.CameraSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
@@ -96,6 +97,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                                 ctx.SpawnMercuryDust(ctx.Npc.Center + r.ToRotationVector2() * Main.rand.NextFloat(12, 30), r);
                             }
 
+                            ShadowBall.MurcuryLaserSound(ctx.Npc.Center);
+                            Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: -0.1f, volume: 0.35f);
                             SwitchBeat(ctx, (int)Beat.Burst);
                         }
                     }

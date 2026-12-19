@@ -83,6 +83,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         {
                             boss.CommandSmallBalls(SmallShadowBallStates.Idle, boss.smallBalls.Count);
                             boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled);
+                            if (ctx.Recorder1.GetProjectileOwner<GravitySoundPlayer>(out Projectile p))
+                            {
+                                (p.ModProjectile as GravitySoundPlayer).StopAttack();
+                            }
 
                             SwitchBeat(ctx, (int)Beat.ReadyToShoot);
                         }
@@ -141,6 +145,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     const int gatherFrames = 28 * 16;
                     const int stoneSpawnTime = 12;
                     const int StoneSpawnTimer = 12 * 16;
+
+                    if (Timer==2)
+                    {
+                        ctx.Recorder1 = ctx.Npc.NewProjectileInAI_Server<GravitySoundPlayer>(ctx.Npc.Center, Vector2.Zero, 0, 0, ai0: ctx.Npc.whoAmI);
+                    }
 
                     if (Timer % 60 == 0)
                     {

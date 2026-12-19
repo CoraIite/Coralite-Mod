@@ -57,7 +57,7 @@ namespace Coralite.Content.NPCs.Crystalline
             NPC.frame.Y = 2;
             CounterFactor = 4;
             Helper.PlayPitched(AssetDirectory.Sounds.Crystalline + "Sentinel_FloatingStart", 0.4f, 0, NPC.Center);
-            Helper.PlayPitched(AssetDirectory.Sounds.Crystalline + "Sentinel_FloatingLoop", 0.4f, 0, NPC.Center, (s) => s.IsLooped = true);
+            Helper.PlayPitched(AssetDirectory.Sounds.Crystalline + "Sentinel_FloatingLoop", 0.4f, 0, NPC.Center, (s) => s with { IsLooped = true });
         }
 
         public override bool? DrawHealthBar(byte hbPosition, ref float scale, ref Vector2 position)

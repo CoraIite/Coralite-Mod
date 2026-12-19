@@ -91,7 +91,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     if (Timer >= WarnSperateTime * WarnCount)
                     {
                         ctx.CoreOffsetAngle = Main.rand.NextFloat(MathHelper.TwoPi);
-
+                        ShadowBall.GammaLaserSound(ctx.Npc.Center);
                         SwitchBeat(ctx, (int)Beat.Firing);
                     }
                     break;

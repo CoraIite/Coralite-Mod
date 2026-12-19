@@ -1,5 +1,6 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Content.Particles;
+using Coralite.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -27,7 +28,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         {
             ctx.SetVelocitySlowDown(0.95f);
 
-            if (Timer < 25)
+            if (Timer < 60)
             {
                 ctx.Boss.LockDistancePercent= Helper.Lerp(ctx.Boss.LockDistancePercent, 0.6f, 0.15f);
                 ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 0, 0.1f);
@@ -50,7 +51,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                 }
             }
-            else if (Timer < 25 + 15)
+            else if (Timer < 60 + 15)
             {
                 ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 2, 0.2f);
             }
@@ -58,6 +59,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             {
                 foreach (var shadowLock in ctx.Boss.shadowLocks)
                     shadowLock.SpawnGore(ctx.Boss);
+
+                ShadowBall.MurcuryLaserSound(ctx.Npc.Center);
+                Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: -0.1f,volume:0.35f);
 
                 ctx.Npc.Kill();
             }
@@ -67,7 +71,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         {
             return null;
 
-            return EndAttack(ctx);
+            //return EndAttack(ctx);
         }
     }
 }

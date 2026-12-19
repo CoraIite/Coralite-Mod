@@ -90,6 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 ctx.Recorder2 = 1;
                 Player target = Main.player[Main.npc[(int)ctx.OwnerIndex]. target];
 
+                ShadowBall.SmallLaserSound(ctx.Npc.Center);
                 ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, SmallLaserDamage(), 0,ai0: ctx.Npc.whoAmI, ai1: 30,ai2:(target.Center-ctx.Npc.Center).Length());
                 ctx.NetUpdate();
             }

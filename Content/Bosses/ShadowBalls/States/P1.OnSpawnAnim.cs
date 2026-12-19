@@ -1,6 +1,7 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Content.Bosses.VanillaReinforce.EoC;
 using Coralite.Content.Dusts;
+using Coralite.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -113,18 +114,26 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         boss.LockDistancePercent = 3 - 2 * Helper.X2Ease((float)Timer / SpawnProj.LockAppearTime);
                         //Main.NewText(boss.LockDistancePercent);
                         if (boss.shadowLocks.IndexInRange(t))
+                        {
                             boss.shadowLocks[t].Skip = false;
+
+                            if (Timer % 4 == 0)
+                            {
+                                Helper.PlayPitched(CoraliteSoundID.DigStone_Tink, ctx.Npc.Center, volume: 0.2f, pitch: 0.1f);
+                            }
+
+                        }
+
                     }
                     else
                     {
                         SwitchBeat(ctx, (int)Beat.Roar);
                         boss.SwitchLockState(ShadowBall.LockStates.Normal,false);
                     }
-
                     break;
                 case Beat.Roar:
 
-                    if (Timer % 12 == 0)//核心移动更加剧烈
+                    if (Timer % 10 == 0)//核心移动更加剧烈
                     {
                         ctx.CoreOffsetAngle += MathHelper.Pi + Main.rand.NextFloat(-0.9f, 0.9f);
                         ctx.CoreOffsetRadius = Main.rand.Next(10, 40);
@@ -132,7 +141,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         float f = (Timer % 12) / 12f;
                         ctx.SetRotationAdd(0.3f * f);//随机动的时候增加旋转
                     }
-                    ctx.CoreOffset_AngledTo(0.2f);
+                    ctx.CoreOffset_AngledTo(0.25f);
 
 
                     if (Timer < (int)(SpawnProj.RoarTime * 0.25f))
@@ -141,6 +150,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     else if (Timer == (int)(SpawnProj.RoarTime * 0.25f))
                     {
+                        ShadowBall.RoarSound(ctx.Npc.Center);
+
                         Main.instance.CameraModifiers.Add(new PunchCameraModifier(boss.NPC.Center, Main.rand.NextVector2Unit(), 5f, 10f, 60));
                     }
                     else

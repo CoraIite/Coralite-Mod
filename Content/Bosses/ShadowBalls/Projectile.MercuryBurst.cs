@@ -75,6 +75,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     {
                         state = 1;
                         timer = 0;
+                        ShadowBall.MurcuryLaserSound(Projectile.Center);
                     }
                     break;
                 case 1:

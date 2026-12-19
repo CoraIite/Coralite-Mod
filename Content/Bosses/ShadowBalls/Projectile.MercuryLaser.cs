@@ -361,6 +361,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
 
             }
+            else if (timer==0)
+            {
+                ShadowBall.MurcuryLaserSound(Projectile.Center);
+            }
             else if (timer < 8)
             {
                 LaserWidth += 50 / 8f;

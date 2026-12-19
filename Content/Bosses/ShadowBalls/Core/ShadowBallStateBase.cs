@@ -64,6 +64,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         CoronaRing,
         /// <summary>二阶段招式：星环</summary>
         StarCircles,
+        /// <summary>二阶段招式：天堂陨落</summary>
+        HeavenFalling,
         /// <summary>二阶段招式：水银破碎</summary>
         MercuryBroken,
         /// <summary>二阶段招式：移动</summary>

@@ -1,5 +1,6 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
 using Coralite.Content.Particles;
+using Coralite.Core;
 using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
@@ -28,6 +29,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             foreach (var proj in Main.ActiveProjectiles)
                 if (proj.ModProjectile is IShadowBallProj sbp)
                     sbp.StopAttack();
+
+            ShadowBall.MurcuryLaserSound(ctx.Npc.Center);
+            Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: -0.1f, volume: 0.35f);
         }
 
         public override void OnExit(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)

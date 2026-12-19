@@ -86,6 +86,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// </summary>
         public bool Phase1Mercury => Hot[BossSlots.H] > 1;
 
+        /// <summary>
+        /// 为0且符合要求时直接使用红移或蓝移
+        /// </summary>
+        public int P1ShiftCoolDown;
+
         public ShadowBallContext(ShadowBall boss) : base(boss.NPC, boss)
         {
             Boss = boss;
@@ -329,9 +334,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
                 Phase1EarlyPicker.Add(ShadowBallStates.RollingLaser, 1f);
                 Phase1EarlyPicker.Add(ShadowBallStates.Gravity, 1f);
                 Phase1EarlyPicker.Add(ShadowBallStates.ShadowSpike, 1f);
-
-                Phase1EarlyPicker.Add(ShadowBallStates.RedShift, 0.1f);
-                Phase1EarlyPicker.Add(ShadowBallStates.BlueShift, 0.1f);
             }
 
             ShadowBallStates state = Phase1EarlyPicker.Get();
@@ -339,10 +341,16 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             //Main.NewText(Phase1EarlyPicker.elements.Count);
 
             float distance = Vector2.Distance(Npc.Center, Target.Center);
-            if (distance < 16 * 15 && Phase1EarlyPicker.elements.Find(item => item.Item1 == ShadowBallStates.RedShift) != null)//
-                state = ShadowBallStates.RedShift;
-            else if (distance > 16 * 50 && Phase1EarlyPicker.elements.Find(item => item.Item1 == ShadowBallStates.BlueShift) != null)
-                state = ShadowBallStates.BlueShift;
+            if (distance < 16 * 15 && P1ShiftCoolDown == 0)//
+            {
+                P1ShiftCoolDown = 3;
+                return ShadowBallStates.RedShift;
+            }
+            else if (distance > 16 * 50 && P1ShiftCoolDown == 0)
+            {
+                P1ShiftCoolDown = 3;
+                return ShadowBallStates.RedShift;
+            }
 
             Phase1EarlyPicker.elements.RemoveAll(i => i.Item1 == state);
             Phase1EarlyPicker.needsRefresh = true;
@@ -371,18 +379,21 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
                 Phase1LastPicker.Add(ShadowBallStates.Gravity, 1f);
                 Phase1LastPicker.Add(ShadowBallStates.ShadowSpike, 1f);
                 Phase1LastPicker.Add(ShadowBallStates.GammaRayBurst, 1.5f);
-
-                Phase1LastPicker.Add(ShadowBallStates.RedShift, 0.1f);
-                Phase1LastPicker.Add(ShadowBallStates.BlueShift, 0.1f);
             }
 
             ShadowBallStates state = Phase1LastPicker.Get();
 
             float distance = Vector2.Distance(Npc.Center, Target.Center);
-            if (distance < 16 * 15 && Phase1LastPicker.elements.Find(item => item.Item1 == ShadowBallStates.RedShift) != null)//
-                state = ShadowBallStates.RedShift;
-            else if (distance > 16 * 50 && Phase1LastPicker.elements.Find(item => item.Item1 == ShadowBallStates.BlueShift) != null)
-                state = ShadowBallStates.BlueShift;
+            if (distance < 16 * 15 && P1ShiftCoolDown==0)//
+            {
+                P1ShiftCoolDown = 3;
+                return ShadowBallStates.RedShift;
+            }
+            else if (distance > 16 * 50 && P1ShiftCoolDown == 0)
+            {
+                P1ShiftCoolDown = 3;
+                return ShadowBallStates.RedShift;
+            }
 
             Phase1LastPicker.elements.RemoveAll(i => i.Item1 == state);
             Phase1LastPicker.needsRefresh = true;
@@ -409,6 +420,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
                 Phase2Picker.Add(ShadowBallStates.CoronaRing, 1f);
                 Phase2Picker.Add(ShadowBallStates.StarCircles, 1f);
                 Phase2Picker.Add(ShadowBallStates.MercuryBroken, 1f);
+                Phase2Picker.Add(ShadowBallStates.HeavenFalling, 1f);
             }
             ShadowBallStates state = Phase2Picker.Get();
             Phase2Picker.elements.RemoveAll(i => i.Item1 == state);

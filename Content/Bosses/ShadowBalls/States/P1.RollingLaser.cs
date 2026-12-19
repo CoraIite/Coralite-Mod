@@ -93,6 +93,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     else if (tempTimer == preTime)
                     {
+                        ShadowBall.SmallLaserSound(ctx.Npc.Center);
+
                         ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles,false);
                     }
                     else
@@ -115,7 +117,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.CoreOffset_AngledTo(0.15f);
                         ctx.SetVelocitySlowDown(0.9f);
                     }
-
                     break;
                 case Beat.Over:
                     {

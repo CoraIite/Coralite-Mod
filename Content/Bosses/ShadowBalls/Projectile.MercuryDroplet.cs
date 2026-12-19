@@ -122,6 +122,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     }
                     else if (Timer == FlyTime + slowTime + Projectile.ai[2])
                     {
+                        ShadowBall.MurcuryLaserSound(Projectile.Center);
+
                         R = Projectile.NewProjectileFromThis<MercuryLaser_4Proj>(Projectile.Center, Vector2.Zero, Projectile.damage, 0, Projectile.whoAmI, 80, 0);
                     }
                     else if (Timer < FlyTime + slowTime + Projectile.ai[2] + 30)

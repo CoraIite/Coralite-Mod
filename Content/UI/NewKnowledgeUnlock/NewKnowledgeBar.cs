@@ -101,7 +101,7 @@ namespace Coralite.Content.UI.NewKnowledgeUnlock
                         if (Timer == 1)
                         {
                             Helper.PlayPitched(AssetDirectory.Sounds.CoraliteNote + "BubblesLot", 0.8f, 0, maxInstances: 1);
-                            soundSlot = Helper.PlayPitched(AssetDirectory.Sounds.CoraliteNote + "BubblesFew", 0.8f, 0, soundAdjust: (st) => st.IsLooped = true, maxInstances: 1);
+                            soundSlot = Helper.PlayPitched(AssetDirectory.Sounds.CoraliteNote + "BubblesFew", 0.8f, 0, soundAdjust: (st) => st with { IsLooped = true }, maxInstances: 1);
                         }
                         if (Timer > StartTime + ContiuneTime)
                         {

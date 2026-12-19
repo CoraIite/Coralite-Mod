@@ -581,6 +581,8 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
                     spriteBatch.End();
                     spriteBatch.Begin(default, BlendState.Additive, default, default, default, default, Main.GameViewMatrix.TransformationMatrix);
+
+                    Main.graphics.GraphicsDevice.BlendState = BlendState.AlphaBlend;
                 }, 0.1f, 0.35f, 0f);
 
             //绘制主体光束

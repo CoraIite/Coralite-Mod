@@ -33,6 +33,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             get => ShadowBall.GetMaxSmallBall() * 2 + 18;
         }
+
         public static int RoarTime = 80;
 
 
@@ -61,6 +62,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 default:
                 case 0://裂隙出现
                     {
+                        if (Timer==1)
+                        {
+                            ShadowBall.SplitSound(Projectile.Center);
+                        }
                         if (Timer < SplitExpandTime / 2)
                         {
                             SpawnParticle(Vector2.Lerp(split.SplitPos[0], split.SplitPos[^1], Timer / (SplitExpandTime / 2)), Helper.NextVec2Dir(1, 2));
