@@ -363,7 +363,8 @@ namespace Coralite.Content.Evevts.ShadowCastle
             Projectile owner = HomeProj;
             if (owner == null) return;
 
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = StarTrailWidth,
                 ColorFunction = StarTrailColor,
@@ -471,7 +472,8 @@ namespace Coralite.Content.Evevts.ShadowCastle
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly);
             effect.Parameters["uTextImage"].SetValue(ModContent.Request<Texture2D>(AssetDirectory.ShadowCastleEvents + "Trail").Value);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

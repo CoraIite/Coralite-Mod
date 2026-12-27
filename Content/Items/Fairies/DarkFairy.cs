@@ -250,7 +250,7 @@ namespace Coralite.Content.Items.Fairies
                 int width = (int)(Projectile.width * Scale);
                 Projectile.Resize(width, width);
 
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 Color black = Color.Black;

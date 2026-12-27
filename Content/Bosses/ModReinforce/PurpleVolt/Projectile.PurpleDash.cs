@@ -84,7 +84,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
                         SpawnDusts();
                         Projectile.Center = owner.Center;
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                             UpdateThunder();
 
                         ThunderWidth = 30;
@@ -107,7 +107,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
                     {
                         //SpawnDusts();
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             float factor = Timer / DelayTime;
                             float sinFactor = MathF.Sin(factor * MathHelper.Pi);
@@ -145,7 +145,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             Projectile.Resize(110, 110);
             Projectile.InitOldPosCache((int)PointDistance);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 const int trailCount = 4;
                 thunderTrails = new ThunderTrail[trailCount];

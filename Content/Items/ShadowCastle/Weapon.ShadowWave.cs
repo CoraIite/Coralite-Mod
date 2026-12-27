@@ -15,7 +15,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
-    public class ShadowWave : ModItem,IConsultableItem
+    public class ShadowWave : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
@@ -73,7 +73,7 @@ namespace Coralite.Content.Items.ShadowCastle
             if (ShootCount < 1)//没弹药了重新装填
             {
                 SoundEngine.PlaySound(CoraliteSoundID.AmmoBox_Item149, player.Center);
-                Projectile.NewProjectile(new EntitySource_ItemUse(player, Item), position, Vector2.Zero, ModContent.ProjectileType<ShadowWaveReLoad>(), damage, knockback, player.whoAmI,ai2:1);
+                Projectile.NewProjectile(new EntitySource_ItemUse(player, Item), position, Vector2.Zero, ModContent.ProjectileType<ShadowWaveReLoad>(), damage, knockback, player.whoAmI, ai2: 1);
 
                 //CombatText.NewText(new Rectangle((int)player.Center.X, (int)player.Center.Y, 1, 1), Color.White, "弹夹是空的！");
                 return false;
@@ -158,7 +158,7 @@ namespace Coralite.Content.Items.ShadowCastle
                     {
                         if (Timer < 24)
                         {
-                            Projectile.rotation += MathHelper.TwoPi / (24/2);
+                            Projectile.rotation += MathHelper.TwoPi / (24 / 2);
                         }
                         else
                         {

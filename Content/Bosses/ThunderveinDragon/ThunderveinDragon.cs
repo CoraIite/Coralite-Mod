@@ -1,6 +1,5 @@
 ﻿using Coralite.Content.Bosses.ThunderveinDragon.Core;
 using Coralite.Content.Items.Thunder;
-using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
@@ -9,13 +8,10 @@ using InnoVault.PRT;
 using InnoVault.StateMachines;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using Terraria;
-using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent.ItemDropRules;
-using Terraria.Graphics.CameraModifiers;
 using Terraria.Graphics.Effects;
 using Terraria.ID;
 
@@ -367,7 +363,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 if (!VaultUtils.isClient)
                     AiContext.Phase = 1;
 
-                if (!VaultUtils.isServer && !SkyManager.Instance["ThunderveinSky"].IsActive())//如果这个天空没激活
+                if (Helper.NotServer && !SkyManager.Instance["ThunderveinSky"].IsActive())//如果这个天空没激活
                 {
                     SkyManager.Instance.Activate("ThunderveinSky");
                 }
@@ -588,7 +584,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
         {
             oldSpriteDirection = NPC.spriteDirection;
 
-            if (!VaultUtils.isServer && CurrentSurrounding && Main.rand.NextBool(3))
+            if (Helper.NotServer && CurrentSurrounding && Main.rand.NextBool(3))
             {
                 Vector2 offset = Main.rand.NextVector2Circular(100 * NPC.scale, 70 * NPC.scale);
                 ElectricParticle_Follow.Spawn(NPC.Center, offset, () => NPC.Center, Main.rand.NextFloat(0.75f, 1f));
@@ -653,7 +649,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public static void SetBackgroundLight(float light, int fadeTime, int exchangeTime = 5)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -666,7 +662,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public static void UpdateSky()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -679,7 +675,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public void InitOldFrame()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -690,7 +686,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public void InitOldDirection()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -701,7 +697,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public void UpdateOldFrame()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -712,7 +708,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public void UpdateOldDirection()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -723,7 +719,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public void ResetAllOldCaches()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -735,7 +731,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public void UpdateAllOldCaches()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

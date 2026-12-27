@@ -1,5 +1,4 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
-using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
@@ -42,7 +41,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         Vector2 targetCenter = owner.NPC.Center
                             + (owner.NPC.rotation.ToRotationVector2() * 90f);
                         ctx.Npc.Center = Vector2.Lerp(ctx.Npc.Center, targetCenter, lerpAmount);
-                        ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp((ctx.Npc.Center-owner.NPC.Center).ToRotation(),0.1f);
+                        ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp((ctx.Npc.Center - owner.NPC.Center).ToRotation(), 0.1f);
                         ctx.LockDistanceLerpTo(20, 0.2f);
 
                         ctx.Ball.zDepth = Helper.Lerp(ctx.Ball.zDepth, 1, 0.1f);
@@ -75,7 +74,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         // 第3~27帧依次生成月相0~8
                         int eclipseType = (Timer / SpawnTime) - 1;
                         ctx.Npc.NewProjectileDirectInAI_Server<EclipseMoon>(ctx.Npc.Center, ctx.Npc.velocity,
-                            Helper.GetProjDamage(50, 60, 80), 0, owner.NPC.target, ai0: eclipseType, ai2: (speed-4) * 3 / 2);
+                            Helper.GetProjDamage(50, 60, 80), 0, owner.NPC.target, ai0: eclipseType, ai2: (speed - 4) * 3 / 2);
                     }
 
                     ctx.Ball.LockDistance = 20 + 40 * Helper.SinEase(Timer / (float)(SpawnCount * SpawnTime));
@@ -88,7 +87,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     break;
                 case Beat.SlowDown:
-                    ctx.Ball.lockRotation += 0.4f*Helper.SinEase(Timer / 40f);
+                    ctx.Ball.lockRotation += 0.4f * Helper.SinEase(Timer / 40f);
                     ctx.CommonLockDistance(Timer);
                     ctx.Npc.velocity *= 0.9f;
                     if (Timer >= 40)

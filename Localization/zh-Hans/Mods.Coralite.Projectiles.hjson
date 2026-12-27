@@ -798,16 +798,19 @@ MercuryLaser_4Proj.DisplayName: 水银流线
 MercuryLaserWithAim.DisplayName: 水银流线
 MercuryRingLaser.DisplayName: 水银环
 StarCrownP2.DisplayName: 群星王冠
-// AnimaMundiProj.DisplayName: Anima Mundi Proj
-// AnimaMundiSplit.DisplayName: Anima Mundi Split
-// BlackMagicHeldProj.DisplayName: Black Magic Held Proj
-// RubyBullet.DisplayName: Ruby Bullet
-// ShadowShieldGuard.DisplayName: Shadow Shield Guard
-// ShadowShieldProj.DisplayName: Shadow Shield Proj
-// ShadowShieldSpit.DisplayName: Shadow Shield Spit
-// RubyShape.DisplayName: Ruby Shape
+AnimaMundiProj.DisplayName: 泰拉世界灵魂
+AnimaMundiSplit.DisplayName: 影子裂隙
+BlackMagicHeldProj.DisplayName: 黑蔷薇
+RubyBullet.DisplayName: 红宝石弹
+ShadowShieldGuard.DisplayName: 绝影盾
+ShadowShieldProj.DisplayName: 绝影盾
+ShadowShieldSpit.DisplayName: 绝影裂隙
+RubyShape.DisplayName: 红宝石碎片
 // Forena.DisplayName: Forena
-// NeutrinoProj.DisplayName: Neutrino Proj
-// NeutrinoWave.DisplayName: Neutrino Wave
-// ShadowSwordfishProj.DisplayName: Shadow Swordfish Proj
-// GravitySoundPlayer.DisplayName: Gravity Sound Player
+NeutrinoProj.DisplayName: 中子球
+NeutrinoWave.DisplayName: 中子波
+ShadowSwordfishProj.DisplayName: 剑影鱼
+GravitySoundPlayer.DisplayName: Gravity Sound Player
+TwistSpiranthesEXProj.DisplayName: 绶梦螺旋
+TwistSpiranthesGuard.DisplayName: 绶梦
+TwistSpiranthesProj.DisplayName: 绶梦

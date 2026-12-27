@@ -1,5 +1,3 @@
-using Coralite.Helpers;
-
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core
 {
     /// <summary>

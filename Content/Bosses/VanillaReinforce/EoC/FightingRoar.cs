@@ -23,7 +23,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
 
         public override void SetDefaults()
         {
-            Projectile.width =  Projectile.height = 16;
+            Projectile.width = Projectile.height = 16;
             Projectile.scale = 1f;
             Projectile.timeLeft = 90;
             Projectile.alpha = 0;
@@ -36,7 +36,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
         public override bool PreDraw(ref Color lightColor)
         {
             CoraliteSystem.InitBars();
-            List<ColoredVertex> Vertex= CoraliteSystem.Vertexes;
+            List<ColoredVertex> Vertex = CoraliteSystem.Vertexes;
 
             int Max = 40;
             for (int a = 0; a < 4; a++)
@@ -58,7 +58,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.AnisotropicClamp,
                 DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
             Main.graphics.GraphicsDevice.Textures[0] = TextureAssets.Projectile[Projectile.type].Value;
-            
+
             if (Vertex.Count >= 3)
             {
                 Main.graphics.GraphicsDevice.DrawUserPrimitives(PrimitiveType.TriangleStrip, Vertex.ToArray(), 0, Vertex.Count - 2);
@@ -72,7 +72,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
 
         public override void AI()
         {
-            if (Projectile.localAI[0]==0)
+            if (Projectile.localAI[0] == 0)
             {
                 Projectile.rotation = Main.rand.NextFloat(MathHelper.TwoPi);
                 Projectile.velocity *= 0f;

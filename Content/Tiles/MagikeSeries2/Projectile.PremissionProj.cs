@@ -4,7 +4,6 @@ using Coralite.Content.NPCs.Crystalline;
 using Coralite.Content.Particles;
 using Coralite.Content.WorldGeneration.WorldValues;
 using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.SmoothFunctions;
 using Coralite.Core.Systems.KeySystem;
 using Coralite.Core.Systems.MagikeSystem;

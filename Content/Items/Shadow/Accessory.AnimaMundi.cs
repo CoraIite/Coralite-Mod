@@ -67,7 +67,7 @@ namespace Coralite.Content.Items.Shadow
             if (player.TryGetModPlayer(out CoralitePlayer cp))
             {
                 cp.AddDash(this);
-                if (player.ownedProjectileCounts[ModContent.ProjectileType<AnimaMundiProj>()]>0)
+                if (player.ownedProjectileCounts[ModContent.ProjectileType<AnimaMundiProj>()] > 0)
                 {
                     cp.AddEffect(nameof(AnimaMundi));
                     cp.AddEffect(MiscPlayerEffects.NoTileCollide);
@@ -98,7 +98,7 @@ namespace Coralite.Content.Items.Shadow
 
         public override void AI()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (split == null)
                 {
@@ -118,7 +118,7 @@ namespace Coralite.Content.Items.Shadow
                 }
                 else if (Timer < 16 + SplitTime + 16)
                 {
-                    split.SplitWidthFactor =1- (Timer - 16 - SplitTime) / 16;
+                    split.SplitWidthFactor = 1 - (Timer - 16 - SplitTime) / 16;
                 }
                 else
                     Projectile.Kill();
@@ -159,7 +159,7 @@ namespace Coralite.Content.Items.Shadow
         public override void SetDefaults()
         {
             Projectile.tileCollide = true;
-            Projectile.width  = 32;
+            Projectile.width = 32;
             Projectile.height = 16 * 3;
             Projectile.friendly = true;
             Projectile.penetrate = -1;
@@ -169,7 +169,7 @@ namespace Coralite.Content.Items.Shadow
 
         public override void AI()
         {
-            if (!VaultUtils.isServer && trailStyle == null)
+            if (Helper.NotServer && trailStyle == null)
             {
                 trailStyle ??= new StrokeStyle
                 {
@@ -185,9 +185,9 @@ namespace Coralite.Content.Items.Shadow
             {
                 TrailWidth = Helper.X2Ease(Timer / 20f) * 48;
             }
-            else if (Timer>160)
+            else if (Timer > 160)
             {
-                TrailWidth = (180-Timer) / 20f* 48;
+                TrailWidth = (180 - Timer) / 20f * 48;
             }
 
             Projectile.ShimmerReflect();
@@ -222,7 +222,7 @@ namespace Coralite.Content.Items.Shadow
             {
                 if (Projectile.velocity.Y > -8)
                     Projectile.velocity.Y -= 0.75f;
-                if (Projectile.velocity.Y>0)
+                if (Projectile.velocity.Y > 0)
                     Projectile.velocity.Y -= 0.5f;
             }
             else if (owner.controlDown)
@@ -235,7 +235,7 @@ namespace Coralite.Content.Items.Shadow
             else
                 Projectile.velocity.Y *= 0.85f;
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.UpdateOldPosCache();
                 if (Timer % 8 == 0)

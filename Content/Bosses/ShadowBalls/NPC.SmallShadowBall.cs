@@ -100,6 +100,25 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public override bool CheckActive()
             => OwnerIndex.GetNPCOwner<ShadowBall>(out _);
 
+        public override bool CheckDead()
+        {
+            if (StateMachine == null || CurrentStateId == (int)SmallShadowBallStates.OnKillAnmi)
+                return true;
+
+            NPC.dontTakeDamage = true;
+            NPC.life = 1;
+
+            if (!VaultUtils.isClient)
+            {
+                StateMachine.ChangeState((int)SmallShadowBallStates.OnKillAnmi);
+                AiContext.NetUpdate();
+
+                NPC.netUpdate = true;
+            }
+
+            return false;
+        }
+
         public override void HitEffect(NPC.HitInfo hit)
         {
             ShadowBall.ShadowHitSound(NPC.Center);
@@ -107,21 +126,6 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void OnKill()
         {
-            for (int i = 0; i < 12; i++)
-            {
-                float r = Main.rand.NextFloat(MathHelper.TwoPi);
-
-                int type = Main.rand.NextFromList(0, 1, 2, 2);
-                type = type switch
-                {
-                    0 => PRTLoader.GetParticleID<SmallBlackBall>(),
-                    1 => PRTLoader.GetParticleID<MiddleBlackBall>(),
-                    _ => PRTLoader.GetParticleID<BigBlackBall>(),
-                };
-
-                PRTLoader.NewParticle(NPC.Center + r.ToRotationVector2() * Main.rand.NextFloat(0, 10), (r + Main.rand.NextFloat(-0.6f, 0.6f)).ToRotationVector2() * Main.rand.NextFloat(1f, 7f), type, Color.White, Scale: 1);
-            }
-
             if (OwnerIndex.GetNPCOwner<ShadowBall>(out NPC bigBall))
                 (bigBall.ModNPC as ShadowBall).CheckP1Dizziness();
         }
@@ -148,7 +152,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
 
         #region AI
-        
+
         public override void AI()
         {
             EnsureStateMachine();
@@ -224,7 +228,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public void ServerSetGravityBeat(int beat)
         {
-            if (VaultUtils.isClient || beat !=1)
+            if (VaultUtils.isClient || beat != 1)
                 return;
 
             EnsureStateMachine();
@@ -299,7 +303,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// 三维环绕：二维单位向量先绕 X 轴倾斜、再绕 Z 轴随本体旋转，最后透视投影回二维；
         /// 顺带把自身绘制深度朝目标深度插值（差得越远收得越快）。待机与旋转激光共用。<br/>
         /// </summary>
-        public Vector2 Rotate3D(float percent, float radius, float baseRot, float zyRot, float xyRot,float lerpPercent)
+        public Vector2 Rotate3D(float percent, float radius, float baseRot, float zyRot, float xyRot, float lerpPercent)
         {
             float rot = baseRot + (percent * MathHelper.TwoPi);
 
@@ -323,13 +327,13 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// <summary>预警线粒子</summary>
         public void SpawnAimLine(float targetLength, int spawnTime, int contiunedTime)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             var p = PRTLoader.NewParticle<BeamShotParticle>(NPC.Center, Vector2.Zero, Coralite.ShadowPurple);
 
             p.bottomWidth = NPC.width / 3;
-            p.StartTopWidth = NPC.width *2;
+            p.StartTopWidth = NPC.width * 2;
             p.targetLength = targetLength;
             p.followNPCIndex = NPC.whoAmI;
             p.followEntityRot = true;
@@ -433,11 +437,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             spriteBatch.Draw(ballTex, pos, frameBox, lightC, Main.GlobalTimeWrappedHourly * 2f + NPC.whoAmI * MathHelper.TwoPi / 6, frameBox.Size() / 2, scale, 0, 0);
 
             //绘制特效能量圈
-            if (effectAlpha>0)
+            if (effectAlpha > 0)
             {
                 frameBox = ballTex.Frame(maxFrameX, MaxFrameY, 1, EffectFrame);
 
-                spriteBatch.Draw(ballTex, pos, frameBox, Color.White with { A=(byte)(255*effectAlpha)}, Main.GlobalTimeWrappedHourly * 2f + NPC.whoAmI * MathHelper.TwoPi / 6, frameBox.Size() / 2, scale, 0, 0);
+                spriteBatch.Draw(ballTex, pos, frameBox, Color.White with { A = (byte)(255 * effectAlpha) }, Main.GlobalTimeWrappedHourly * 2f + NPC.whoAmI * MathHelper.TwoPi / 6, frameBox.Size() / 2, scale, 0, 0);
             }
 
             if (DrawTopLayer)

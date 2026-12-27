@@ -33,14 +33,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         GammaRayBurst,
     }
 
-    /// <summary>
-    /// 小影子球状态基类。与本体的 <see cref="ShadowBallStateBase"/> 同形状，只是挂在自己的上下文上：<br/>
-    /// · <see cref="SharedUpdate"/>：两端同跑——写位置 / 朝向 / 表现，推进确定性子拍。<br/>
-    /// · <see cref="AuthorityUpdate"/>：仅权威端——弹幕生成与转移，本类把超时兜底垫在它前面。<br/>
-    /// · <see cref="Timer"/> 在 <see cref="OnUpdate"/> 开头自增，招式体第一帧读到 1（与基座同约定；
-    ///   旧包壳态是"跑完招式体再 <c>Timer++</c>"，所以旧招式体第一帧读到的是 0 —— 搬过来的 <c>Timer == 0</c> 型拍点都改成了 1）。<br/>
-    /// · 收招一律 <see cref="EndAttack"/>（回待机）；招式体内不得出现 <c>ChangeState</c>。
-    /// </summary>
     public abstract class SmallShadowBallStateBase : VaultState<SmallShadowBallContext>
     {
         /// <summary>一次性演出拍的追帧宽限，口径与基座 <c>CoraliteBossState.CueCatchUpGrace</c> 一致。</summary>
@@ -54,7 +46,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public int BeatIndex { get; set; }
 
         /// <summary>超时兜底帧数。</summary>
-        protected virtual int TimeoutFrames => 60*15;
+        protected virtual int TimeoutFrames => 60 * 15;
 
         public int SmallLaserDamage()
             => Helper.GetProjDamage(90, 100, 120);

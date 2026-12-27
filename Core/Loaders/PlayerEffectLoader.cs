@@ -31,7 +31,7 @@ namespace Coralite.Core.Loaders
                     if (!string.IsNullOrEmpty(playerEffectAttribute.OverrideEffectName))
                         name = playerEffectAttribute.OverrideEffectName;
 
-                    effects.Add(name, EffectCount); 
+                    effects.Add(name, EffectCount);
                     EffectCount++;
                 }
 

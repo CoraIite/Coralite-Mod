@@ -26,7 +26,7 @@ namespace Coralite.Content.Items.FlyingShields
             Item.shoot = ModContent.ProjectileType<FishronguardProj>();
             Item.knockBack = 4.5f;
             Item.shootSpeed = 28;
-            Item.damage = 60;
+            Item.damage = 57;
         }
 
         public override void AddRecipes()
@@ -181,7 +181,7 @@ namespace Coralite.Content.Items.FlyingShields
 
                 if (Timer == aimTime)
                 {
-                    Projectile.velocity = (dashTarget.Center - Projectile.Center).SafeNormalize(Vector2.UnitX) * shootSpeed ;
+                    Projectile.velocity = (dashTarget.Center - Projectile.Center).SafeNormalize(Vector2.UnitX) * shootSpeed;
                     Projectile.netUpdate = true;
                     Projectile.AttachToTarget(dashTarget);
                 }
@@ -273,7 +273,7 @@ namespace Coralite.Content.Items.FlyingShields
 
         public override void OnShootDusts()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (firstShoot)

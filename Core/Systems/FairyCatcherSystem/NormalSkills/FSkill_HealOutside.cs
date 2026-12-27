@@ -63,7 +63,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.NormalSkills
                     var i = (proj.ModProjectile as BaseFairyProjectile).FairyItem;
                     i.HealFairy(percent, fairyProj.Projectile.damage);
 
-                    if (!VaultUtils.isServer)
+                    if (Helper.NotServer)
                         for (int j = 0; j < 4; j++)
                         {
                             var particle = PRTLoader.NewParticle<HealParticle>(Main.rand.NextVector2FromRectangle(proj.getRect())

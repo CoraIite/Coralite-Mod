@@ -42,10 +42,10 @@ namespace Coralite.Core.Network
         /// <returns>新 NPC 的 whoAmI；客户端请求时返回 -1。</returns>
         public static int SpawnNPC(IEntitySource source, int x, int y, int type, int start = 0, float ai0 = 0f, float ai1 = 0f, int target = 255)
         {
-            if (VaultUtils.isSinglePlayer || VaultUtils.isServer)
+            if (VaultUtils.isSinglePlayer || Helper.IsServer)
             {
                 int index = NPC.NewNPC(source, x, y, type, start, ai0, ai1, target);
-                if (VaultUtils.isServer && index >= 0 && index < Main.maxNPCs)
+                if (Helper.IsServer && index >= 0 && index < Main.maxNPCs)
                     NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, index);
 
                 return index;
@@ -78,7 +78,7 @@ namespace Coralite.Core.Network
             if (whoAmI < 0 || whoAmI >= Main.maxNPCs)
                 return;
 
-            if (VaultUtils.isSinglePlayer || VaultUtils.isServer)
+            if (VaultUtils.isSinglePlayer || Helper.IsServer)
             {
                 NPC npc = Main.npc[whoAmI];
                 if (!npc.active)
@@ -86,7 +86,7 @@ namespace Coralite.Core.Network
 
                 npc.life = 0;
                 npc.checkDead();
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, whoAmI);
 
                 return;
@@ -118,7 +118,7 @@ namespace Coralite.Core.Network
 
         internal static void ServerHandleSpawnRequest(BinaryReader reader, int fromWho)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             EnsureWhitelistInitialized();
@@ -159,7 +159,7 @@ namespace Coralite.Core.Network
 
         internal static void ServerHandleKillRequest(BinaryReader reader, int fromWho)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             EnsureWhitelistInitialized();

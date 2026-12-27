@@ -171,7 +171,7 @@ namespace Coralite.Content.Items.Misc_Summon
                 for (int i = 0; i < 2; i++)
                 {
                     Dust fire = Dust.NewDustPerfect(Projectile.Center + tail + Main.rand.NextVector2Circular(8f, 8f),
-                        DustID.Torch, -Projectile.velocity * Main.rand.NextFloat(0.3f, 0.6f) + new Vector2(-Projectile.spriteDirection * Main.rand.NextFloat(1, 2),0), Scale: Main.rand.NextFloat(1.1f, 1.5f));
+                        DustID.Torch, -Projectile.velocity * Main.rand.NextFloat(0.3f, 0.6f) + new Vector2(-Projectile.spriteDirection * Main.rand.NextFloat(1, 2), 0), Scale: Main.rand.NextFloat(1.1f, 1.5f));
                     fire.noGravity = true;
                 }
             }

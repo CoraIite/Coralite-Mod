@@ -271,7 +271,7 @@ namespace Coralite.Content.NPCs.Town
 
         public override void OnGoToStatue(bool toKingStatue)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 ModPacket packet = Mod.GetPacket();
                 packet.Write((byte)CoraliteNetWorkEnum.TownNPCStatueTeleport);

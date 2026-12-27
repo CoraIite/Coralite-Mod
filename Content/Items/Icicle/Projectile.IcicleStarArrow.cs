@@ -1,7 +1,6 @@
 using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Configs;
-using Coralite.Core.Loaders;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.Vectors;
@@ -37,7 +36,7 @@ namespace Coralite.Content.Items.Icicle
 
         public override void AI()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (!span)
@@ -50,7 +49,8 @@ namespace Coralite.Content.Items.Icicle
 
             Projectile.oldPos[15] = Projectile.Center + Projectile.velocity;
 
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = TrailWidth,
                 ColorFunction = TrailColor,
@@ -103,7 +103,8 @@ namespace Coralite.Content.Items.Icicle
             if (trailStyle == null)
                 return;
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World)
+            {
                 Blend = BlendState.AlphaBlend,
             });
         }

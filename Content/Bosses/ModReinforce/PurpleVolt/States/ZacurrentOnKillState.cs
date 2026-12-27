@@ -34,7 +34,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.velocity = new Vector2(0, -2f);
             boss.shadowAlpha = Math.Clamp(ctx.Timer / 60f, 0, 1);
 
-            if (ctx.Timer % 4 == 0 && !VaultUtils.isServer)
+            if (ctx.Timer % 4 == 0 && Helper.NotServer)
             {
                 float speed = Main.rand.NextFloat(45f, 60f);
                 Vector2 dir = Helper.NextVec2Dir();

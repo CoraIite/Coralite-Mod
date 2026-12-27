@@ -60,7 +60,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             NPC npc = ctx.Npc;
             Vector2 pos = boss.GetMousePos();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 // 嘴前的汇聚尘：散布半径随蓄力收束，收完即出手
                 float edge = (240f
@@ -149,7 +149,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     GravitationBallDamage(), 0, npc.target, maxTime);
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_Electric_Item93, npc.Center);
             }

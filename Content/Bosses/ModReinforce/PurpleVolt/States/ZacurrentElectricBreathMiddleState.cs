@@ -1,5 +1,4 @@
 using Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core;
-using Coralite.Core;
 using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
@@ -69,7 +68,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     .RotatedBy(-npc.direction * MathHelper.PiOver2) * 28f;
                 ctx.NetUpdate();
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Helper.PlayPitched("Electric/LightningBeam", 0.4f, 0, npc.Center);
                 }
@@ -171,7 +170,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>蓄力期的雷弧：嘴前一条，外加 1/3 概率一条从远处窜回来的长雷。纯本地。</summary>
         private static void ChargeSparks(ZacurrentDragonContext ctx)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -211,7 +210,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.NetUpdate();
 
             Vector2 dir = ctx.Recorder.ToRotationVector2();
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, dir,
                     75, 25f, 20, ZacurrentDirector.ShakeFalloffDistance);

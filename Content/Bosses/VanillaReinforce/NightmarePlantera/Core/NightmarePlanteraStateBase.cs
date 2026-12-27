@@ -196,7 +196,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
             // 旧代码只在非服务端建它，专用服务器上一进三阶段就会空引用。贴图为 null 无所谓，服务端不绘制。
             boss.EnsureRotateTentacles();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 ((NightmareSky)SkyManager.Instance["NightmareSky"]).Timeleft = NightmarePlanteraDirector.SkyTimeleft;
                 boss.UpdateFrame_P3();

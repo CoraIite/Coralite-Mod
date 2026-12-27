@@ -1,9 +1,6 @@
 using Coralite.Content.Bosses.ShadowBalls;
-using Coralite.Content.CoraliteNotes;
-using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core;
 using Coralite.Core.Systems.FlyingShieldSystem;
-using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
 using Terraria;
@@ -122,7 +119,7 @@ namespace Coralite.Content.Items.Shadow
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (Timer<12)
+            if (Timer < 12)
             {
                 return false;
             }
@@ -134,7 +131,7 @@ namespace Coralite.Content.Items.Shadow
         public override void AI()
         {
             const int splitTime = 12;
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (split == null)
                 {

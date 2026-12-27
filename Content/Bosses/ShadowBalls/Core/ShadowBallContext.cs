@@ -38,8 +38,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>当前目标玩家</summary>
         public Player Target => Main.player[Npc.target];
 
-        public Vector2 GravityAnchor {
-          get=>  new Vector2(Hot[BossSlots.A], Hot[BossSlots.B]);
+        public Vector2 GravityAnchor
+        {
+            get => new Vector2(Hot[BossSlots.A], Hot[BossSlots.B]);
             set
             {
                 Hot[BossSlots.A] = value.X;
@@ -132,7 +133,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         }
 
         /// <summary>状态自管速度</summary>
-        public void SetVelocityLetItGo() 
+        public void SetVelocityLetItGo()
             => MoveMode = ShadowBallMoveMode.LetItGo;
 
         /// <summary>朝一点趋近：出死区插值加速、进死区衰减</summary>
@@ -156,7 +157,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         public void SetRotationAdd(float howManyAdd)
         {
             RotationMode = ShadowBallRotationMode.Add;
-            RotationTarget = Npc.rotation+howManyAdd;
+            RotationTarget = Npc.rotation + howManyAdd;
         }
 
         /// <summary>lerp角度</summary>
@@ -233,7 +234,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
             Npc.velocity = Vector2.Zero;
             FadeGravityMoveAnchorProj();
-            Boss.LayerAlpha =1;
+            Boss.LayerAlpha = 1;
             Boss.CommonShellBreath(2);
             Boss.CoreOffset = Vector2.Zero;
             Boss.LockDistancePercent = Helper.Lerp(Boss.LockDistancePercent, 1, 0.15f);
@@ -263,7 +264,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         #region 核心移动
 
-        public void CoreOffset_SmoothTo(Vector2 targetPos,float f)
+        public void CoreOffset_SmoothTo(Vector2 targetPos, float f)
         {
             Boss.CoreOffset = Vector2.SmoothStep(Boss.CoreOffset, targetPos, f);
         }
@@ -271,7 +272,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>
         /// 使用hotC记录角度，hotD记录长度，跟随NPC速度
         /// </summary>
-        public void CoreOffset_AngledToVel(float toVelF=0.2f,float coreF=0.15f)
+        public void CoreOffset_AngledToVel(float toVelF = 0.2f, float coreF = 0.15f)
         {
             CoreOffsetAngle = Npc.velocity.ToRotation();
             CoreOffsetRadius = Helper.Lerp(CoreOffsetRadius, Npc.velocity.Length(), 0.2f);
@@ -313,7 +314,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         #region 状态切换相关
 
         private static bool DebugMode = true;
-        private static ShadowBallStates DebugState=ShadowBallStates.ShadowSpike;
+        private static ShadowBallStates DebugState = ShadowBallStates.ShadowSpike;
 
         /// <summary>
         /// 一阶段前半段招式<br/>
@@ -384,7 +385,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             ShadowBallStates state = Phase1LastPicker.Get();
 
             float distance = Vector2.Distance(Npc.Center, Target.Center);
-            if (distance < 16 * 15 && P1ShiftCoolDown==0)//
+            if (distance < 16 * 15 && P1ShiftCoolDown == 0)//
             {
                 P1ShiftCoolDown = 3;
                 return ShadowBallStates.RedShift;
@@ -459,13 +460,13 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>预警线粒子</summary>
         public void SpawnAimLine(float targetLength, int spawnTime, int contiunedTime)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             var p = PRTLoader.NewParticle<BeamShotParticle>(Npc.Center, Vector2.Zero, Coralite.ShadowPurple);
 
             p.bottomWidth = Npc.width / 3;
-            p.StartTopWidth = Npc.width *2;
+            p.StartTopWidth = Npc.width * 2;
 
             p.targetLength = targetLength;
             p.followNPCIndex = Npc.whoAmI;
@@ -480,7 +481,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         public void SpawnMercuryDust(Vector2 pos, float rot, float scale = 1)
         {
-            Particle p = PRTLoader.NewParticle<MercuryBurstParticle>(pos,  Vector2.Zero, Scale: scale);
+            Particle p = PRTLoader.NewParticle<MercuryBurstParticle>(pos, Vector2.Zero, Scale: scale);
             p.Rotation = rot;
         }
 

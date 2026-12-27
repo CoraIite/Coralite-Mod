@@ -236,7 +236,7 @@ namespace Coralite.Core.Prefabs.Projectiles
             Bottom = Projectile.Center - (RotateVec2 * (Projectile.scale * Projectile.height / 2));//弹幕的底端和顶端计算，用于检测碰撞以及绘制
             Owner.itemRotation = _Rotation + (Owner.direction > 0 ? 0 : MathHelper.Pi);
             Owner.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, /*Owner.itemRotation*/(Owner.direction < 0 ? 0.2f : -0.2f));
-            if (!VaultUtils.isServer && (useShadowTrail || useSlashTrail))
+            if (Helper.NotServer && (useShadowTrail || useSlashTrail))
                 UpdateCaches();
         }
 
@@ -259,7 +259,7 @@ namespace Coralite.Core.Prefabs.Projectiles
             Slasher();
             Smoother.ReCalculate(maxTime - minTime);
 
-            if (!VaultUtils.isServer && (useShadowTrail || useSlashTrail))
+            if (Helper.NotServer && (useShadowTrail || useSlashTrail))
             {
                 oldRotate ??= new float[trailCount];
                 oldDistanceToOwner ??= new float[trailCount];
@@ -337,7 +337,7 @@ namespace Coralite.Core.Prefabs.Projectiles
 
         protected virtual void InitializeCaches()
         {
-            if (VaultUtils.isServer || oldRotate == null || oldDistanceToOwner == null || oldLength == null)
+            if (Helper.IsServer || oldRotate == null || oldDistanceToOwner == null || oldLength == null)
             {
                 return;
             }
@@ -351,7 +351,7 @@ namespace Coralite.Core.Prefabs.Projectiles
 
         protected virtual void UpdateCaches()
         {
-            if (VaultUtils.isServer || oldRotate == null || oldDistanceToOwner == null || oldLength == null)
+            if (Helper.IsServer || oldRotate == null || oldDistanceToOwner == null || oldLength == null)
             {
                 return;
             }
@@ -471,7 +471,7 @@ namespace Coralite.Core.Prefabs.Projectiles
                     init = false;
                 }
 
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                 {
                     Projectile.netUpdate = true;
                     netSendBasicValues = true;
@@ -636,7 +636,7 @@ namespace Coralite.Core.Prefabs.Projectiles
         protected virtual void GetCurrentTrailCount(out float count)
         {
             count = 0f;
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

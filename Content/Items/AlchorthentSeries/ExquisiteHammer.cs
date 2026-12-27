@@ -2514,7 +2514,7 @@ public class ExquisiteCircleProj : ModProjectile
 
     public override void AI()
     {
-        if (!VaultUtils.isServer)
+        if (Helper.NotServer)
         {
             if (circle == null || arrow == null)
                 InitLines();
@@ -2936,7 +2936,7 @@ public class ExquisiteBurst : Particle
 
     public static ExquisiteBurst Spawn(Vector2 pos, Vector2 vel, Scales texScale, int frameCounterMax, Func<Vector2> GetPos = null, Vector2? offset = null)
     {
-        if (VaultUtils.isServer)
+        if (Helper.IsServer)
         {
             return null;
         }

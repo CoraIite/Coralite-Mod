@@ -303,10 +303,11 @@ namespace Coralite.Content.Items.HyacinthSeries
             {
                 init = false;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.InitOldPosCache(trailCount);
-                    trailStyle ??= new StrokeStyle {
+                    trailStyle ??= new StrokeStyle
+                    {
                         Parameterization = StrokeParameterization.PointIndex,
                         WidthFunction = TrailWidth,
                         ColorFunction = TrailColor,
@@ -317,7 +318,7 @@ namespace Coralite.Content.Items.HyacinthSeries
 
         private void UpdateOldPos()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.UpdateOldPosCache();
 
@@ -376,11 +377,13 @@ namespace Coralite.Content.Items.HyacinthSeries
             effect.Parameters["uGradient"].SetValue(AloeGradient.Value);
             effect.Parameters["uDissolve"].SetValue(TurbulenceArrow.TurbulenceFlow.Value);
 
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.NonPremultiplied,
                 MatrixParameter = "transformMatrix",
             });
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });

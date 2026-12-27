@@ -38,7 +38,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.SetVelocitySlowDown(0.9f);
                     ctx.Boss.LockDistancePercent = Helper.Lerp(1, 1.5f, Helper.SinEase(Timer / (float)readyTime));
                     ctx.Boss.CommonShellBreath(2);
-                    
+
 
                     if (Timer == 1 || Timer == 20 || Timer == 40)//生成准备弹幕
                     {
@@ -90,7 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         }
                         else if (Timer == LockPreTime)
                         {
-                            ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled,false);
+                            ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled, false);
                             ctx.Boss.LayerAlpha = 0.7f;
                         }
                         else if (Timer < LockPreTime + 15)
@@ -155,8 +155,6 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
         protected override IVaultState<ShadowBallContext> AuthorityUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
-            const int EclipseEndFrames = 30;
-
             switch ((Beat)BeatIndex)
             {
                 case Beat.LunarAttack:
@@ -175,7 +173,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.NetUpdate();
                     }
 
-                    if (Timer >= EclipseEndFrames)
+                    if (Timer >= 15)
                         return EndAttack(ctx);
                     //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
 

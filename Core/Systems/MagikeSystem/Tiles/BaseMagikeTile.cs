@@ -66,7 +66,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Tiles
 
         public override void SetStaticDefaults()
         {
-            //if (!VaultUtils.isServer)
+            //if (Helper.NotServer)
             //    LoadAssets();
 
             Main.tileFrameImportant[Type] = true;

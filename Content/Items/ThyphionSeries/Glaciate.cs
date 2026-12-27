@@ -345,7 +345,7 @@ namespace Coralite.Content.Items.ThyphionSeries
 
         public override void AI()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 group ??= new PRTGroup();
 
             switch (State)

@@ -662,8 +662,9 @@ namespace Coralite.Content.Items.Nightmare
 
         public override void AI()
         {
-            if (!VaultUtils.isServer)
-                trailStyle ??= new StrokeStyle {
+            if (Helper.NotServer)
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = TrailStrokeWidth,
                     ColorFunction = ColorFunction,
@@ -677,7 +678,7 @@ namespace Coralite.Content.Items.Nightmare
                     Length = Owner.GetAdjustedItemScale(Item) * 165;
                 }
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     Projectile.InitOldPosCache(16);
 
                 init = false;
@@ -694,7 +695,7 @@ namespace Coralite.Content.Items.Nightmare
                             Projectile.Center = Owner.Center;
                             Vector2 targetCenter = Projectile.Center + (Projectile.velocity * Length * 2);
 
-                            if (!VaultUtils.isServer)
+                            if (Helper.NotServer)
                                 for (int i = 0; i < 16; i++)
                                     Projectile.oldPos[i] = Vector2.Lerp(Projectile.Center, targetCenter, i / 16f);
 
@@ -720,7 +721,7 @@ namespace Coralite.Content.Items.Nightmare
                                 Projectile.rotation.ToRotationVector2() * Main.rand.NextFloat(0.5f, 3f));
                             dust.noGravity = true;
 
-                            if (!VaultUtils.isServer)
+                            if (Helper.NotServer)
                             {
                                 if (Timer < 12)
                                 {
@@ -804,7 +805,8 @@ namespace Coralite.Content.Items.Nightmare
             effect.Parameters["gradientTexture"].SetValue(DreamShearsSlash.GradientTexture.Value);
             effect.Parameters["alpha"].SetValue(Alpha);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

@@ -341,7 +341,7 @@ namespace Coralite.Helpers
         /// <param name="topLeft"></param>
         public static void SpawnLozengeParticle_WithTopLeft(Point16 topLeft)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
             GetMagikeAlternateData(topLeft.X, topLeft.Y, out TileObjectData data, out _);
             Point16 size = data == null ? new Point16(1) : new Point16(data.Width, data.Height);

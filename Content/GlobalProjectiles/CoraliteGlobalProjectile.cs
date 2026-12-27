@@ -9,7 +9,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.GlobalProjectiles
 {
-    public partial class CoraliteGlobalProjectile:GlobalProjectile
+    public partial class CoraliteGlobalProjectile : GlobalProjectile
     {
         public bool IsAttached = false;
         public bool isBossProjectile;

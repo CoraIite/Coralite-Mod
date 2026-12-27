@@ -82,7 +82,7 @@ namespace Coralite.Content.Items.DessertSeries
 
         public override bool? CanDamage()
         {
-            if (State!=2)
+            if (State != 2)
             {
                 return false;
             }
@@ -142,7 +142,7 @@ namespace Coralite.Content.Items.DessertSeries
                         if (Timer > 30)
                         {
                             Projectile.velocity.X *= 0.99f;
-                            if (Projectile.velocity.Y <10)
+                            if (Projectile.velocity.Y < 10)
                             {
                                 Projectile.velocity.Y += 0.3f;
                             }
@@ -151,7 +151,7 @@ namespace Coralite.Content.Items.DessertSeries
                         Projectile.rotation += (Projectile.velocity.Length() / 70f) * MathF.Sign(Projectile.velocity.X);
 
                         if (Main.rand.NextBool())
-                        Projectile.SpawnTrailDust(Main.rand.NextFromList( DustID.YellowTorch,DustID.YellowStarDust), Main.rand.NextFloat(0.2f, 0.4f), Scale: Main.rand.NextFloat(1, 1.9f));
+                            Projectile.SpawnTrailDust(Main.rand.NextFromList(DustID.YellowTorch, DustID.YellowStarDust), Main.rand.NextFloat(0.2f, 0.4f), Scale: Main.rand.NextFloat(1, 1.9f));
                     }
                     break;
             }
@@ -164,7 +164,7 @@ namespace Coralite.Content.Items.DessertSeries
             Vector2 dir = -Projectile.velocity.SafeNormalize(Vector2.Zero);
             for (int i = 0; i < 8; i++)
             {
-                LiquidTrailParticle p = LiquidTrailParticle.Spawn(Projectile.Center, dir.RotateByRandom(-0.5f, 0.5f) * Main.rand.NextFloat(1, 5), new Color(255, 247, 0)*Main.rand.NextFloat(0.7f,1f), Main.rand.NextFloat(0.05f, 0.1f), Color.Transparent);
+                LiquidTrailParticle p = LiquidTrailParticle.Spawn(Projectile.Center, dir.RotateByRandom(-0.5f, 0.5f) * Main.rand.NextFloat(1, 5), new Color(255, 247, 0) * Main.rand.NextFloat(0.7f, 1f), Main.rand.NextFloat(0.05f, 0.1f), Color.Transparent);
 
                 if (p != null)
                     p.velYAdd = 0.3f;
@@ -206,7 +206,7 @@ namespace Coralite.Content.Items.DessertSeries
 
         public override void OnKill(int timeLeft)
         {
-            if (Projectile.IsOwnedByLocalPlayer()&&!VaultUtils.isServer)
+            if (Projectile.IsOwnedByLocalPlayer() && Helper.NotServer)
             {
                 var p = DrawShadowParticle.Spawn(Projectile.Center, Projectile.rotation, Lighting.GetColor(Projectile.Center.ToTileCoordinates()), Projectile.GetTexture(), new Rectangle(0, 0, 1, 1), Projectile.scale);
             }
@@ -225,7 +225,7 @@ namespace Coralite.Content.Items.DessertSeries
 
     public class LemonadeDot : BasicSour
     {
-        public override string Texture => AssetDirectory.DessertSeriesItem+Name;
+        public override string Texture => AssetDirectory.DessertSeriesItem + Name;
         public override int BaseMaxDotLayer => 4;
     }
 }

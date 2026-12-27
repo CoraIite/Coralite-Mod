@@ -117,11 +117,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
             notExpertRule.OnSuccess(ItemDropRule.Common(ItemID.UnholyArrow, 1, 20, 50));
 
-            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCorruption(),ItemID.DemoniteOre, 1, 30, 90));
-            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCrimson(),ItemID.CrimtaneOre, 1, 30, 90));
+            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCorruption(), ItemID.DemoniteOre, 1, 30, 90));
+            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCrimson(), ItemID.CrimtaneOre, 1, 30, 90));
 
-            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCorruption(),ItemID.CorruptSeeds, 1, 1, 3));
-            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCrimson(),ItemID.CrimsonSeeds, 1, 1, 3));
+            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCorruption(), ItemID.CorruptSeeds, 1, 1, 3));
+            notExpertRule.OnSuccess(ItemDropRule.ByCondition(new Conditions.IsCrimson(), ItemID.CrimsonSeeds, 1, 1, 3));
             npcLoot.Add(notExpertRule);
         }
 
@@ -366,7 +366,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             NPC.ai[2] += 1f;
             if (NPC.ai[2] < readyTime)
             {
-                if (Main.getGoodWorld) 
+                if (Main.getGoodWorld)
                     NPC.ai[2] += 1f;
                 Vector2 Pos = player.Center;
                 Pos.X += player.Center.X > NPC.Center.X ? -450f : 450f;
@@ -379,7 +379,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     Main.instance.CameraModifiers.Add(modifier);
                 }
             }
-            else if (NPC.ai[2] < readyTime+60)
+            else if (NPC.ai[2] < readyTime + 60)
             {
                 Vector2 Pos = player.Center;
                 Pos.X += player.Center.X > NPC.Center.X ? -100f : 100f;
@@ -387,7 +387,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                 Vector2 Vec = Vector2.Normalize(Pos - NPC.Center) * 20f;
                 NPC.velocity = (NPC.velocity * 20f + Vec) / 21f;
                 float Interval = 12f;
-                if (Main.getGoodWorld) 
+                if (Main.getGoodWorld)
                     Interval = 8f;
                 if (NPC.ai[2] % Interval == 0f)
                 {
@@ -430,7 +430,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             if (NPC.ai[2] > 100)
             {
                 float Interval = 45f;
-                if (Main.getGoodWorld) 
+                if (Main.getGoodWorld)
                     Interval = 60f;
                 if (NPC.ai[2] % Interval == 0f)
                 {
@@ -446,7 +446,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                         if (Main.netMode != NetmodeID.MultiplayerClient)
                         {
                             int a = NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<ServantofCthulhu>());
-                            Main.npc[a].velocity = Vel.RotatedBy(MathHelper.TwoPi/3 * i);
+                            Main.npc[a].velocity = Vel.RotatedBy(MathHelper.TwoPi / 3 * i);
                             Main.npc[a].ai[0] = 90f;
                             Main.npc[a].ai[1] = NPC.whoAmI;
                             if (Main.netMode == NetmodeID.Server && a < 200)
@@ -458,7 +458,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     SoundEngine.PlaySound(SoundID.NPCHit1, NPC.Center);
                 }
             }
-            if (NPC.ai[2] > readyTime+180)
+            if (NPC.ai[2] > readyTime + 180)
             {
                 if (SwitchToP2())
                     return;
@@ -555,7 +555,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             {
                 DrakMult = 0.3f;
                 float Rot = 0.8f;
-                if (Main.getGoodWorld) 
+                if (Main.getGoodWorld)
                     Rot = 0.5f;
                 float rot = MathHelper.Pi * Rot * NPC.localAI[1] * ((NPC.ai[2] - 270f) / 60f);
                 Vector2 ToVec = Vector2.Normalize(TargetPos - NPC.Center).RotatedBy(rot);
@@ -594,7 +594,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     NPC.ai[3] = (NPC.Center - player.Center).SafeNormalize(Vector2.UnitX).ToRotation();
                 }
                 float Dis = NPC.ai[2];
-                if (Dis > 150f) 
+                if (Dis > 150f)
                     Dis = 150f;
                 Vector2 Pos = player.Center + new Vector2(350f + Dis * 2f, 0f).RotatedBy(NPC.ai[3] + MathHelper.ToRadians(NPC.ai[2]));
                 Vector2 Vec = (Pos - NPC.Center).SafeNormalize(Vector2.UnitX);
@@ -796,7 +796,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     Pos.Y += player.Center.Y > NPC.Center.Y ? -200f : 200f;
                     Vector2 Vec = Vector2.Normalize(Pos - NPC.Center) * 10f;
                     NPC.velocity = (NPC.velocity * 20f + Vec) / 21f;
-                        SpawnDust(NPC, ModContent.DustType<GlowDust_Circle>());
+                    SpawnDust(NPC, ModContent.DustType<GlowDust_Circle>());
                 }
                 NPC.netUpdate = true;
             }
@@ -890,7 +890,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     Pos.Y += player.Center.Y > NPC.Center.Y ? -200f : 200f;
                     Vector2 Vec = Vector2.Normalize(Pos - NPC.Center) * 10f;
                     NPC.velocity = (NPC.velocity * 20f + Vec) / 21f;
-                        SpawnDust(NPC, ModContent.DustType<GlowDust_Circle>());
+                    SpawnDust(NPC, ModContent.DustType<GlowDust_Circle>());
                 }
                 NPC.netUpdate = true;
             }
@@ -965,11 +965,11 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     DrakMult = 0.3f + 0.45f * NPC.ai[2] / 120f;
                 }
 
-                    Vector2 Pos = player.Center;
-                    Pos.X += player.Center.X > NPC.Center.X ? -800f : 800f;
-                    Pos.Y += player.Center.Y > NPC.Center.Y ? -400f : 400f;
-                    Vector2 Vec = Vector2.Normalize(Pos - NPC.Center) * 20f;
-                    NPC.velocity = (NPC.velocity * 10f + Vec) / 11f;
+                Vector2 Pos = player.Center;
+                Pos.X += player.Center.X > NPC.Center.X ? -800f : 800f;
+                Pos.Y += player.Center.Y > NPC.Center.Y ? -400f : 400f;
+                Vector2 Vec = Vector2.Normalize(Pos - NPC.Center) * 20f;
+                NPC.velocity = (NPC.velocity * 10f + Vec) / 11f;
             }
             else if ((int)NPC.ai[2] == 120f)
             {
@@ -1130,13 +1130,13 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             if (Glisten)
             {
                 Color NPCColor = Color.Purple;
-                if (NPC.ai[0] > 1f) 
+                if (NPC.ai[0] > 1f)
                     NPCColor = Color.Red;
                 NPCColor *= GlistenValue / 10f;
                 NPCColor *= 1f - GlistenValue2 / 20f;
                 NPCColor.A = 0;
 
-                Texture2D texture = NPC.GetTexture(); 
+                Texture2D texture = NPC.GetTexture();
                 SpriteEffects spriteEffects = NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
                 Rectangle rectangle = new(0, NPC.frame.Y, texture.Width, texture.Height / Main.npcFrameCount[NPC.type]);
                 Vector2 Pos = NPC.Center - Main.screenPosition;

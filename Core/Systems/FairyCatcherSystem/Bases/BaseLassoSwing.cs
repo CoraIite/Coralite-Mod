@@ -172,7 +172,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.Bases
             distanceToOwner = Helper.Lerp(minDistance / 2, minDistance, factor);
             Slasher();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 BeforeSlashSound();
 
@@ -222,7 +222,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.Bases
             distanceToOwner = Helper.Lerp(minDistance, MaxDistance, Helper.X3Ease(factor) * factor);
             Slasher();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 var tex = ModContent.Request<Texture2D>(HandleTexture).Value;
                 Vector2 handlePos = GetHandlePos(tex);
@@ -260,7 +260,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.Bases
             }
 
             Slasher();
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 var tex = ModContent.Request<Texture2D>(HandleTexture).Value;
                 Vector2 handlePos = GetHandlePos(tex);

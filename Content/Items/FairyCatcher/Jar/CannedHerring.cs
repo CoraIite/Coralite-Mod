@@ -147,7 +147,7 @@ namespace Coralite.Content.Items.FairyCatcher.Jar
 
             Helper.PlayPitched(CoraliteSoundID.WafflesIron_Item178, Projectile.Center, pitchAdjust: 0.5f);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 this.SpawnGore(2);
         }
 

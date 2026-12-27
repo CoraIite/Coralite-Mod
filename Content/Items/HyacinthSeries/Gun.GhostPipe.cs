@@ -192,10 +192,11 @@ namespace Coralite.Content.Items.HyacinthSeries
             {
                 init = false;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.InitOldPosCache(trailCount);
-                    trailStyle ??= new StrokeStyle {
+                    trailStyle ??= new StrokeStyle
+                    {
                         Parameterization = StrokeParameterization.PointIndex,
                         WidthFunction = TrailWidth,
                         ColorFunction = TrailColor,
@@ -208,7 +209,7 @@ namespace Coralite.Content.Items.HyacinthSeries
         {
             if (Timer % 2 == 0)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.UpdateOldPosCache();
 
@@ -302,11 +303,13 @@ namespace Coralite.Content.Items.HyacinthSeries
             effect.Parameters["uGradient"].SetValue(GhostPipeGradient.Value);
             effect.Parameters["uDissolve"].SetValue(TurbulenceArrow.TurbulenceFlow.Value);
 
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.NonPremultiplied,
                 MatrixParameter = "transformMatrix",
             });
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });
@@ -646,7 +649,8 @@ namespace Coralite.Content.Items.HyacinthSeries
                 FlyingTime = 20 * 5;
             }
 
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = FireTrailWidth,
                 ColorFunction = ColorFunc1,
@@ -769,7 +773,8 @@ namespace Coralite.Content.Items.HyacinthSeries
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 5);
             effect.Parameters["uTextImage"].SetValue(CoraliteAssets.Laser.EnergyFlowA.Value);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });

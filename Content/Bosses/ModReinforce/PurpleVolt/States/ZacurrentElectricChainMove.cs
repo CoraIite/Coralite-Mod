@@ -95,7 +95,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
             ctx.NetUpdate();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, 0, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);

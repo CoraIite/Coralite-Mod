@@ -1,6 +1,7 @@
 using Coralite.Content.Bosses.BabyIceDragon.Core;
 using Coralite.Content.Particles;
 using Coralite.Core;
+using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
 using System;
@@ -9,7 +10,6 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.Graphics.CameraModifiers;
 using Terraria.ID;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {
@@ -234,7 +234,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         }
 
         /// <summary>两侧各 4 根冰刺，逐根加大角度与体型。旧 BabyIceDragon.cs:742-759</summary>
-        public static void SpawnThorns(BabyIceDragonContext ctx,int tileStep=2)
+        public static void SpawnThorns(BabyIceDragonContext ctx, int tileStep = 2)
         {
             Point sourceTileCoords = ctx.Npc.Bottom.ToTileCoordinates();
             for (int i = 0; i < 4; i++)

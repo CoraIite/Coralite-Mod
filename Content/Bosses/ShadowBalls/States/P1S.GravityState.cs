@@ -25,7 +25,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         private const float OrbitSpeed = 0.005f;
 
         public override SmallShadowBallStates StateIndex => SmallShadowBallStates.Gravity;
-         
+
         /// <summary>本体只能在服务器端把尚未发射的小球从等待拍点名到攻击拍。</summary>
         public void ServerSetBeat(SmallShadowBallContext ctx, int beat)
         {
@@ -60,14 +60,14 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
             ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.1f);
 
-            ctx.Ball.zDepth = Helper.Lerp(ctx.Ball.zDepth, 0,0.1f);
+            ctx.Ball.zDepth = Helper.Lerp(ctx.Ball.zDepth, 0, 0.1f);
 
 
             if ((Beat)BeatIndex != Beat.Attack || Main.dedServ)
                 return;
 
             int channelFrames = ctx.LaserChannelTime();
-            if (ctx.Recorder1==0 && Timer <= channelFrames)
+            if (ctx.Recorder1 == 0 && Timer <= channelFrames)
             {
                 ctx.Recorder1 = 1;
                 int remainingFrames = channelFrames - Timer + 1;
@@ -77,7 +77,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             }
         }
 
-        protected override IVaultState<SmallShadowBallContext> AuthorityUpdate( VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
+        protected override IVaultState<SmallShadowBallContext> AuthorityUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
         {
             if ((Beat)BeatIndex != Beat.Attack)
             {
@@ -88,10 +88,10 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             if (ctx.Recorder2 == 0 && Timer > channelFrames)
             {
                 ctx.Recorder2 = 1;
-                Player target = Main.player[Main.npc[(int)ctx.OwnerIndex]. target];
+                Player target = Main.player[Main.npc[(int)ctx.OwnerIndex].target];
 
                 ShadowBall.SmallLaserSound(ctx.Npc.Center);
-                ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, SmallLaserDamage(), 0,ai0: ctx.Npc.whoAmI, ai1: 30,ai2:(target.Center-ctx.Npc.Center).Length());
+                ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, SmallLaserDamage(), 0, ai0: ctx.Npc.whoAmI, ai1: 30, ai2: (target.Center - ctx.Npc.Center).Length());
                 ctx.NetUpdate();
             }
 

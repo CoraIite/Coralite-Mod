@@ -32,13 +32,7 @@ public class Drawers : HookGroup
             return;
 
         On_ScreenObstruction.Draw += On_ScreenObstruction_Draw;
-
-        Overlays.Scene["SpecialTile"] = new SpecialTilesOverlay();
-        Overlays.Scene["Magike"] = new MagikeOverlay();
-        Overlays.Scene["SpecialDraws"] = new SpecialDrawsOverlay();
-        Overlays.Scene[nameof(DotBarDrawOverlay)] = new DotBarDrawOverlay();
-        Overlays.Scene.Activate("Magike");
-        Overlays.Scene.Activate("SpecialDraws");
+        On_OverlayManager.Draw += On_OverlayManager_Draw;
 
         Reverse = new BlendState()
         {
@@ -56,12 +50,43 @@ public class Drawers : HookGroup
         if (Main.dedServ)
             return;
 
-        Overlays.Scene["Magike"].Deactivate();
-        Overlays.Scene["SpecialTile"].Deactivate();
-        Overlays.Scene["SpecialDraws"].Deactivate();
-        Overlays.Scene[nameof(DotBarDrawOverlay)].Deactivate();
-
         On_ScreenObstruction.Draw -= On_ScreenObstruction_Draw;
+        On_OverlayManager.Draw -= On_OverlayManager_Draw;
+    }
+
+    private void On_OverlayManager_Draw(On_OverlayManager.orig_Draw orig, OverlayManager self, SpriteBatch spriteBatch, RenderLayers layer, bool beginSpriteBatch)
+    {
+        orig(self, spriteBatch, layer, beginSpriteBatch);
+
+        switch (layer)
+        {
+            case RenderLayers.Sky:
+                break;
+            case RenderLayers.Landscape:
+                break;
+            case RenderLayers.Background:
+                break;
+            case RenderLayers.InWorldUI:
+                break;
+            case RenderLayers.BackgroundWater:
+                break;
+            case RenderLayers.Walls:
+                break;
+            case RenderLayers.TilesAndNPCs:
+                DotBarDrawOverlay.Draw(spriteBatch);
+                break;
+            case RenderLayers.Entities:
+                SpecialTilesOverlay.Draw(spriteBatch);
+                MagikeOverlay.Draw(spriteBatch);
+                SpecialDrawsOverlay.Draw(spriteBatch);
+                break;
+            case RenderLayers.ForegroundWater:
+                break;
+            case RenderLayers.All:
+                break;
+            default:
+                break;
+        }
     }
 
     private void On_ScreenObstruction_Draw(On_ScreenObstruction.orig_Draw orig, SpriteBatch spriteBatch)
@@ -149,20 +174,11 @@ public class Drawers : HookGroup
             //}
         }
     }
-
 }
 
-public class SpecialDrawsOverlay() : Overlay(EffectPriority.VeryHigh, RenderLayers.Entities)
+public class SpecialDrawsOverlay
 {
-    public override void Activate(Vector2 position, params object[] args)
-    {
-    }
-
-    public override void Deactivate(params object[] args)
-    {
-    }
-
-    public override void Draw(SpriteBatch spriteBatch)
+    public static void Draw(SpriteBatch spriteBatch)
     {
         //绘制拖尾
         DrawTrail();
@@ -251,28 +267,14 @@ public class SpecialDrawsOverlay() : Overlay(EffectPriority.VeryHigh, RenderLaye
             }
         }
     }
-
-    public override bool IsVisible() => true;
-
-    public override void Update(GameTime gameTime)
-    {
-    }
 }
 
-public class SpecialTilesOverlay() : Overlay(EffectPriority.Low, RenderLayers.Entities)
+public class SpecialTilesOverlay : ModSystem
 {
     public static List<Point> SpecialTiles = [];
     public static Dictionary<Point, byte> SpecialTilesCounter = [];
 
-    public override void Activate(Vector2 position, params object[] args)
-    {
-    }
-
-    public override void Deactivate(params object[] args)
-    {
-    }
-
-    public override void Draw(SpriteBatch spriteBatch)
+    public static void Draw(SpriteBatch spriteBatch)
     {
         //绘制特殊物块
         DrawSpecialTiles(spriteBatch);
@@ -294,9 +296,7 @@ public class SpecialTilesOverlay() : Overlay(EffectPriority.Low, RenderLayers.En
         //Main.NewText(SpecialTiles.Count);
     }
 
-    public override bool IsVisible() => SpecialTiles.Count != 0;
-
-    public override void Update(GameTime gameTime)
+    public override void PostUpdateEverything()
     {
         for (int i = SpecialTiles.Count - 1; i >= 0; i--)
         {
@@ -309,18 +309,10 @@ public class SpecialTilesOverlay() : Overlay(EffectPriority.Low, RenderLayers.En
                 SpecialTilesCounter.Remove(p);
             }
         }
-
-        if (SpecialTilesCounter.Count == 0)
-        {
-            Overlays.Scene.Deactivate("SpecialTile");
-        }
     }
 
     public static void AddSpecialTile(int i, int j)
     {
-        if (SpecialTilesCounter.Count == 0)
-            Overlays.Scene.Activate("SpecialTile");
-
         if (SpecialTilesCounter.TryGetValue(new Point(i, j), out _))
             SpecialTilesCounter[new Point(i, j)] = 5;
         else
@@ -331,7 +323,7 @@ public class SpecialTilesOverlay() : Overlay(EffectPriority.Low, RenderLayers.En
     }
 }
 
-public class MagikeOverlay() : Overlay(EffectPriority.High, RenderLayers.Entities)
+public class MagikeOverlay : ModSystem
 {
     public static List<MagikeLinerSender> LinerSenders = new(128);
     public static HashSet<(Vector2, Vector2, Vector2)> MabirdRoute = new();
@@ -341,15 +333,7 @@ public class MagikeOverlay() : Overlay(EffectPriority.High, RenderLayers.Entitie
     /// <summary> 是否绘制魔鸟路线 </summary>
     public static bool DrawMabirdRoutes { get; private set; }
 
-    public override void Activate(Vector2 position, params object[] args)
-    {
-    }
-
-    public override void Deactivate(params object[] args)
-    {
-    }
-
-    public override void Draw(SpriteBatch spriteBatch)
+    public static void Draw(SpriteBatch spriteBatch)
     {
         //绘制魔能仪器
         if (DrawLinerSenders)
@@ -359,17 +343,11 @@ public class MagikeOverlay() : Overlay(EffectPriority.High, RenderLayers.Entitie
             DrawMabirdRoute(spriteBatch);
     }
 
-    public override bool IsVisible()
-    {
-        return DrawLinerSenders || DrawMabirdRoutes;
-    }
-
-    public override void Update(GameTime gameTime)
+    public override void PostUpdateEverything()
     {
         if (Main.gameMenu)
-        {
             return;
-        }
+
         UpdateDraws();
     }
 
@@ -453,7 +431,7 @@ public class MagikeOverlay() : Overlay(EffectPriority.High, RenderLayers.Entitie
     /// <param name="sender"></param>
     public static void AddToLinerSenderDraw(MagikeLinerSender sender)
     {
-        if (VaultUtils.isServer || !DrawLinerSenders)//无法绘制时就返回
+        if (Helper.IsServer || !DrawLinerSenders)//无法绘制时就返回
             return;
 
         LinerSenders.Add(sender);
@@ -465,7 +443,7 @@ public class MagikeOverlay() : Overlay(EffectPriority.High, RenderLayers.Entitie
     /// <param name="sender"></param>
     public static void AddToMabirdRouteDraw(Vector2 center, Vector2 pos1, Vector2 pos2)
     {
-        if (VaultUtils.isServer || !DrawMabirdRoutes)//无法绘制时就返回
+        if (Helper.IsServer || !DrawMabirdRoutes)//无法绘制时就返回
             return;
 
         MabirdRoute.Add((center, pos1, pos2));
@@ -474,17 +452,9 @@ public class MagikeOverlay() : Overlay(EffectPriority.High, RenderLayers.Entitie
     #endregion 
 }
 
-public class DotBarDrawOverlay() : Overlay(EffectPriority.High, RenderLayers.TilesAndNPCs)
+public class DotBarDrawOverlay
 {
-    public override void Activate(Vector2 position, params object[] args)
-    {
-    }
-
-    public override void Deactivate(params object[] args)
-    {
-    }
-
-    public override void Draw(SpriteBatch spriteBatch)
+    public static void Draw(SpriteBatch spriteBatch)
     {
         spriteBatch.End();
         spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
@@ -495,23 +465,14 @@ public class DotBarDrawOverlay() : Overlay(EffectPriority.High, RenderLayers.Til
         foreach (var npc in Main.ActiveNPCs)
         {
             if (!npc.Hitbox.Intersects(screenBounds)
-                ||npc.dontTakeDamage|| !npc.TryGetGlobalNPC(out DotGlobalNPC globalNPC) || !globalNPC.HasDots)
+                || npc.dontTakeDamage || !npc.TryGetGlobalNPC(out DotGlobalNPC globalNPC) || !globalNPC.HasDots)
                 continue;
 
             Vector2 position = npc.Bottom + new Vector2(0, 36) - Main.screenPosition;
             foreach (var dot in globalNPC.Dots)
             {
-                dot.DrawDotBar( ref position);
+                dot.DrawDotBar(ref position);
             }
         }
-    }
-
-    public override bool IsVisible()
-    {
-        return true;
-    }
-
-    public override void Update(GameTime gameTime)
-    {
     }
 }

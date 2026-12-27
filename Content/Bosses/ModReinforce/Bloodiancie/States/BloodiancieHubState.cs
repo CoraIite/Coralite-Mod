@@ -2,7 +2,6 @@ using Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core;
 using InnoVault.StateMachines;
 using System.Collections.Generic;
 using Terraria;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {

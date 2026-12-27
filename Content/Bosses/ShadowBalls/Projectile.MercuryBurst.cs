@@ -46,9 +46,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (endPos==Vector2.Zero)
+            if (endPos == Vector2.Zero)
                 return false;
-            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center, Projectile.Center+endPos, 10, ref Projectile.localAI[2]);
+            return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center, Projectile.Center + endPos, 10, ref Projectile.localAI[2]);
         }
 
         public override bool? CanCutTiles() => false;
@@ -167,13 +167,13 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public float GetWidh(float factor)
         {
             if (factor < 0.2f)
-                return (0.5f+MathF.Sin(MathHelper.PiOver2 * factor / 0.2f)*0.5f) * LaserWidth;
+                return (0.5f + MathF.Sin(MathHelper.PiOver2 * factor / 0.2f) * 0.5f) * LaserWidth;
             return LaserWidth * (1 - (factor - 0.2f) / 0.8f * 0.3f);
         }
 
         public virtual void DrawPrimitive(SpriteBatch spriteBatch)
         {
-            if (endPos==Vector2.Zero)
+            if (endPos == Vector2.Zero)
             {
                 return;
             }
@@ -184,8 +184,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             //float count = laserTrailPoints.Count;
             Vector2 dir = (Projectile.rotation + 1.57f).ToRotationVector2();
             Texture2D mainTex = CoraliteAssets.Trail.BoosterASP.Value;
-            Texture2D gTex= MercuryBurstGradient.Value;
-            if (state==0)
+            Texture2D gTex = MercuryBurstGradient.Value;
+            if (state == 0)
             {
                 gTex = CoraliteAssets.Misc.White32x32.Value;
             }
@@ -195,8 +195,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             for (int i = 0; i < 30; i++)
             {
                 float factor = 1f - (i / 30f);
-                Vector2 Center = Projectile.Center+endPos*i/30f;
-                Vector2 width = GetWidh(1-factor) * dir;
+                Vector2 Center = Projectile.Center + endPos * i / 30f;
+                Vector2 width = GetWidh(1 - factor) * dir;
                 Vector2 Top = Center + width;
                 Vector2 Bottom = Center - width;
                 bars.Add(new(Top, c, new Vector2(factor, 0)));

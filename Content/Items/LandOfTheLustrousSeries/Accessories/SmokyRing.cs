@@ -176,7 +176,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries.Accessories
 
         public override void BeforeMove()
         {
-            if (!VaultUtils.isServer && (int)Main.timeForVisualEffects % 20 == 0 && Main.rand.NextBool(2))
+            if (Helper.NotServer && (int)Main.timeForVisualEffects % 20 == 0 && Main.rand.NextBool(2))
             {
                 float length = Main.rand.NextFloat(8, 24);
                 Color c = Main.rand.NextFromList(SmokyCrystalProj.highlightC, SmokyCrystalProj.brightC, SmokyCrystalProj.darkC);

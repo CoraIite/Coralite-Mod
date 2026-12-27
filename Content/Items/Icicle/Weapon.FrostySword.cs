@@ -266,7 +266,7 @@ namespace Coralite.Content.Items.Icicle
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 1;
@@ -538,7 +538,7 @@ namespace Coralite.Content.Items.Icicle
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 1;
@@ -717,7 +717,7 @@ namespace Coralite.Content.Items.Icicle
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 FrostySwordSlash.FrostDustsOnHit(Projectile, Top, Bottom, RotateVec2, totalAngle, _Rotation, 2, 5);

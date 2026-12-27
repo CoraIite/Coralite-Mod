@@ -162,7 +162,7 @@ namespace Coralite.Core.Prefabs.Misc
             tipFrame.Width = BackgroundEdgeWidth;
             tipFrame.Height = BarSize.Y;
 
-            DrawTip(spriteBatch, barTexture, barTopLeft, tipFrame, Color.White, currentBarLength,npc);
+            DrawTip(spriteBatch, barTexture, barTopLeft, tipFrame, Color.White, currentBarLength, npc);
             #endregion
 
             #region 框框的绘制
@@ -191,7 +191,7 @@ namespace Coralite.Core.Prefabs.Misc
 
                 _lifeLostDatas.RemoveAll(d => !d.active);
 
-                UpdateLostLifeData(spriteBatch, barTexture, barTopLeft, barFrame,npc);
+                UpdateLostLifeData(spriteBatch, barTexture, barTopLeft, barFrame, npc);
             }
 
             #endregion
@@ -211,7 +211,7 @@ namespace Coralite.Core.Prefabs.Misc
             return false;
         }
 
-        public virtual void UpdateLostLifeData(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle barFrame,NPC npc)
+        public virtual void UpdateLostLifeData(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle barFrame, NPC npc)
         {
             for (int i = 0; i < _lifeLostDatas.Count; i++)
             {
@@ -264,9 +264,9 @@ namespace Coralite.Core.Prefabs.Misc
             spriteBatch.Draw(barTexture, barTopLeft + offset, barFrame, barColor, 0f, Vector2.Zero, stretchScale, SpriteEffects.None, 0f);
         }
 
-        public virtual void DrawTip(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle tipFrame, Color barColor, float currentBarLength,NPC npc)
+        public virtual void DrawTip(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle tipFrame, Color barColor, float currentBarLength, NPC npc)
         {
-            spriteBatch.Draw(barTexture, barTopLeft + offset + new Vector2(currentBarLength - 2, 0f), tipFrame, barColor, 0f, Vector2.Zero, new Vector2(1,1), SpriteEffects.None, 0f);
+            spriteBatch.Draw(barTexture, barTopLeft + offset + new Vector2(currentBarLength - 2, 0f), tipFrame, barColor, 0f, Vector2.Zero, new Vector2(1, 1), SpriteEffects.None, 0f);
         }
 
         public virtual void DrawFrame(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 topLeft, Rectangle frameFrame)

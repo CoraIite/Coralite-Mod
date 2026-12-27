@@ -210,7 +210,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             if (AttackTime > 0)
             {
                 Projectile.rotation = MathF.Sin((1 - (AttackTime / Owner.itemTimeMax)) * MathHelper.TwoPi) * 0.3f;
-                if ((int)AttackTime == 1 && !VaultUtils.isServer)
+                if ((int)AttackTime == 1 && Helper.NotServer)
                 {
                     ShootPearl();
                     ShootCount++;
@@ -311,7 +311,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             if (!Owner.GetProjectileOwner<PearlBroochProj>(out Projectile owner, Projectile.Kill))
                 return;
 
-            if (!VaultUtils.isServer && Projectile.localAI[2] == 0)
+            if (Helper.NotServer && Projectile.localAI[2] == 0)
             {
                 _vertexStrip = new VertexStrip();
 

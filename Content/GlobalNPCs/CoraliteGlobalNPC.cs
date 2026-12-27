@@ -260,7 +260,7 @@ namespace Coralite.Content.GlobalNPCs
                 case NPCID.TheDestroyer:
                 case NPCID.WallofFlesh:
                 case NPCID.MoonLordCore:
-                    if (VaultUtils.isSinglePlayer || VaultUtils.isServer)
+                    if (VaultUtils.isSinglePlayer || Helper.IsServer)
                         KnowledgeSystem.TryUnlockKnowledgeOnNPCKill(npc);
                     break;
             }

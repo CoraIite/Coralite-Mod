@@ -931,7 +931,7 @@ namespace Coralite.Content.Items.ThyphionSeries
         {
             Projectile.localAI[2] = -1;
             hasInit = true;
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 Main.instance.LoadItem(Data.ItemType);
             Rotation = StartAngle;
             InitPhantomPlayer();

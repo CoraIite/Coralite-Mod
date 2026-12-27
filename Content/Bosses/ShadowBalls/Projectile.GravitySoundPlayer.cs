@@ -6,7 +6,7 @@ using Terraria.Audio;
 
 namespace Coralite.Content.Bosses.ShadowBalls
 {
-    public class GravitySoundPlayer : ModProjectile,IShadowBallProj
+    public class GravitySoundPlayer : ModProjectile, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Blank;
 

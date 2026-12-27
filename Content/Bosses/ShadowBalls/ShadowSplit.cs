@@ -14,7 +14,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
     {
         public Vector2[] SplitPos;
         public float SplitDistance;
-        public float SplitWidthFactor=1;
+        public float SplitWidthFactor = 1;
 
         public int SplitPointCount { get; set; }
         public Vector2 SplitDir { get; set; }
@@ -43,16 +43,16 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 startPos += SplitDir * pointDistance;
                 if (i != half)
                 {
-                    SplitPos[i] = startPos + MathF.Cos((i+(i<half?0:1)) * MathHelper.Pi) * normal * (pointOffset - MathF.Abs((i-half) / half) * pointOffset + Main.rand.NextFloat(-8, 8));
+                    SplitPos[i] = startPos + MathF.Cos((i + (i < half ? 0 : 1)) * MathHelper.Pi) * normal * (pointOffset - MathF.Abs((i - half) / half) * pointOffset + Main.rand.NextFloat(-8, 8));
                 }
                 else
                     SplitPos[i] = startPos;
             }
         }
 
-        public void DrawSplit(float width,Color color)
+        public void DrawSplit(float width, Color color)
         {
-            if (SplitDistance==0|| SplitWidthFactor==0)
+            if (SplitDistance == 0 || SplitWidthFactor == 0)
             {
                 return;
             }
@@ -65,7 +65,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             for (int i = 0; i < SplitPointCount; i++)
             {
-                float factor = i / (float)(SplitPointCount-1);
+                float factor = i / (float)(SplitPointCount - 1);
                 float length = factor < SplitDistance ?
                      width * MathF.Pow((factor / SplitDistance < 0.5f) ? (factor / SplitDistance * 2) : ((1 - factor / SplitDistance) / 0.5f), 1.5f)
                      : 0;

@@ -3,7 +3,7 @@ using Terraria;
 
 namespace Coralite.Core.Prefabs.Projectiles
 {
-    public abstract class BasePetBuff<T>:ModBuff where T:ModProjectile
+    public abstract class BasePetBuff<T> : ModBuff where T : ModProjectile
     {
         public override string Texture => AssetDirectory.PetBuffs + Name;
 

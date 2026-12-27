@@ -1,5 +1,4 @@
 using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.Systems.ParticleSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
@@ -90,7 +89,7 @@ namespace Coralite.Content.Particles
 
         public static void Spawn(Vector2 center, Vector2 velocity, float trailWidth, int spawnTime, float rotate, Color color = default)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             FlowLine particle = PRTLoader.NewParticle<FlowLine>(center, velocity, color, 1f);
@@ -131,7 +130,7 @@ namespace Coralite.Content.Particles
 
         public static new void Spawn(Vector2 center, Vector2 velocity, float trailWidth, int spawnTime, float rotate, Color color = default)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             FlowLineThin particle = PRTLoader.NewParticle<FlowLineThin>(center, velocity, color, 1f);
@@ -175,7 +174,7 @@ namespace Coralite.Content.Particles
 
         public static FlowLineThinFollow Spawn(Vector2 center, Vector2 velocity, Func<Vector2> getCenter, float trailWidth, int spawnTime, float rotate, Color color = default)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             FlowLineThinFollow particle = PRTLoader.CreateAndInitializePRT<FlowLineThinFollow>(center, velocity, color, 1f);

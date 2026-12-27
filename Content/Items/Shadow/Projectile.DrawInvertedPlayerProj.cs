@@ -71,10 +71,10 @@ namespace Coralite.Content.Items.Shadow
             Shadow.position = new Vector2(Owner.position.X + Owner.width, Owner.position.Y + (Owner.height * 2) + DrawPlayerOffsetY);
             Vector2 shadowCenter = Shadow.position - new Vector2(Shadow.width / 2, Shadow.height / 2);
 
-            Projectile.rotation = (Main.MouseWorld - Shadow.Center-new Vector2(0,Shadow.height)).ToRotation();
+            Projectile.rotation = (Main.MouseWorld - Shadow.Center - new Vector2(0, Shadow.height)).ToRotation();
 
 
-            Projectile.NewProjectileFromThis<InvertedShadowBullet>( shadowCenter, (Main.MouseWorld - shadowCenter).SafeNormalize(Vector2.UnitX) * 15f, Projectile.damage, Projectile.knockBack);
+            Projectile.NewProjectileFromThis<InvertedShadowBullet>(shadowCenter, (Main.MouseWorld - shadowCenter).SafeNormalize(Vector2.UnitX) * 15f, Projectile.damage, Projectile.knockBack);
 
             //Shadow.ResetEffects();    //<--由于不明原因可能会导致闪退，原因是什么初始化海盗船失败，总之很莫名其妙所以还是别用了吧
             Shadow.ResetVisibleAccessories();
@@ -146,7 +146,7 @@ namespace Coralite.Content.Items.Shadow
 
         public void DrawGunFlame()
         {
-            if (Projectile.frame>4)
+            if (Projectile.frame > 4)
                 return;
 
             Texture2D tex = InvertedShadowGunFlame.Value;

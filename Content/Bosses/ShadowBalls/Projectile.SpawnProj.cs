@@ -62,7 +62,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 default:
                 case 0://裂隙出现
                     {
-                        if (Timer==1)
+                        if (Timer == 1)
                         {
                             ShadowBall.SplitSound(Projectile.Center);
                         }
@@ -87,7 +87,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     break;
                 case 1://影子球出现
                     {
-                        if (Timer> ShadowBallAppearTime)
+                        if (Timer > ShadowBallAppearTime)
                         {
                             State = 2;
                             Timer = 0;
@@ -104,7 +104,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                             return;
                         }
 
-                        if (Timer < ShadowProjSpawnTime*0.4f && Timer % 3 == 0)
+                        if (Timer < ShadowProjSpawnTime * 0.4f && Timer % 3 == 0)
                         {
                             Projectile.NewProjectileFromThis<ShadowProj>(Projectile.Center, Helper.NextVec2Dir() * 32, 0, 0, 0, NPCIndex);
                         }
@@ -153,7 +153,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void Initialize()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 split = new ShadowSplit(12, new Vector2(0, -1));
                 split.InitSplit(Projectile.Center, SplitPointDistance, 16);
@@ -164,7 +164,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void SpawnBoss()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 int n = NPC.NewNPC(NPC.GetBossSpawnSource(Projectile.owner), (int)Projectile.Center.X, (int)Projectile.Center.Y + ContentSamples.NpcsByNetId[ModContent.NPCType<ShadowBall>()].height / 2, ModContent.NPCType<ShadowBall>());
 

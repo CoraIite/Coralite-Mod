@@ -1,6 +1,5 @@
 ﻿using Coralite.Content.Particles;
 using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.Systems.ParticleSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
@@ -96,7 +95,7 @@ namespace Coralite.Content.Items.Icicle
 
         public static void Spawn(Vector2 center, Vector2 velocity, float scale, GetCenter function, float velocityLimit)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             IceStarLight particle = PRTLoader.NewParticle<IceStarLight>(center, velocity, Color.White, scale);

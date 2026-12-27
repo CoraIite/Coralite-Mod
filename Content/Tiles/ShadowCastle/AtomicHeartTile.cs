@@ -4,7 +4,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Tiles.ShadowCastle
 {
-    public class AtomicHeartTile:ModTile
+    public class AtomicHeartTile : ModTile
     {
         public override string Texture => AssetDirectory.ShadowCastleTiles + Name;
 

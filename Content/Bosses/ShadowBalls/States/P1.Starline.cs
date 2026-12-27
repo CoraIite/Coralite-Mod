@@ -63,7 +63,7 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
             case Beat.FastApproach:
                 ctx.SetVelocityLetItGo();
                 ctx.SetRotationLetItGo();
-                ctx.Boss.LayerAlpha =Helper.Clamp( 1 - Helper.SinEase(Timer / 60f) * 0.5f,0,1);
+                ctx.Boss.LayerAlpha = Helper.Clamp(1 - Helper.SinEase(Timer / 60f) * 0.5f, 0, 1);
                 ctx.Boss.ShellBreath_HideCore(2);
                 ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 0.7f, 0.15f);
 
@@ -119,7 +119,7 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
                 ctx.Boss.ShellBreath_ShowCore(1);
                 ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 1f, 0.15f);
 
-                if (Timer==3)
+                if (Timer == 3)
                     ShadowBall.StarlineSound(ctx.Npc.Center);
 
                 int overTime;
@@ -160,7 +160,7 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
                             totalTime = WarnTime / 2 * (int)ctx.Recorder1 + 60;
                         }
                         else
-                            totalTime = (WarnTime + 60+30) * (int)(ctx.Recorder1-1) + 60;
+                            totalTime = (WarnTime + 60 + 30) * (int)(ctx.Recorder1 - 1) + 60;
 
                         ctx.SpawnStarCrown(totalTime);
                         //控制小球
@@ -190,7 +190,7 @@ public sealed class ShadowBallStarlineState : ShadowBallStateBase
                 if (Timer == 0)
                     ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, int.MaxValue);
 
-                if (Timer > 60)
+                if (Timer > 30)
                     return EndAttack(ctx);
                 //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
 

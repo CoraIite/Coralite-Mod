@@ -52,18 +52,16 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
 
         private Player Target => Main.player[NPC.target];
 
-        // ai 槽全部归基座约定：ai[0]=状态ID（AiSlotNetSync 同步）、ai[1]=AttackSeed、ai[2]=SonState、ai[3]=SyncTimer。
-        // 旧的 movePhase / movingMode / shoot2State / melee2State / localAI[0..1] 已搬到 SlimeEmperorContext，随热字段与同步事实过线。
         internal SlimeEmperorContext AiContext;
         internal CoraliteBossStateMachine<SlimeEmperorContext> StateMachine;
 
         /// <summary>当前顶层状态 ID；状态机未建立时读 ai[0]，中途加入者在第一帧 AI 之前也拿得到。</summary>
         internal int CurrentStateId => StateMachine?.CurrentState?.StateId ?? (int)NPC.ai[CoraliteBossContext.StateAiSlot];
 
-        /// <summary>血量比例，钳在 0.65~1；体型、跳跃力度、绘制缩放都吃它。</summary>
+        /// <summary>血量比例</summary>
         private float LifePercentScale => Math.Clamp(NPC.life / (float)NPC.lifeMax, 0.65f, 1);
 
-        /// <summary>纯属视觉效果的缩放；招式拍点拿它当完成判据，所以随热字段过线（<c>SlimeEmperorStateBase.WriteHot</c>）。</summary>
+        /// <summary>纯属视觉效果的缩放</summary>
         internal Vector2 Scale;
         private CrownDatas crown;
         private bool span;
@@ -317,7 +315,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 Bottom = NPC.Top + new Vector2(0, -50f)
             };
             NPC.TargetClosest(false);
-            //首招在 OnSpawn 里就写进 ai[0] 了，这里只是补一次同步
+
             if (!VaultUtils.isClient)
                 NPC.netUpdate = true;
         }
@@ -350,7 +348,6 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
 
         /// <summary>
         /// 固定顺序：懒构造 → 客户端纠偏帧首 → 目标与脱战 → 只读事实 → 声明回默认 → 状态机 → 热字段兜底收养 → 落地运动 → 客户端记预测。<br/>
-        /// 招式体全在 <c>States/</c>，这里不留任何 AI 逻辑。
         /// </summary>
         public override void AI()
         {
@@ -395,10 +392,6 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 AiContext.Net.EndClientFrame(NPC);
         }
 
-        /// <summary>
-        /// 目标与脱战判定照旧；重新锁到目标时登记一次收招请求（旧 <c>AI()</c> 里那句 <c>ResetStates()</c>），
-        /// 真正的换态仍只发生在权威端的 ServerUpdate。返回 false 表示该离场。沿用旧值 SlimeEmperor.cs:375-390
-        /// </summary>
         private bool FindTarget()
         {
             if (NPC.target >= 0 && NPC.target != 255 && !Target.dead && Target.active)
@@ -415,10 +408,6 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             return true;
         }
 
-        /// <summary>
-        /// 懒构造；初态从 ai[0] 重建——中途加入的客户端靠这个不重放开场，未注册 id 回退泰山压顶（<c>OnSpawn</c> 写的首招）。
-        /// 上下文构造里已置 <c>UseLegacySpeedValve = false</c>。
-        /// </summary>
         private void EnsureAiMachine()
         {
             if (StateMachine != null)
@@ -473,7 +462,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             NPC.dontTakeDamage = ctx.Invulnerable || ctx.KillRequested;
         }
 
-        /// <summary>王冠形态的方形判定盒，只在尺寸变化时重算并保住中心。沿用旧值 SlimeEmperor.cs:944-946</summary>
+        /// <summary>王冠形态的方形判定盒，只在尺寸变化时重算并保住中心</summary>
         private void ApplyCrownHitbox()
         {
             int size = (int)(68 * NPC.scale);
@@ -485,7 +474,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             NPC.Center = center;
         }
 
-        /// <summary>死亡演出用：掉王冠 gore（纯本地，由 <c>SlimeEmperorOnKillAnimState</c> 调）。沿用旧值 SlimeEmperor.cs:422-430</summary>
+        /// <summary>死亡演出用：掉王冠 gore</summary>
         internal void SpawnCrownGore()
         {
             Gore gore = Gore.NewGoreDirect(NPC.GetSource_Death(), crown.Bottom, Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("SlimeEmperorCrown").Type);

@@ -8,7 +8,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class MercuryHardware() : BaseMaterial(Item.CommonMaxStack, Item.sellPrice(silver: 20), ItemRarityID.Orange, AssetDirectory.ShadowItems),IConsultableItem
+    public class MercuryHardware() : BaseMaterial(Item.CommonMaxStack, Item.sellPrice(silver: 20), ItemRarityID.Orange, AssetDirectory.ShadowItems), IConsultableItem
     {
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
         public int GetPageIndex => CoraliteNoteUIState.BookPanel.GetPageIndex<ShadowPage1>();

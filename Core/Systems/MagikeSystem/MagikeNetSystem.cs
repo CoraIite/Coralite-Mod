@@ -21,7 +21,7 @@ namespace Coralite.Core.Systems.MagikeSystem
         /// </summary>
         public static void SendImmediateMagikePack(MagikeNetPack pack, Action<ModPacket> writeSpecial = null)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             ModPacket modPacket = Coralite.Instance.GetPacket();
@@ -42,7 +42,7 @@ namespace Coralite.Core.Systems.MagikeSystem
                 return;
 
             SendTime = 0;
-            if (MagikeNetPacks.Count < 1 || !VaultUtils.isServer)//只有服务器应该执行该操作
+            if (MagikeNetPacks.Count < 1 || Helper.NotServer)//只有服务器应该执行该操作
                 return;
 
             SendMagikePack();
@@ -114,7 +114,7 @@ namespace Coralite.Core.Systems.MagikeSystem
                         int dropContainerId = reader.ReadInt32();
                         int dropSlotIndex = reader.ReadInt32();
                         //客户端取出请求只应由服务端权威执行（取出+清空槽位+回传同步）
-                        if (VaultUtils.isServer
+                        if (Helper.IsServer
                             && entity.TryGetComponent(dropContainerId, out ItemContainer dropContainer))
                         {
                             if (dropSlotIndex >= 0)
@@ -124,7 +124,7 @@ namespace Coralite.Core.Systems.MagikeSystem
                         }
                         break;
                     case MagikeNetPackType.Charger_ToggleOption:
-                        if (VaultUtils.isServer
+                        if (Helper.IsServer
                             && entity.TryGetComponent(MagikeComponentID.MagikeFactory, out MagikeFactory factory)
                             && factory is Charger charger)
                         {
@@ -134,7 +134,7 @@ namespace Coralite.Core.Systems.MagikeSystem
                         break;
                     case MagikeNetPackType.LinerSender_RemoveReceiver:
                         int receiverIndex = reader.ReadInt32();
-                        if (VaultUtils.isServer
+                        if (Helper.IsServer
                             && entity.TryGetComponent(MagikeComponentID.MagikeSender, out MagikeSender sender)
                             && sender is MagikeLinerSender linerSender
                             && linerSender.Receivers.IndexInRange(receiverIndex))
@@ -143,13 +143,13 @@ namespace Coralite.Core.Systems.MagikeSystem
                         }
                         break;
                     case MagikeNetPackType.CraftAltar_StopWork:
-                        if (VaultUtils.isServer
+                        if (Helper.IsServer
                             && entity.TryGetComponent(MagikeComponentID.MagikeFactory, out MagikeFactory craftFactory)
                             && craftFactory is CraftAltar craftAltar)
                             craftAltar.StopWork();
                         break;
                     case MagikeNetPackType.CraftAltar_SetMode:
-                        if (VaultUtils.isServer
+                        if (Helper.IsServer
                             && entity.TryGetComponent(MagikeComponentID.MagikeFactory, out MagikeFactory modeFactory)
                             && modeFactory is CraftAltar modeAltar)
                         {

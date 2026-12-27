@@ -21,7 +21,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Projectile.width = Projectile.height = 10;
             Projectile.friendly = true;
             Projectile.aiStyle = -1;
-            Projectile.timeLeft = GetPreTime()+60;
+            Projectile.timeLeft = GetPreTime() + 60;
         }
 
         public override bool? CanCutTiles() => false;
@@ -47,7 +47,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
                 if (Timer % 8 == 0)
                 {
-                    var p = PRTLoader.NewParticle<CrossLightParticle>(Main.screenPosition + new Vector2(Main.screenWidth / 2 + Main.rand.Next(-150, 150), Main.rand.Next(130,255)), Helper.NextVec2Dir(0.3f,0.6f), Coralite.ShadowPurple, Main.rand.NextFloat(0.5f, 0.9f));
+                    var p = PRTLoader.NewParticle<CrossLightParticle>(Main.screenPosition + new Vector2(Main.screenWidth / 2 + Main.rand.Next(-150, 150), Main.rand.Next(130, 255)), Helper.NextVec2Dir(0.3f, 0.6f), Coralite.ShadowPurple, Main.rand.NextFloat(0.5f, 0.9f));
 
                     p.Rotation = MathHelper.PiOver4;
                     p.maxTime = Main.rand.Next(16, 32);
@@ -78,9 +78,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, anisotropicClamp, DepthStencilState.None, EffectLoader.OverflowHiddenRasterizerState, null, Main.GameViewMatrix.TransformationMatrix);
 
             Utils.DrawBorderStringBig(spriteBatch, ModContent.GetInstance<ShadowBall>().DisplayName.Value
-                ,  new Vector2(Main.screenWidth/2, 130), Coralite.ShadowPurple, 1f, 0.5f);
+                , new Vector2(Main.screenWidth / 2, 130), Coralite.ShadowPurple, 1f, 0.5f);
 
-            var barPos = new Vector2(Main.screenWidth/2,225);
+            var barPos = new Vector2(Main.screenWidth / 2, 225);
             for (int i = 0; i < 8; i++)
                 spriteBatch.Draw(mainTex, barPos + ((i * MathHelper.PiOver4).ToRotationVector2() * 2), null
                     , Color.Purple * 0.5f, 0f, origin, 1.7f, SpriteEffects.None, 0f);
@@ -96,7 +96,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
                 for (int i = 0; i < 4; i++)
                 {
-                    Helper.DrawPrettyLine(1, 0, new Vector2(Main.screenWidth / 2 + k * RectScale * RectScale * 380/2, (130 + 255) / 2), Coralite.ShadowPurple with { A = 0 } * 0.6f, Coralite.ShadowPurple * 0.7f, RectScale, 0, 0.2f, 0.7f, 1, MathHelper.PiOver2, 4-i*0.7f, new Vector2(2, 1));
+                    Helper.DrawPrettyLine(1, 0, new Vector2(Main.screenWidth / 2 + k * RectScale * RectScale * 380 / 2, (130 + 255) / 2), Coralite.ShadowPurple with { A = 0 } * 0.6f, Coralite.ShadowPurple * 0.7f, RectScale, 0, 0.2f, 0.7f, 1, MathHelper.PiOver2, 4 - i * 0.7f, new Vector2(2, 1));
                 }
             }
 

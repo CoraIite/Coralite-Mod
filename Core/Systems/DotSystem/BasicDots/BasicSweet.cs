@@ -29,7 +29,7 @@ namespace Coralite.Core.Systems.DotSystem.BasicDots
         /// <summary>
         /// 其他dot伤害加成的倍率
         /// </summary>
-        public float ExtraOtherDotDamageBonus= 0;
+        public float ExtraOtherDotDamageBonus = 0;
 
         public float OtherDotDamageBonus => BasicOtherDotDamageBonus + ExtraOtherDotDamageBonus;
 

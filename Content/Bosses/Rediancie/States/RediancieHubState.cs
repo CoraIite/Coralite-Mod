@@ -1,7 +1,6 @@
 using Coralite.Content.Bosses.Rediancie.Core;
 using InnoVault.StateMachines;
 using Terraria;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {

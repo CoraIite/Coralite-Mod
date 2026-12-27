@@ -3,7 +3,7 @@ using Coralite.Core.Systems.DotSystem.BasicDots;
 
 namespace Coralite.Content.Items.DessertSeries.CommonDots
 {
-    public class RockSugarDot: BasicSweet
+    public class RockSugarDot : BasicSweet
     {
         public override string Texture => AssetDirectory.DessertSeriesItem + Name;
 

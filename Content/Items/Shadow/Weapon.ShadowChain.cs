@@ -23,7 +23,7 @@ using static Terraria.ModLoader.ModContent;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class ShadowChain : BaseSilkKnifeItem,IConsultableItem
+    public class ShadowChain : BaseSilkKnifeItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();

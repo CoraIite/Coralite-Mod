@@ -28,7 +28,7 @@ namespace Coralite.Content.Items.ShadowCastle
     /// 连段3：左键侧下挥，右键横挥
     /// 左键攻击后摇长但是伤害高，右键伤害低但是攻速快
     /// </summary>
-    public class Shadura : ModItem,IConsultableItem
+    public class Shadura : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
@@ -408,7 +408,7 @@ namespace Coralite.Content.Items.ShadowCastle
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 2;

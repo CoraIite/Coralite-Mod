@@ -268,7 +268,7 @@ namespace Coralite.Content.Items.RedJades
             if (onHitTimer == 0)
             {
                 onHitTimer = 1;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float baseScale = 1;

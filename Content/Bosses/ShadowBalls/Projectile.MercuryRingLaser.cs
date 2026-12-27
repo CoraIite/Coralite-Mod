@@ -18,7 +18,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public override bool PreDraw(ref Color lightColor)
         {
             Draw();
-            return false;   
+            return false;
         }
     }
 }

@@ -41,7 +41,7 @@ namespace Coralite.Content.CustomHooks
             if (NPC.AnyNPCs(ModContent.NPCType<ShadowBall>()))
                 return true;
 
-            int t =ModContent.ProjectileType<SpawnProj>();
+            int t = ModContent.ProjectileType<SpawnProj>();
 
             foreach (var proj in Main.ActiveProjectiles)
                 if (proj.type == t)

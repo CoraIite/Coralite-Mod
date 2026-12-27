@@ -1,5 +1,4 @@
 using Coralite.Content.Particles;
-using Coralite.Content.Prefixes.FairyWeaponPrefixes;
 using Coralite.Core;
 using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
@@ -15,7 +14,7 @@ namespace Coralite.Content.Bosses.ShadowBalls;
 /// </summary>
 public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
 {
-    public override string Texture => AssetDirectory.Vanilla+"Projectile_962";
+    public override string Texture => AssetDirectory.Vanilla + "Projectile_962";
 
     public ref float Biome => ref Projectile.ai[0];
     public ref float OwnerIndex => ref Projectile.ai[1];
@@ -25,7 +24,7 @@ public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
     public ref float Timer => ref Projectile.localAI[2];
 
     public int frameX;
-    public int targetPlayer=-1;
+    public int targetPlayer = -1;
 
     public override void SetStaticDefaults()
     {
@@ -148,7 +147,7 @@ public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
                     if (Timer < 1)
                     {
                         Timer = 0;
-                        State = 4; 
+                        State = 4;
                         for (int i = 0; i < 12; i++)
                         {
                             Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame, Helper.NextVec2Dir(2, 4), Alpha: 150, Scale: Main.rand.NextFloat(1, 1.5f));
@@ -185,7 +184,7 @@ public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
     public void StopAttack()
     {
         State = 4;
-        if (Timer<80)
+        if (Timer < 80)
         {
             Timer = 80;
         }
@@ -221,7 +220,7 @@ public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
 
         for (int i = 0; i < 14; i++)
         {
-            Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(20, 20), dustType, Helper.NextVec2Dir(0.3f, 3),Scale:Main.rand.NextFloat(1,2));
+            Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(20, 20), dustType, Helper.NextVec2Dir(0.3f, 3), Scale: Main.rand.NextFloat(1, 2));
         }
 
         if (Projectile.frame < 2)
@@ -238,12 +237,12 @@ public class GravityStone : CoraliteBossHostileProj, IShadowBallProj
         {
             Vector2 off = (Main.GlobalTimeWrappedHourly * 1.5f + i * MathHelper.TwoPi / 6).ToRotationVector2() * 3;
 
-            Projectile.QuickFrameDraw(frameBox, (Coralite.ShadowPurple * 0.8f * Alpha) with { A=0}, 0, off);
+            Projectile.QuickFrameDraw(frameBox, (Coralite.ShadowPurple * 0.8f * Alpha) with { A = 0 }, 0, off);
         }
 
-        Projectile.DrawShadowTrailsSacleStep((Coralite.ShadowPurple* Alpha) with { A = 0 }, 0.7f, 0.7f / 10, 1, 10, 2,0.5f/10,frameBox);
+        Projectile.DrawShadowTrailsSacleStep((Coralite.ShadowPurple * Alpha) with { A = 0 }, 0.7f, 0.7f / 10, 1, 10, 2, 0.5f / 10, frameBox);
 
-        Projectile.QuickFrameDraw(frameBox, lightColor* Alpha, 0);
+        Projectile.QuickFrameDraw(frameBox, lightColor * Alpha, 0);
 
         return false;
     }

@@ -55,7 +55,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.SetSpriteDirectionFoTarget();
             boss.SetRotationNormally(ZacurrentDirector.ChargeRotRate);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 float length = Helper.Lerp(80f, 750f,
                     ctx.Timer / 40f);
@@ -91,7 +91,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.velocity = Vector2.Zero;
             ctx.NetUpdate();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, npc.Center, pitch: ZacurrentDirector.ElectricOrbPitch);
                 SoundEngine.PlaySound(CoraliteSoundID.Roar, npc.Center);

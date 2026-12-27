@@ -74,7 +74,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         private void StartNightWorldValueSync(On_Main.orig_UpdateTime_StartNight orig, ref bool stopEvents)
         {
             orig.Invoke(ref stopEvents);
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 SendWorldValue(-1);
         }
 
@@ -142,7 +142,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
 
         public static void ServerHandleWorldValueRequest(BinaryReader reader, int fromWho)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             reader.ReadInt32(); // 忽略包内 toWho，防伪造窥视/定向污染其它客户端
@@ -154,7 +154,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
 
         public static void ServerHandleWorldFlagChangeRequest(BinaryReader reader, int fromWho)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             int flagType = reader.ReadInt32();
@@ -211,7 +211,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         /// </summary>
         public static void SendWorldValue(int toWho)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             ModPacket p = Coralite.Instance.GetPacket();
@@ -225,7 +225,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         /// </summary>
         public static void ReceiveWorldValue(BinaryReader reader)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             waitForSync = false;

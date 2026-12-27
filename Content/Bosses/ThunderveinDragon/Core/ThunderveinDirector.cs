@@ -1,6 +1,3 @@
-using Coralite.Helpers;
-using Terraria;
-
 namespace Coralite.Content.Bosses.ThunderveinDragon.Core
 {
     /// <summary>
@@ -12,7 +9,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.Core
 
         /// <summary>落雷追击：保持 400～600 px 的横向带宽，X 18/0.35/0.6，Y 阈值 70、15/0.25/0.6，向上飞 0.4/15/0.93。沿用旧值 AI.FallingThunder.cs:32-49</summary>
         public static readonly ThunderveinChaseProfile FallingChase = new(400f, 600f, 18f, 0.35f, 0.6f, 70f, 15f, 0.25f, 0.6f, true, 0.4f, 15f, 0.93f, false);
-        
+
         /// <summary>闪电突袭追击：带宽 350～550 px，其余同落雷。沿用旧值 AI.LightningRaid.cs:30-48</summary>
         public static readonly ThunderveinChaseProfile RaidChase = new(350f, 550f, 18f, 0.35f, 0.6f, 70f, 15f, 0.25f, 0.6f, true, 0.4f, 15f, 0.93f, false);
         /// <summary>吐息追击（目标点玩家头顶 300）：X 超 400 才前进 18/0.3/0.6，Y 70、15/0.25/0.6，向上飞 0.75/20/0.9。沿用旧值 AI.LightningBreath.cs:34-50</summary>

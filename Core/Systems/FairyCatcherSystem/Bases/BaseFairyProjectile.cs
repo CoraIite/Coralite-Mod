@@ -1087,15 +1087,15 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.Bases
 
             float alpha = ImmuneTimer > 0 && ImmuneTimer % 8 < 4 ? 0.4f : 1f;
             _buffIterationDepth++;
-                if (HasBuff)
-                    foreach (var buff in _buffs)
-                        buff.PreDraw(Projectile.Center, Projectile.Size, ref lightColor, alpha);
+            if (HasBuff)
+                foreach (var buff in _buffs)
+                    buff.PreDraw(Projectile.Center, Projectile.Size, ref lightColor, alpha);
 
-                DrawSelf(Main.spriteBatch, Main.screenPosition, lightColor * alpha);
+            DrawSelf(Main.spriteBatch, Main.screenPosition, lightColor * alpha);
 
-                if (HasBuff)
-                    foreach (var buff in _buffs)
-                        buff.PostDraw(Projectile.Center, Projectile.Size, lightColor, alpha);
+            if (HasBuff)
+                foreach (var buff in _buffs)
+                    buff.PostDraw(Projectile.Center, Projectile.Size, lightColor, alpha);
 
 
             if (State == AIStates.Skill && TryGetCurrentSkill(out skill))

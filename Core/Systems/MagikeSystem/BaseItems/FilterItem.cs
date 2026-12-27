@@ -76,7 +76,7 @@ namespace Coralite.Core.Systems.MagikeSystem.BaseItems
 
         internal static void Hander_PlaceFilter(BinaryReader reader, int whoAmI)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             int ownerIndex = reader.ReadInt32();

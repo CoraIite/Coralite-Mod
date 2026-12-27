@@ -49,7 +49,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.SetVelocitySlowDown(0.93f);
                         ctx.SetRotationLetItGo();
                         ctx.Npc.rotation += MathF.Sign(ctx.Npc.velocity.X) * ctx.Npc.velocity.Length() / 60f;
-                        ctx.CoreOffsetRadius = Helper.Lerp(25, 5, Timer/25f);
+                        ctx.CoreOffsetRadius = Helper.Lerp(25, 5, Timer / 25f);
                         ctx.CoreOffset_AngledTo_P2(0.3f);
 
                         if (Timer > 25)
@@ -73,7 +73,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Ready://准备
                     if (Timer == 1)//几轮
                     {
-                        ctx.Recorder1 = Main.rand.Next(5, 9);
+                        ctx.Recorder1 = Main.rand.Next(3, 7);
                         ctx.NetUpdate();
                     }
                     break;
@@ -85,9 +85,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             dir += Main.rand.NextFloat(-MathHelper.TwoPi / 6, MathHelper.TwoPi / 6);
 
                             float distance = Vector2.Distance(ctx.Npc.Center, ctx.Target.Center);
-                            float speed = 5 + Helper.Clamp(distance / (16 * 80), 0, 1) * 10+Main.rand.NextFloat(-5,5);
+                            float speed = 5 + Helper.Clamp(distance / (16 * 80), 0, 1) * 10 + Main.rand.NextFloat(-5, 5);
 
-                            if (Vector2.Distance(ctx.Target.Center,ctx.Npc.Center)>16*30)//超出一定距离固定靠近
+                            if (Vector2.Distance(ctx.Target.Center, ctx.Npc.Center) > 16 * 30)//超出一定距离固定靠近
                             {
                                 dir = (ctx.Target.Center - ctx.Npc.Center).ToRotation() + Main.rand.NextFloat(-0.5f, 0.5f);
                             }
@@ -95,7 +95,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<MercuryBurst>(ctx.Npc.Center, (dir + MathHelper.Pi).ToRotationVector2(), Helper.GetProjDamage(80, 90, 100), 0, ai0: ctx.Npc.whoAmI, ai1: 120, ai2: 32 * speed);
                             ctx.Recorder2 = p.whoAmI;
 
-                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0);
+                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0, damageType: DamageClass.Generic);
                         }
                     }
                     break;

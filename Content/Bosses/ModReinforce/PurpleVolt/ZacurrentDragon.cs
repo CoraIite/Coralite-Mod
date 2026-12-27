@@ -11,7 +11,6 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
 using Terraria;
-using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.Graphics.Effects;
@@ -506,7 +505,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             ResetAllOldCaches();
             NPC.netUpdate = true;
 
-            if (!VaultUtils.isServer && !SkyManager.Instance["ZacurrentSky"].IsActive())//如果这个天空没激活
+            if (Helper.NotServer && !SkyManager.Instance["ZacurrentSky"].IsActive())//如果这个天空没激活
             {
                 SkyManager.Instance.Activate("ZacurrentSky");
             }
@@ -516,7 +515,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         {
             oldSpriteDirection = NPC.spriteDirection;
 
-            if (!VaultUtils.isServer && currentSurrounding)
+            if (Helper.NotServer && currentSurrounding)
             {
                 Lighting.AddLight(NPC.Center, ZacurrentPink.ToVector3());
                 if (Main.rand.NextBool(3))
@@ -529,7 +528,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public static void UpdateSky()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             ZacurrentSky sky = (ZacurrentSky)SkyManager.Instance["ZacurrentSky"];
@@ -541,7 +540,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public static void SetBackgroundLight(float light, int fadeTime, int exchangeTime = 5)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             ZacurrentSky sky = (ZacurrentSky)SkyManager.Instance["ZacurrentSky"];
@@ -577,7 +576,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         /// <summary>一圈圈向外铺开的红色电粒子，死亡演出与击穿瞬间共用。纯视觉，服务端不跑。</summary>
         public static void BurstRing(Vector2 center)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             for (int i = 0; i < 30; i++)
@@ -696,7 +695,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public void InitOldFrame()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             oldFrame ??= new Point[trailCacheLength];
@@ -706,7 +705,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public void InitOldDirection()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             oldDirection ??= new int[trailCacheLength];
@@ -716,7 +715,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public void UpdateOldFrame()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             for (int i = 0; i < oldFrame.Length - 1; i++)
@@ -726,7 +725,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public void UpdateOldDirection()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             for (int i = 0; i < oldDirection.Length - 1; i++)
@@ -736,7 +735,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public void ResetAllOldCaches()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             NPC.InitOldPosCache(trailCacheLength);
@@ -747,7 +746,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public void UpdateAllOldCaches()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             NPC.UpdateOldPosCache();

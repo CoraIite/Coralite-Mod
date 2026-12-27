@@ -7528,3 +7528,21 @@ NightsEdgeREa7: {
 		{$Mods.Coralite.Misc.ComeFrom.Originate}
 		'''
 }
+
+MacaronTart: {
+	DisplayName: 马卡龙挞
+	Tooltip:
+		'''
+		{$CommonItemTooltip.MajorStats}
+		本店的特色甜点！嘿嘿，像我们两姐妹一样可爱又美味哦。
+		'''
+}
+
+TwistSpiranthes: {
+	DisplayName: 绶梦
+	Tooltip:
+		'''
+		命中后生成入绶梦螺旋并获得1个[c/fa0064:梦魇光能]
+		[c/fa0064:梦魇光能]到达上限后将其全部消耗并延长绶梦螺旋的持续时间
+		'''
+}

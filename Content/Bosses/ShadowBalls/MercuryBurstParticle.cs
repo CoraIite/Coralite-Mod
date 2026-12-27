@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             Texture2D tex = TexValue;
 
-            var frameBox = tex.Frame(4, 13,Frame.X, Frame.Y);
+            var frameBox = tex.Frame(4, 13, Frame.X, Frame.Y);
 
             Vector2 origin = new Vector2(0, frameBox.Height);
 

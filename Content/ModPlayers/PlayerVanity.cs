@@ -142,7 +142,7 @@ namespace Coralite.Content.ModPlayers
                         continue;
                     layer.Hide();
                 }
-            }    
+            }
         }
     }
 }

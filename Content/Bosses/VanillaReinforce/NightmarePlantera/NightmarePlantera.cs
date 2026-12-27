@@ -11,11 +11,9 @@ using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
 using System;
 using System.IO;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.Graphics.Effects;
@@ -30,8 +28,6 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         private Player Target => Main.player[NPC.target];
 
-        // ai[0]=平坦状态 id（FSM 同步，永不手写），ai[1]=AttackSeed，ai[2]=SonState，ai[3]=SyncTimer
-        // 招式全部拆平之后 ai[2]/ai[3] 只由基座的 ResetAttackLocals 复位，招式体一律走热字段。
         internal ref float Phase => ref NPC.ai[0];
         internal ref float SonState => ref NPC.ai[2];
         internal ref float Timer => ref NPC.ai[3];
@@ -42,10 +38,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         internal UnifiedRandom AttackRandom;
         private bool aiBootstrapped;
 
-        /// <summary>当前平坦状态 id；中途加入的客户端也能直接从 ai[0] 读出来。</summary>
+        /// <summary>当前平坦状态 id</summary>
         internal int CurrentStateId => StateMachine?.CurrentState?.StateId ?? (int)NPC.ai[0];
 
-        /// <summary>当前状态所属的宏观阶段。BOSS 头像 / 伤害修正 / 外部弹幕都读它，不再直接比 ai[0]。</summary>
+        /// <summary>当前状态所属的宏观阶段。BOSS 头像 / 伤害修正 / 外部弹幕都读它</summary>
         internal int CurrentMacroPhase => (int)NightmarePlanteraStateBase.MacroPhaseOf(CurrentStateId);
 
         public float EXai1;
@@ -68,10 +64,10 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// </summary>
         public int fantasyKillCount;
 
-        public static Asset<Texture2D> tentacleTex;
-        public static Asset<Texture2D> tentacleFlowTex;
-        public static Asset<Texture2D> waterFlowTex;
-        public static Asset<Texture2D> flowerParticleTex;
+        public static ATex tentacleTex;
+        public static ATex tentacleFlowTex;
+        public static ATex waterFlowTex;
+        public static ATex flowerParticleTex;
 
         /// <summary> 自身BOSS的索引，用于方便爪子获取自身/ </summary>
         public static int NPBossIndex = -1;
@@ -116,8 +112,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         public override void SetDefaults()
         {
-            NPC.width = 88;
-            NPC.height = 88;
+            NPC.width = NPC.height = 88;
             NPC.lifeMax = 20_0000;
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
@@ -147,48 +142,9 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
-            if (Helper.GetJourneyModeStrangth(out float journeyScale, out NPCStrengthHelper nPCStrengthHelper))
-            {
-                if (nPCStrengthHelper.IsExpertMode)
-                {
-                    NPC.lifeMax = (int)((23_5000 + (numPlayers * 5_4000)) / journeyScale);
-                    NPC.damage = 100;
-                    NPC.defense = 35;
-                }
-
-                if (nPCStrengthHelper.IsMasterMode)
-                {
-                    NPC.lifeMax = (int)((30_8000 + (numPlayers * 7_8000)) / journeyScale);
-                    NPC.defense = 55;
-                    NPC.damage = 120;
-                }
-
-                if (Main.getGoodWorld)
-                {
-                    NPC.damage = 140;
-                    NPC.defense = 65;
-                }
-
-                return;
-            }
-
-            NPC.lifeMax = 23_5000 + (numPlayers * 5_4000);
-            NPC.damage = 100;
-            NPC.defense = 55;
-
-            if (Main.masterMode)
-            {
-                NPC.lifeMax = 30_8000 + (numPlayers * 7_8000);
-                NPC.defense = 55;
-                NPC.damage = 120;
-            }
-
-            if (Main.getGoodWorld)
-            {
-                NPC.lifeMax = 43_2000 + (numPlayers * 10_0000);
-                NPC.damage = 140;
-                NPC.defense = 65;
-            }
+            NPC.InitDamage(100, 120, 140);
+            NPC.InitDefence(55, 60, 65);
+            NPC.InitLifeMax(numPlayers, 23_5000, 5_4000, 30_8000, 7_8000, 43_2000, 10_0000);
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
@@ -211,6 +167,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                 ItemDropRule.Common(ModContent.ItemType<LostSevensideHook>(), 1, 1, 1),
                 ItemDropRule.Common(ModContent.ItemType<DreamShears>(), 1, 1, 1),
                 ItemDropRule.Common(ModContent.ItemType<EuphorbiaMilii>(), 1, 1, 1),
+                ItemDropRule.Common(ModContent.ItemType<TwistSpiranthes>(), 1, 1, 1),
 
                 ItemDropRule.Common(ModContent.ItemType<Lycoris>(), 1, 1, 1),
                 ItemDropRule.Common(ModContent.ItemType<BoneRing>(), 1, 1, 1),
@@ -225,7 +182,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                 ItemDropRule.Common(ModContent.ItemType<Eden>(), 1, 1, 1),
             ];
 
-            notExpertRule.OnSuccess(new FewFromRulesRule(2, 1, weaponTypes));
+            notExpertRule.OnSuccess(new FewFromRulesRule(3, 1, weaponTypes));
 
             npcLoot.Add(notExpertRule);
         }

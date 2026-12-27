@@ -86,7 +86,7 @@ namespace Coralite.Content.Items.DessertSeries
             Projectile.rotation = Projectile.velocity.ToRotation();
 
             Projectile.ai[2]++;
-            if (Projectile.ai[2]>50*Projectile.MaxUpdates)
+            if (Projectile.ai[2] > 50 * Projectile.MaxUpdates)
             {
                 Projectile.velocity.X *= 0.99f;
                 if (Projectile.velocity.Y < 10)
@@ -129,7 +129,7 @@ namespace Coralite.Content.Items.DessertSeries
             for (int i = 0; i < remainingHits; i++)
             {
                 Vector2 velocity = rot.ToRotationVector2() * 6f;
-                Projectile.NewProjectileFromThis<HawthornProj>(Projectile.Center + dir * 18 * Projectile.scale * i, velocity, Projectile.damage, Projectile.knockBack,30);
+                Projectile.NewProjectileFromThis<HawthornProj>(Projectile.Center + dir * 18 * Projectile.scale * i, velocity, Projectile.damage, Projectile.knockBack, 30);
 
                 rot += MathHelper.TwoPi / remainingHits;
             }
@@ -142,7 +142,7 @@ namespace Coralite.Content.Items.DessertSeries
             Vector2 pos = Projectile.Center - Main.screenPosition;
             Vector2 origin = new Vector2(box.Width * 0.84f, box.Height * 0.16f);
 
-            Main.spriteBatch.Draw(tex, pos, box, lightColor*Alpha, Projectile.rotation + MathHelper.PiOver4, origin, Projectile.scale, 0, 0);
+            Main.spriteBatch.Draw(tex, pos, box, lightColor * Alpha, Projectile.rotation + MathHelper.PiOver4, origin, Projectile.scale, 0, 0);
 
             return false;
         }
@@ -159,7 +159,7 @@ namespace Coralite.Content.Items.DessertSeries
 
             Projectile.width = Projectile.height = 20;
             Projectile.aiStyle = -1;
-            Projectile.timeLeft = 60*6;
+            Projectile.timeLeft = 60 * 6;
             Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = false;
@@ -179,12 +179,12 @@ namespace Coralite.Content.Items.DessertSeries
         {
             Projectile.rotation += MathF.Sign(Projectile.velocity.X) * Projectile.velocity.Length() / 40;
             Timer++;
-            if (Projectile.velocity.Y<10)
+            if (Projectile.velocity.Y < 10)
             {
                 Projectile.velocity.Y += 0.25f;
             }
 
-            if (Timer>30)
+            if (Timer > 30)
             {
                 Projectile.velocity.X *= 0.99f;
             }
@@ -193,7 +193,7 @@ namespace Coralite.Content.Items.DessertSeries
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
             Projectile.TileReflect(oldVelocity, 0.1f, 0.25f);
-            if (Projectile.timeLeft>30)
+            if (Projectile.timeLeft > 30)
             {
                 Projectile.timeLeft -= 30;
             }

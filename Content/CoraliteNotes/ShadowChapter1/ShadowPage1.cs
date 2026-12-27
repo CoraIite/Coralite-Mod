@@ -82,7 +82,7 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
                         NewShadowImage<ShadowDart>(pos);
                         break;
                 }
-                rot += MathHelper.Pi / (castleItems );
+                rot += MathHelper.Pi / (castleItems);
             }
         }
 

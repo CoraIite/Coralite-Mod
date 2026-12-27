@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             float baseRot = owner.LockTimer * 0.01f * dir;
             float tiltSplit = dir * 0.35f;
 
-            ball.lockRotation = ball.lockRotation.AngleLerp((ctx.Npc.Center - owner.NPC.Center).ToRotation(),0.2f);
+            ball.lockRotation = ball.lockRotation.AngleLerp((ctx.Npc.Center - owner.NPC.Center).ToRotation(), 0.2f);
 
             GetRingAngles(owner, tiltSplit, out float zyRot, out float xyRot);
             Vector2 targetPos = owner.NPC.Center + ball.Rotate3D(percent, 110 + (count * 2), baseRot, zyRot, xyRot, owner.LockLerpPercent);
@@ -47,7 +47,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             0.02f + (chaseF * 0.5f));
 
                         if (Vector2.Distance(ctx.Npc.Center, targetPos) < 4)
-                           SwitchBeat(ctx , (int)Beat.Locked);
+                            SwitchBeat(ctx, (int)Beat.Locked);
                     }
                     break;
                 case Beat.Locked:

@@ -135,7 +135,7 @@ namespace Coralite.Content.Items.FlyingShields.Accessories
                 float startAngle = Main.rand.Next(12) * MathHelper.TwoPi / 12;
 
                 flyingShieldGuard.TurnToDashing(this, 12, dashDirection, 35f);
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     Main.instance.CameraModifiers.Add(new MoveModifyer(5, 40));
 
                 Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero,
@@ -326,7 +326,7 @@ namespace Coralite.Content.Items.FlyingShields.Accessories
                 onHitTimer = 1;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             Dust dust;

@@ -209,7 +209,7 @@ namespace Coralite.Content.ModPlayers
             DashDelayModifyer = StatModifier.Default;
             DashDir = -1;
 
-            if (!VaultUtils.isServer && Core.Loaders.KeybindLoader.Dash.JustReleased)
+            if (Helper.NotServer && Core.Loaders.KeybindLoader.Dash.JustReleased)
             {
                 if (Player.controlUp)//上下优先
                 {

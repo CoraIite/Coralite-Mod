@@ -1,10 +1,8 @@
 ﻿using Coralite.Content.Items.LandOfTheLustrousSeries;
 using Coralite.Content.Items.MagikeSeries1;
 using Coralite.Content.Items.MagikeSeries2;
-using Coralite.Content.Items.ThyphionSeries;
 using Coralite.Content.NPCs.Crystalline.Core;
 using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
@@ -15,7 +13,6 @@ using System;
 using System.IO;
 using Terraria;
 using Terraria.DataStructures;
-using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 

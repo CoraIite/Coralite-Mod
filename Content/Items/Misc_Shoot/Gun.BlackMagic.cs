@@ -48,7 +48,7 @@ namespace Coralite.Content.Items.Misc_Shoot
             }
 
             shootCount = 0;
-            Projectile.NewProjectile(source, position, velocity, ProjectileType<RubyBullet>(), damage*2, knockback, player.whoAmI);
+            Projectile.NewProjectile(source, position, velocity, ProjectileType<RubyBullet>(), damage * 2, knockback, player.whoAmI);
 
             return false;
         }
@@ -112,7 +112,7 @@ namespace Coralite.Content.Items.Misc_Shoot
         {
             Projectile.ShimmerReflect();
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             const int trailCount = 14;
@@ -163,7 +163,7 @@ namespace Coralite.Content.Items.Misc_Shoot
             float rot = Main.rand.NextFloat(MathHelper.TwoPi);
             for (int i = 0; i < 5; i++)
             {
-                Projectile.NewProjectileFromThis<RubyShape>(Projectile.Center, (rot+Main.rand.NextFloat(-0.3f,0.3f)).ToRotationVector2()*Main.rand.NextFloat(14, 20), (int)(Projectile.damage * 0.35f), Projectile.knockBack * 0.3f);
+                Projectile.NewProjectileFromThis<RubyShape>(Projectile.Center, (rot + Main.rand.NextFloat(-0.3f, 0.3f)).ToRotationVector2() * Main.rand.NextFloat(14, 20), (int)(Projectile.damage * 0.35f), Projectile.knockBack * 0.3f);
                 rot += MathHelper.TwoPi / 5;
             }
         }

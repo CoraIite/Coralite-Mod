@@ -73,7 +73,8 @@ namespace Coralite.Content.Projectiles.Projectiles_Magic
                 default:
                 case -1:     //紫色
                     {
-                        trailStyle ??= new StrokeStyle {
+                        trailStyle ??= new StrokeStyle
+                        {
                             Parameterization = StrokeParameterization.PointIndex,
                             WidthFunction = TrailWidth,
                             ColorFunction = TrailColorPurple,
@@ -82,7 +83,8 @@ namespace Coralite.Content.Projectiles.Projectiles_Magic
                     break;
                 case 1:     //粉色
                     {
-                        trailStyle ??= new StrokeStyle {
+                        trailStyle ??= new StrokeStyle
+                        {
                             Parameterization = StrokeParameterization.PointIndex,
                             WidthFunction = TrailWidth,
                             ColorFunction = TrailColorPink,
@@ -121,7 +123,8 @@ namespace Coralite.Content.Projectiles.Projectiles_Magic
             if (trailStyle == null)
                 return;
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World)
+            {
                 Blend = BlendState.AlphaBlend,
             });
         }

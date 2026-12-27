@@ -75,7 +75,7 @@ namespace Coralite.Core.Systems.KeySystem
                 return;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 ServerSendUnlockKnowledge(playerIndex, knowledge.InnerType, color);
         }
 
@@ -84,7 +84,7 @@ namespace Coralite.Core.Systems.KeySystem
         /// </summary>
         public static void ServerSendUnlockKnowledge(int toPlayer, int knowledgeId, Color color)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             ModPacket packet = Coralite.Instance.GetPacket();
@@ -102,7 +102,7 @@ namespace Coralite.Core.Systems.KeySystem
         /// </summary>
         public static void HandleUnlockKnowledge(BinaryReader reader)
         {
-            if (VaultUtils.isServer || Main.dedServ)
+            if (Helper.IsServer || Main.dedServ)
                 return;
 
             int knowledgeId = reader.ReadInt32();

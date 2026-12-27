@@ -53,11 +53,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.SpawnStarCircle:
                     {
-                        ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 2.5f+2.5f*MathF.Cos(Timer*0.08f), 0.2f);
-                        ctx.Npc.rotation +=  0.05f;
+                        ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 2.5f + 2.5f * MathF.Cos(Timer * 0.08f), 0.2f);
+                        ctx.Npc.rotation += 0.05f;
                         ctx.CoreOffset_AngledTo_P2(0.25f);
 
-                        if (Timer%20==0)
+                        if (Timer % 20 == 0)
                         {
                             ShadowBall.StarlineSound(ctx.Npc.Center);
                         }
@@ -90,7 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.SpawnStarCircle:
                     if (Timer % 20 == 0)
                     {
-                        ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.004f), 0);
+                        ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.004f), 0, damageType: DamageClass.Generic);
 
                         int round = (int)(Timer / 20);
 

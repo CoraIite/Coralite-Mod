@@ -151,7 +151,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
         {
             if (AttackTime > 0)
             {
-                if (AttackTime == 1 && !VaultUtils.isServer)
+                if (AttackTime == 1 && Helper.NotServer)
                 {
                     Vector2 dir2 = (InMousePos - Projectile.Center).SafeNormalize(Vector2.Zero);
 

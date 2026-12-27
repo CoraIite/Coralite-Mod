@@ -3,7 +3,6 @@ using Coralite.Content.CoraliteNotes.FlowerGunChapter;
 using Coralite.Content.Items.ShadowCastle;
 using Coralite.Core;
 using Coralite.Core.Configs;
-using Coralite.Core.Loaders;
 using Coralite.Core.Prefabs.Projectiles;
 using Coralite.Core.Systems.KeySystem;
 using Coralite.Helpers;
@@ -182,7 +181,8 @@ namespace Coralite.Content.Items.HyacinthSeries
 
             Projectile.oldPos[11] = Projectile.Center + Projectile.velocity;
 
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = TrailWidth,
                 ColorFunction = TrailColor,
@@ -203,7 +203,7 @@ namespace Coralite.Content.Items.HyacinthSeries
         {
             Projectile.NewProjectileFromThis<ArethusaExplosion>(Projectile.Center, Vector2.Zero
                 , Projectile.damage, Projectile.knockBack);
-            if (VisualEffectSystem.HitEffect_Dusts && !VaultUtils.isServer)
+            if (VisualEffectSystem.HitEffect_Dusts && Helper.NotServer)
             {
                 for (int j = 0; j < 8; j++)
                     Dust.NewDustPerfect(Projectile.Center, ModContent.DustType<ArethusaPetal>(), (j * 0.785f).ToRotationVector2() * Main.rand.NextFloat(0.25f, 1.5f));
@@ -224,7 +224,8 @@ namespace Coralite.Content.Items.HyacinthSeries
             if (trailStyle == null)
                 return;
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World)
+            {
                 Blend = BlendState.AlphaBlend,
             });
         }

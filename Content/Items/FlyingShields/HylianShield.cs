@@ -599,7 +599,7 @@ namespace Coralite.Content.Items.FlyingShields
 
         public static Particle Spawn(Vector2 center, Color newcolor, float baseScale, float rotation, Vector2 circleScale, Color? nextcolor = null)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             LightCiecleParticle p = PRTLoader.NewParticle<LightCiecleParticle>(center, Vector2.Zero, newcolor, baseScale);

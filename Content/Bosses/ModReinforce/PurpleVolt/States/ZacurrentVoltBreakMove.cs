@@ -67,7 +67,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.frame.Y = 8;
             ctx.NetUpdate();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched("Electric/Charge", 1f, 0, npc.Center);
             }
@@ -124,7 +124,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.frame.Y--;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (ctx.Timer < BreakChargeFrames / 2)
                 {
@@ -157,7 +157,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.NewProjectileInAI_Server<RedDash>(npc.Center, Vector2.Zero, BreakDashDamage(), 0
                 , npc.target, ZacurrentDirector.BreakDashFrames, npc.whoAmI, 14);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
             }

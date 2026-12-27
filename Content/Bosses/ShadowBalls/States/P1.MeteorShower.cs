@@ -166,7 +166,7 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
                         else
                             totalTime = (WarnTime + 60 + 30) * (int)(ctx.Recorder1 - 1) + 60;
 
-                        ctx.SpawnStarCrown( totalTime);
+                        ctx.SpawnStarCrown(totalTime);
                         //控制小球
                         ctx.Boss.CommandSmallBalls(SmallShadowBallStates.StarsCrown, int.MaxValue);
                     }
@@ -197,7 +197,7 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
                 if (Timer == 0)
                     ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, int.MaxValue);
 
-                if (Timer > 60)
+                if (Timer > 30)
                     return EndAttack(ctx);
                 //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
 
@@ -213,7 +213,7 @@ public sealed class ShadowBallMeteorShowerState : ShadowBallStateBase
     /// <param name="ctx"></param>
     /// <param name="center"></param>
     /// <param name="length"></param>
-    public void SpawnStarGuider(ShadowBallContext ctx, Vector2 center,Vector2 dir, float length, int warnTime)
+    public void SpawnStarGuider(ShadowBallContext ctx, Vector2 center, Vector2 dir, float length, int warnTime)
     {
         Projectile p = ctx.Npc.NewProjectileDirectInAI_Server<StarsGuider>(center, dir, 0, 0, ai0: 1, ai1: length, ai2: warnTime);
 

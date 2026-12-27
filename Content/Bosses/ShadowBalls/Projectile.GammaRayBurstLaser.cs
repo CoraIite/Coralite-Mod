@@ -12,7 +12,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 {
     /// <summary>伽玛射线暴的两极直线激光，宽度为 SmallLaser 的四倍。</summary>
     [VaultLoaden(AssetDirectory.ShadowBalls)]
-    public class GammaRayBurstLaser : CoraliteBossHostileProj,IDrawOnShadowBall, IShadowBallProj
+    public class GammaRayBurstLaser : CoraliteBossHostileProj, IDrawOnShadowBall, IShadowBallProj
     {
         private const float WidthScale = 4f;
 
@@ -74,7 +74,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             group ??= new PRTGroup();
 
             // 随本体转动，从 ai2 指定的正极或负极沿轴线向外发射。
-            Projectile.rotation = owner.rotation + (PoleDirection *MathHelper.PiOver2);
+            Projectile.rotation = owner.rotation + (PoleDirection * MathHelper.PiOver2);
             Vector2 dir = Projectile.rotation.ToRotationVector2();
             Projectile.Center = owner.Center + dir * (owner.width * owner.scale / 2f);
 
@@ -170,7 +170,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             return LaserWidth;
         }
 
-        public virtual void DrawPrimitive(SpriteBatch spriteBatch) 
+        public virtual void DrawPrimitive(SpriteBatch spriteBatch)
         {
             CoraliteSystem.InitBars();
             List<ColoredVertex> bars = CoraliteSystem.Vertexes;

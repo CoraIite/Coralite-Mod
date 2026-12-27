@@ -47,7 +47,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     ctx.GravityAnchor = ctx.Target.Center + ctx.Target.velocity * 20 + new Vector2(direction * 300f, Main.rand.NextFromList(0, 150, -275));//目标位置随机一下
                     ctx.GravityMoveReady(ctx.GravityAnchor);
-                    
+
                     ctx.SetVelocityLetItGo();
                     SwitchBeat(ctx, (int)Beat.Move);
                     break;
@@ -66,9 +66,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.SetRotationToward((ctx.Target.Center - ctx.Npc.Center).ToRotation(), 0.08f);
                     ctx.Boss.ShellBreath_ShowCore(2);
 
-                    if (!VaultUtils.isServer)
+                    if (Helper.NotServer)
                     {
-                        if ((Timer-1) % WarnSperateTime == 0)
+                        if ((Timer - 1) % WarnSperateTime == 0)
                         {
                             int which = 2 - Timer / WarnSperateTime;
                             for (int side = -1; side <= 1; side += 2)
@@ -135,7 +135,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             }
                         }
 
-                        if (tempTimer<15)//锁环先缩小聚拢再逐渐扩散
+                        if (tempTimer < 15)//锁环先缩小聚拢再逐渐扩散
                             ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 0.6f, 0.2f);
                         else
                             ctx.Boss.LockDistancePercent += (0.4f + 0.7f) / (CycleFrames - 15f);
@@ -177,7 +177,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         for (int side = -1; side <= 1; side += 2)
                         {
                             ctx.Npc.NewProjectileDirectInAI_Server<GammaRayBurstLaser>(ctx.Npc.Center,
-                                Vector2.Zero, Helper.GetProjDamage(200,230,250), 0, ai0: ctx.Npc.whoAmI, ai1: FiringFrames, ai2: side);
+                                Vector2.Zero, Helper.GetProjDamage(200, 230, 250), 0, ai0: ctx.Npc.whoAmI, ai1: FiringFrames, ai2: side);
                         }
                     }
 
@@ -199,7 +199,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                                 Vector2 endPoint = ctx.Npc.Center + (ctx.Npc.rotation + (k > 0 ? 0 : MathHelper.Pi)).ToRotationVector2() * length;
                                 ctx.Npc.NewProjectileDirectInAI_Server<GammaRayBurstRingLaser>(ctx.Npc.Center,
-                                    endPoint, Helper.GetProjDamage(60,80,100), 0, ai0: ctx.Npc.whoAmI, ai1: i * 8, ai2: k);
+                                    endPoint, Helper.GetProjDamage(60, 80, 100), 0, ai0: ctx.Npc.whoAmI, ai1: i * 8, ai2: k);
                             }
 
                         ctx.NetUpdate();
@@ -218,19 +218,19 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         public override void OnExit(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
             if (!VaultUtils.isClient)
-                ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, ctx.Boss.smallBalls.Count,true);
+                ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, ctx.Boss.smallBalls.Count, true);
 
             base.OnExit(machine, ctx);
         }
     }
 
-    public class BigBeamShotParticle: BeamShotParticle
+    public class BigBeamShotParticle : BeamShotParticle
     {
         public int side;
 
         public override void SetFollowRotation(NPC npc)
         {
-            Rotation = Rotation.AngleLerp(npc.rotation + side*MathHelper.PiOver2, 0.2f);
+            Rotation = Rotation.AngleLerp(npc.rotation + side * MathHelper.PiOver2, 0.2f);
         }
 
         public override void SetFollowPosition(NPC npc)

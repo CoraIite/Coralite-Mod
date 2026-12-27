@@ -424,7 +424,8 @@ namespace Coralite.Content.Items.Donator
             if (Projectile.localAI[0] == 0)
             {
                 Projectile.localAI[0] = 1;
-                trailStyle ??= new StrokeStyle {
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = MissileTrailWidth,
                     ColorFunction = ColorFunc,
@@ -563,7 +564,8 @@ namespace Coralite.Content.Items.Donator
             if (trailStyle == null)
                 return;
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World)
+            {
                 Blend = BlendState.AlphaBlend,
             });
         }

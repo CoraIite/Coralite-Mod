@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Coralite.Content.ModPlayers
 {
@@ -31,7 +27,7 @@ namespace Coralite.Content.ModPlayers
                     if (Math.Abs(ToDarkValue - DarkValue) < 0.01f) DarkValue = 0f;
                 }
             }
-            if (DarkValue == 0f) 
+            if (DarkValue == 0f)
                 DrakCen = Player.Center;
         }
     }

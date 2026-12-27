@@ -73,7 +73,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 init = false;
             }
 
-            if (!VaultUtils.isServer && thunderTrails == null)
+            if (Helper.NotServer && thunderTrails == null)
             {
                 thunderTrails = new ThunderTrail[3];
                 ATex trailTex = ModContent.Request<Texture2D>(AssetDirectory.OtherProjectiles + "LightingBody");
@@ -97,7 +97,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 SpawnDusts();
                 Projectile.Center = owner.Center;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Vector2 pos2 = Projectile.velocity;
                     List<Vector2> pos = new()
@@ -143,7 +143,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
             }
             else if ((int)Timer == (int)DashTime)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     foreach (var trail in thunderTrails)
                     {
                         trail.CanDraw = Main.rand.NextBool();
@@ -157,7 +157,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 ThunderWidth = 20 + (sinFactor * 30);
                 ThunderAlpha = 1 - Helper.X2Ease(factor);
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     SpawnDusts();
                     foreach (var trail in thunderTrails)

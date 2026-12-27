@@ -294,7 +294,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 int per = Owner.itemTimeMax / 3;
                 if ((int)AttackTime % per == 0 && AttackTime > 0)
                 {
-                    if (!VaultUtils.isServer)
+                    if (Helper.NotServer)
                     {
                         float angle = Projectile.rotation;
                         int time = 3 - (int)(AttackTime / per);
@@ -678,7 +678,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 case 3: break;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             Projectile.UpdateOldPosCache(addVelocity: false);
@@ -694,13 +694,14 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 int maxPoint = Shiny ? 16 : 6;
 
                 Target = -1;
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     data = GetDrawData();
                     Projectile.InitOldPosCache(maxPoint);
                     Projectile.InitOldRotCache(maxPoint);
                     if (trailStyle == null && Shiny)
-                        trailStyle ??= new StrokeStyle {
+                        trailStyle ??= new StrokeStyle
+                        {
                             Parameterization = StrokeParameterization.PointIndex,
                             WidthFunction = TrailWidth,
                             ColorFunction = TrailColor,
@@ -1018,7 +1019,8 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             effect.Parameters["brightC"].SetValue(data.brightC.ToVector4());
             effect.Parameters["darkC"].SetValue(data.darkC.ToVector4());
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

@@ -54,7 +54,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         {
             NightmarePlantera boss = ctx.Boss;
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 NightmareSky sky = (NightmareSky)SkyManager.Instance["NightmareSky"];
                 sky.color = Color.Lerp(sky.color, NightmarePlantera.nightmareRed, 0.02f);

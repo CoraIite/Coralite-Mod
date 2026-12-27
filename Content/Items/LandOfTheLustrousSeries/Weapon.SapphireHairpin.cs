@@ -475,13 +475,14 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
         public override void AI()
         {
             const int TrailCount = 24;
-            if (!VaultUtils.isServer && trailStyle == null)
+            if (Helper.NotServer && trailStyle == null)
             {
                 oldPos2 = new Vector2[TrailCount];
                 //_vertexStrip = new VertexStrip();
                 for (int i = 0; i < TrailCount; i++)
                     oldPos2[i] = Projectile.Center;
-                trailStyle ??= new StrokeStyle {
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = TrailWidth,
                     ColorFunction = TrailColor,
@@ -540,7 +541,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                     break;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (Projectile.timeLeft % 4 == 0)
@@ -647,7 +648,8 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             Effect effect = ShaderLoader.GetShader("SimpleTrailNoHL");
 
             effect.Parameters["sampleTexture"].SetValue(CoraliteAssets.Trail.Meteor.Value);
-            VectorRenderer.DrawStroke(oldPos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(oldPos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });

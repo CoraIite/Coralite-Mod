@@ -31,7 +31,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public static ATex LaserGradient { get; private set; }
 
-        public PRTGroup group; 
+        public PRTGroup group;
 
         public override void SetDefaults()
         {
@@ -108,7 +108,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     float currLength = i * 14;
 
                     Vector2 currentPos = Projectile.Center + (dir * currLength) + (offset * MathF.Sin(Random + (i * 0.1f) + (timer / 4)));
-                    if (currLength> BaseLength && Helper.PointInTile(currentPos))
+                    if (currLength > BaseLength && Helper.PointInTile(currentPos))
                         break;
 
                     laserTrailPoints.Add(currentPos);

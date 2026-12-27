@@ -18,7 +18,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         private static int currentLife;
         private static int oldCurrentLife;
 
-        public override Point BackgroundTopLeftOffset => new Point(66,20);
+        public override Point BackgroundTopLeftOffset => new Point(66, 20);
         public override Point BarSize => new Point(408, 20);
         public override Vector2 IconOffset => new(45, 30);
         public override bool IconExtraAddHalfSize => false;
@@ -52,9 +52,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
         }
 
-        public override void DrawTip(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle tipFrame, Color barColor, float currentBarLength,NPC npc)
+        public override void DrawTip(SpriteBatch spriteBatch, Texture2D barTexture, Vector2 barTopLeft, Rectangle tipFrame, Color barColor, float currentBarLength, NPC npc)
         {
-            if (npc.ModNPC is ShadowBall ball&& ball.Phase == ShadowBall.AIPhases.P1_WithSmallBalls && ball.smallBalls.Count > 0)
+            if (npc.ModNPC is ShadowBall ball && ball.Phase == ShadowBall.AIPhases.P1_WithSmallBalls && ball.smallBalls.Count > 0)
             {
                 base.DrawTip(spriteBatch, barTexture, barTopLeft, tipFrame, barColor, BarSize.X * (float)currentLife / lifeMax, npc);
             }
@@ -68,7 +68,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         {
             if (npc.ModNPC is ShadowBall ball)
             {
-                if (ball.Phase == ShadowBall.AIPhases.P1_WithSmallBalls&& ball.smallBalls.Count > 0)
+                if (ball.Phase == ShadowBall.AIPhases.P1_WithSmallBalls && ball.smallBalls.Count > 0)
                 {
                     if (currentLife < oldCurrentLife && oldCurrentLife != -1)
                     {
@@ -90,7 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     barFrame.X += 8;
                     barFrame.Y -= 2;
                     barFrame.Height += 4;
-                    base.UpdateLostLifeData(spriteBatch, barTexture, barTopLeft+new Vector2(-2,0), barFrame, npc);
+                    base.UpdateLostLifeData(spriteBatch, barTexture, barTopLeft + new Vector2(-2, 0), barFrame, npc);
                 }
             }
         }
@@ -101,7 +101,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
                 barPosition.Y += 2;
 
-                if (GetShadowBallDontTakeDamage(npc,ball))
+                if (GetShadowBallDontTakeDamage(npc, ball))
                 {
                     DynamicSpriteFont font = FontAssets.ItemStack.Value;
                     Vector2 center = barPosition.Center.ToVector2() + drawParams.TextOffset;

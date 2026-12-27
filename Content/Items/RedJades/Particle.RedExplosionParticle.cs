@@ -42,7 +42,7 @@ namespace Coralite.Content.Items.RedJades
 
         public static void Spawn(Vector2 center, float maxScale, Color newColor = default)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             RedExplosionParticle particle = PRTLoader.NewParticle<RedExplosionParticle>(center, Vector2.Zero, newColor, 0);
@@ -100,7 +100,7 @@ namespace Coralite.Content.Items.RedJades
 
         public static void Spawn(Vector2 center, float maxScale, Color newColor = default, int expandTimer = 8, int fadeTime = 4)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             RedExplosionParticle2 particle = PRTLoader.NewParticle<RedExplosionParticle2>(center, Vector2.Zero, newColor, 0);
@@ -148,7 +148,7 @@ namespace Coralite.Content.Items.RedJades
 
         public static void Spawn(Vector2 center, float maxScale, Color newColor = default, float scale = 1)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -212,7 +212,7 @@ namespace Coralite.Content.Items.RedJades
 
         public static void Spawn(Vector2 center, float maxScale, Color darkColor, Color newColor = default, float scale = 1)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

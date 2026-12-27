@@ -111,7 +111,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.rotation = npc.velocity.ToRotation();
             npc.direction = npc.spriteDirection = Math.Sign(npc.velocity.X);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, 0, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
@@ -152,7 +152,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.IsDashing = false;
             ctx.NetUpdate();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched("Electric/Charge", 1f, 0, npc.Center);
             }
@@ -227,7 +227,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     , ZacurrentDirector.DischargeBurstFrames, npc.whoAmI);
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_Electric_Item93, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.BigBOOM_Item62, npc.Center);
@@ -283,7 +283,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 return;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, 0f, npc.Center);
             }
@@ -310,7 +310,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>充电环的尘：一圈沿切向甩、一圈朝外散。纯本地。旧 AI.DashDischarging.cs:216-231</summary>
         private static void SpawnChargeDust(ZacurrentDragonContext ctx, float edge)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -333,7 +333,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>五条放电臂的预警尘：臂长随放电进度伸长，指示最后五道电球雷的方向。纯本地。旧 AI.DashDischarging.cs:233-244</summary>
         private static void SpawnArmDust(ZacurrentDragonContext ctx, float factor)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

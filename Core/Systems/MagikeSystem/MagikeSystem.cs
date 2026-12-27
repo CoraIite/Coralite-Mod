@@ -165,7 +165,7 @@ namespace Coralite.Core.Systems.MagikeSystem
 
         public static void LoadMagikeTileTex()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             for (int i = TileID.Count; i < TileLoader.TileCount; i++)

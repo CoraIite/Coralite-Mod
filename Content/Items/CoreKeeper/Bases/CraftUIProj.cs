@@ -1,5 +1,4 @@
 ﻿using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.Systems.ParticleSystem;
 using Coralite.Helpers;
 using InnoVault.GameContent.BaseEntity;
@@ -201,7 +200,7 @@ namespace Coralite.Content.Items.CoreKeeper.Bases
 
         public static SpecialCraftParticle Spawn(Vector2 center, float r, float time, float startRot)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             SpecialCraftParticle p = PRTLoader.PRT_IDToInstances[CoraliteContent.ParticleType<SpecialCraftParticle>()].Clone() as SpecialCraftParticle;

@@ -278,6 +278,7 @@ namespace Coralite.Compat.BossCheckList
                     ItemType<Content.Items.Nightmare.LostSevensideHook>(),
                     ItemType<Content.Items.Nightmare.DreamShears>(),
                     ItemType<Content.Items.Nightmare.EuphorbiaMilii>(),
+                    ItemType<Content.Items.Nightmare.TwistSpiranthes>(),
 
                     ItemType<Content.Items.Nightmare.Lycoris>(),
                     ItemType<Content.Items.Nightmare.BoneRing>(),

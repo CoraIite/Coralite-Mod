@@ -8,7 +8,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class ShadowSickle : ModItem,IConsultableItem
+    public class ShadowSickle : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
@@ -51,7 +51,7 @@ namespace Coralite.Content.Items.Shadow
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient<ShadowLiquid>( 12)
+                .AddIngredient<ShadowLiquid>(12)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

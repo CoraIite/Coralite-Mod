@@ -36,6 +36,7 @@ namespace Coralite.Content.Items.Nightmare
                 ItemDropRule.Common(ModContent.ItemType<LostSevensideHook>(), 1, 1, 1),
                 ItemDropRule.Common(ModContent.ItemType<DreamShears>(), 1, 1, 1),
                 ItemDropRule.Common(ModContent.ItemType<EuphorbiaMilii>(), 1, 1, 1),
+                ItemDropRule.Common(ModContent.ItemType<TwistSpiranthes>(), 1, 1, 1),
 
                 ItemDropRule.Common(ModContent.ItemType<Lycoris>(), 1, 1, 1),
                 ItemDropRule.Common(ModContent.ItemType<BoneRing>(), 1, 1, 1),
@@ -50,7 +51,7 @@ namespace Coralite.Content.Items.Nightmare
                 ItemDropRule.Common(ModContent.ItemType<Eden>(), 1, 1, 1),
             ];
 
-            itemLoot.Add(new FewFromRulesRule(3, 1, weaponTypes));
+            itemLoot.Add(new FewFromRulesRule(4, 1, weaponTypes));
         }
 
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
@@ -149,6 +150,7 @@ namespace Coralite.Content.Items.Nightmare
             MagikeRecipe.CreateCraftRecipe<GriefSeed, LostSevensideHook>(cost)
                 .RegisterNewCraft<DreamShears>(cost)
                 .RegisterNewCraft<EuphorbiaMilii>(cost)
+                .RegisterNewCraft<TwistSpiranthes>(cost)
                 .RegisterNewCraft<Lycoris>(cost)
                 .RegisterNewCraft<BoneRing>(cost)
                 .RegisterNewCraft<QueensWreath>(cost)

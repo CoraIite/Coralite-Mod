@@ -19,7 +19,7 @@ namespace Coralite.Content.Items.FlyingShields
             Item.shoot = ModContent.ProjectileType<NoctiflairProj>();
             Item.knockBack = 3;
             Item.shootSpeed = 17;
-            Item.damage = 205;
+            Item.damage = 210;
         }
 
         public override void AddRecipes()
@@ -75,7 +75,7 @@ namespace Coralite.Content.Items.FlyingShields
                 if (!target.friendly && target.CanBeChasedBy())
                 {
                     Projectile.NewProjectileFromThis<NoctiflairStrike>(target.Center + (Main.rand.NextFloat(-1.57f - 0.5f, -1.57f + 0.5f).ToRotationVector2() * 20),
-                        Vector2.Zero, (int)(Projectile.damage * 0.7f), 4, target.whoAmI);
+                        Vector2.Zero, (int)(Projectile.damage * 0.8f), 4, target.whoAmI);
                 }
         }
 

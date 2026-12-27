@@ -483,7 +483,7 @@ namespace Coralite.Content.Items.CoreKeeper
                 onHitTimer = 1;
                 if (TrueMelee && !target.immortal && !target.SpawnedFromStatue)
                     Owner.Heal(3);
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 3;

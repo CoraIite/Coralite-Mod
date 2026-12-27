@@ -169,7 +169,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
             int filterIndex = reader.ReadInt32();
 
             //取出请求只由服务端权威处理；移除后 RemoveComponent 会自动全量同步给所有客户端（含发起者）对账。
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             TileProcessor tp = TileProcessorLoader.FindModulePreciseSearch(id, posX, posY);

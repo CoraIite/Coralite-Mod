@@ -20,7 +20,7 @@ namespace Coralite.Content.Items.FlyingShields
             Item.shoot = ModContent.ProjectileType<VampireEarlProj>();
             Item.knockBack = 6.5f;
             Item.shootSpeed = 20 / 2;
-            Item.damage = 85;
+            Item.damage = 80;
         }
 
         public override void AddRecipes()

@@ -24,7 +24,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             switch ((Beat)BeatIndex)
             {
                 case Beat.Ready://准备
-                    if (Timer==2)
+                    if (Timer == 2)
                     {
                         ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles);
                     }
@@ -48,7 +48,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         const float pullDistance = 16 * 80;
 
-                        if (!VaultUtils.isServer && Vector2.DistanceSquared(Main.LocalPlayer.Center, ctx.Npc.Center) <= pullDistance * pullDistance)
+                        if (Helper.NotServer && Vector2.DistanceSquared(Main.LocalPlayer.Center, ctx.Npc.Center) <= pullDistance * pullDistance)
                         {
                             Main.LocalPlayer.velocity += (ctx.Npc.Center - Main.LocalPlayer.Center).SafeNormalize(Vector2.Zero) * Helper.Clamp((ctx.Npc.Center - Main.LocalPlayer.Center).Length() / 600 * 1.4f, 0.6f, 1.4f);
                         }
@@ -60,7 +60,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 1, 0.03f);
                     }
 
-                    if (Timer > 80)
+                    if (Timer > 30)
                     {
                         ctx.Boss.LockDistancePercent = 1;
                         ctx.Boss.SwitchLockState(ShadowBall.LockStates.Normal);
@@ -81,7 +81,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Gather:
                     if (Timer == 0)
                     {
-                        Color color = Color.CornflowerBlue*0.7f;
+                        Color color = Color.CornflowerBlue * 0.7f;
                         ctx.Npc.NewProjectileDirectInAI_Server<AbsorbProj>(ctx.Npc.Center, Vector2.Zero, 0, 0, ai0: color.R, ai1: color.G, ai2: color.B);
 
                         float dir = (ctx.Target.Center - ctx.Npc.Center).ToRotation();

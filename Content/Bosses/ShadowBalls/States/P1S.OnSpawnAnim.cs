@@ -30,7 +30,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         /// 切换状态
         /// </summary>
         /// <param name="ctx"></param>
-        internal void AcceptShadow(SmallShadowBallContext ctx) 
+        internal void AcceptShadow(SmallShadowBallContext ctx)
             => SwitchBeat(ctx, (int)Beat.Open);
 
         protected override void SharedUpdate(VaultStateMachine<SmallShadowBallContext> machine, SmallShadowBallContext ctx, ShadowBall owner)
@@ -64,7 +64,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     {
                         ctx.Npc.velocity *= 0.93f;
 
-                        float f = Timer /30f;
+                        float f = Timer / 30f;
 
                         ball.lockRotation = ball.lockRotation.AngleLerp(-MathHelper.PiOver2, 0.2f);
                         ctx.Npc.scale = Helper.SqrtEase(f);
@@ -97,7 +97,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         //ball.lockRotation = -MathHelper.PiOver2 + (Helper.BezierEase(f) * MathHelper.TwoPi);
                         ball.LockDistance = 40 + (Helper.SinEase(f) * 20);
 
-                        if (Timer>20)
+                        if (Timer > 20)
                         {
                             ball.DrawTopLayer = true;
                             ball.NPC.frame.Y = SmallShadowBall.MaxFrameY - 1;
@@ -110,7 +110,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         //球层出现
                         if (Timer < 35)
                         {
-                            ball.effectAlpha = 1-Timer/35f;
+                            ball.effectAlpha = 1 - Timer / 35f;
 
                             if (ball.NPC.frame.Y > 0)
                                 ball.NPC.frame.Y--;

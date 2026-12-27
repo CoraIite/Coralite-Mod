@@ -561,7 +561,7 @@ namespace Coralite.Content.Items.Misc_Summon
 
         public override void AI()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             Lighting.AddLight(Projectile.Center, Coralite.IcicleCyan.ToVector3());

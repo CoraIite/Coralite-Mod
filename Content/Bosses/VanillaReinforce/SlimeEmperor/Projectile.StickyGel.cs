@@ -50,7 +50,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 Projectile.rotation = Projectile.velocity.ToRotation();
             }
 
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = GelTrailWidth,
                 ColorFunction = GelTrailColor,
@@ -108,7 +109,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                             WorldGen.paintCoatTile(i, j, Main.rand.NextFromList(PaintCoatingID.Glow, PaintCoatingID.Echo));
                             WorldGen.paintTile(i, j, (byte)Main.rand.Next(PaintID.Old_IlluminantPaint + 1));
                         }
-                        if (Main.tile[i, j].HasTile && VaultUtils.isServer)
+                        if (Main.tile[i, j].HasTile && Helper.IsServer)
                             NetMessage.SendTileSquare(-1, i, j);
                     }
                 }
@@ -123,7 +124,8 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 return;
 
             Texture2D tex = ModContent.Request<Texture2D>(AssetDirectory.Lasers + "VanillaFlowA", AssetRequestMode.ImmediateLoad).Value;
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World)
+            {
                 Blend = BlendState.AlphaBlend,
                 Texture = tex,
             });

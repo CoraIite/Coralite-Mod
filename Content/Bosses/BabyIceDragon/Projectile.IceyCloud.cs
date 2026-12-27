@@ -46,7 +46,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             if (!spwan)
             {
                 Initialize();
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     NPC boss = null;
                     foreach (var npc in Main.ActiveNPCs)

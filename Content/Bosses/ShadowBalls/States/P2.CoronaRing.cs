@@ -26,7 +26,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Ready://准备
                     {
                         ctx.SetVelocitySlowDown(0.95f);
-                        ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 0, Timer /20f);
+                        ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 0, Timer / 20f);
                         ctx.CoreOffset_AngledTo_P2(0.25f);
 
                         if (Timer > 20)
@@ -50,7 +50,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.CoreOffset_AngledTo_P2(0.25f);
 
                     //水银喷发
-                    if (Timer > 15*ctx.Recorder1)
+                    if (Timer > 15 * ctx.Recorder1)
                     {
                         SwitchBeat(ctx, (int)Beat.Wait);
                     }
@@ -59,7 +59,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 5, 0.1f);
                     ctx.CoreOffset_AngledTo_P2(0.25f);
 
-                    if (Timer > 100)
+                    if (Timer > 70)
                     {
                         SwitchBeat(ctx, (int)Beat.Over);
                     }
@@ -90,7 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     {
                         if (Timer % 15 == 0)
                         {
-                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0);
+                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0, damageType: DamageClass.Generic);
 
                             int count = Timer / 15;
                             int round = (int)(count % 3);
@@ -103,7 +103,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             {
                                 default:
                                 case 0://短
-                                    ringLength = Main.rand.Next( 8, 16);
+                                    ringLength = Main.rand.Next(8, 16);
                                     ExAngle = Main.rand.NextFloat(-1f, -0.5f);
                                     break;
                                 case 1://长
@@ -120,7 +120,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                             int damage = Helper.GetProjDamage(80, 90, 100);
 
                             //生成一个环弹幕
-                            ctx.Npc.NewProjectileDirectInAI_Server<MercuryRingLaser>(ctx.Npc.Center, ctx.Npc.Center+(ctx.Recorder2 + Main.rand.NextFloat(-0.2f, 0.2f)).ToRotationVector2() * ringLength, damage, 0, ai0: ctx.Npc.whoAmI, ai1: 0);
+                            ctx.Npc.NewProjectileDirectInAI_Server<MercuryRingLaser>(ctx.Npc.Center, ctx.Npc.Center + (ctx.Recorder2 + Main.rand.NextFloat(-0.2f, 0.2f)).ToRotationVector2() * ringLength, damage, 0, ai0: ctx.Npc.whoAmI, ai1: 0);
 
                             //生成激光，前3次必定不会射向玩家
                             float laserDir = (ctx.Recorder2 + Main.rand.NextFloat(-0.2f, 0.2f) + MathHelper.Pi + ExAngle);

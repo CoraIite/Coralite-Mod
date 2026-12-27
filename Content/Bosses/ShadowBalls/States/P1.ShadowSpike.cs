@@ -89,7 +89,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
 
                     ctx.SetVelocitySlowDown(0.97f);
-                    ctx.SetRotationLerp((ctx.Target.Center-ctx.Npc.Center).ToRotation(),0.15f);
+                    ctx.SetRotationLerp((ctx.Target.Center - ctx.Npc.Center).ToRotation(), 0.15f);
                     ctx.CoreOffset_BackToCenter(0.2f);
                     ctx.Boss.ShellBreath_ShowCore(2);
 
@@ -115,7 +115,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     SwitchBeat(ctx, (int)Beat.preOver);
                     return null;
                 case Beat.Over:
-                    if (Timer > 80)
+                    if (Timer > 40)
                         return EndAttack(ctx);
                     //return ShadowBallHubState.CommitTest(ctx, ShadowBallStates.P1Test);
                     return null;

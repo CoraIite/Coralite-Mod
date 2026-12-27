@@ -31,7 +31,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
     private static int MoonMorphTime = 15;
     private static int StarFlashTime = 25;
     private static int ShrinkTime = 25;
-    private static  int CircleExpandTime = 15;
+    private static int CircleExpandTime = 15;
 
 
     public override void SetDefaults()
@@ -88,7 +88,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
                 Timer++;
                 if (Timer % 3 == 0)
                 {
-                    var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + Main.rand.NextVector2Circular(CircleRadius, CircleRadius), Vector2.Zero, Coralite.ShadowPurple*0.5f, Main.rand.NextFloat(0.4f, 1));
+                    var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + Main.rand.NextVector2Circular(CircleRadius, CircleRadius), Vector2.Zero, Coralite.ShadowPurple * 0.5f, Main.rand.NextFloat(0.4f, 1));
                     p.maxTime = Main.rand.Next(16, 32);
                     p.Rotation = MathHelper.PiOver4;
                 }
@@ -161,7 +161,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
         {
             Vector2 pos = Projectile.Center - Main.screenPosition;
             float factor = MathHelper.Clamp(Timer / StarFlashTime, 0, 1);
-            Vector2 scale = Vector2.One * Projectile.scale*2.5f;
+            Vector2 scale = Vector2.One * Projectile.scale * 2.5f;
             Color starColor = Color.MediumPurple;
 
             // 底层：不旋转，前半段渐亮，后半段渐暗。
@@ -193,7 +193,7 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
 
         const int PointCount = 64;
         moonFillVertices ??= new VertexPositionColor[(PointCount + 1) * 2];
-        Color color = Coralite.ShadowPurple * fade*0.3f;
+        Color color = Coralite.ShadowPurple * fade * 0.3f;
         // 盈月从朝向反面的外圆弧取点，亏月改从朝向同侧取点
         float outerSide = EclipseType < 4 ? -1 : 1;
         bool useMoonLine = HasMoonLine && (State == 2 || State == 3);
@@ -228,14 +228,14 @@ public class EclipseMoon : CoraliteBossHostileProj, IShadowBallProj
             effect.Parameters["uScreenCenter"].SetValue(new Vector2(screenCenter.X, screenCenter.Y));
             // 使用固定像素尺度，月相变窄或半径收缩时只裁切图案，不挤压等高线。
             effect.Parameters["uContourRadius"].SetValue(Math.Max(CircleRadius, 1f));
-            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly+Projectile.whoAmI*10);
+            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly + Projectile.whoAmI * 10);
             effect.Parameters["uExpandSpeed"].SetValue(0.3f);
             effect.Parameters["uWarpStrength"].SetValue(0.4f);
             effect.Parameters["uDistortStrength"].SetValue(0.25f);
             effect.Parameters["uDistortSpeed"].SetValue(0.30f);
             effect.Parameters["uContourColorCenter"].SetValue(Color.White.ToVector3());
             effect.Parameters["uContourColorEdge"].SetValue(Coralite.ShadowPurple.ToVector3());
-            effect.Parameters["uContourOpacity"].SetValue(fade*0.8f);
+            effect.Parameters["uContourOpacity"].SetValue(fade * 0.8f);
             effect.Parameters["uNoiseScale"].SetValue(1.3f);
             effect.Parameters["uContourLevels"].SetValue(5f);
             effect.Parameters["uLineWidth"].SetValue(3f);

@@ -17,7 +17,7 @@ namespace Coralite.Compat.BossCheckList
         {
             Vector2 center = rect.Center();
             float scale = Math.Min(rect.Width, rect.Height) / 320f;
-            float time = Main.GlobalTimeWrappedHourly*0.8f;
+            float time = Main.GlobalTimeWrappedHourly * 0.8f;
             int frame = (int)(time * 15);
             int shell = MaxShellFrameY - Math.Abs(frame % (2 * MaxShellFrameY) - MaxShellFrameY);
             Texture2D tex = TextureAssets.Npc[ModContent.NPCType<ShadowBall>()].Value;

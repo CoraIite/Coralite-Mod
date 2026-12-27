@@ -69,7 +69,7 @@ namespace Coralite.Content.Items.MagikeSeries1
         {
             if (Projectile.localAI[0] == 0)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     _vertexStrip = new();
                 Projectile.localAI[0] = 1;
             }

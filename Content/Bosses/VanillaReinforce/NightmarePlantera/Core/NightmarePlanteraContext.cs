@@ -1,6 +1,4 @@
 using Coralite.Core.Systems.BossStateSystem;
-using Coralite.Helpers;
-using System;
 using System.IO;
 using Terraria;
 using Terraria.Utilities;

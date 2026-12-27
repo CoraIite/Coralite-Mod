@@ -144,7 +144,7 @@ namespace Coralite.Content.Items.Lantern
             }
 
             //生成粒子
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 for (int i = 0; i < 8; i++)
                 {
@@ -192,7 +192,7 @@ namespace Coralite.Content.Items.Lantern
 
         public override void AI()
         {
-            if (Timer == 0 && !VaultUtils.isServer)
+            if (Timer == 0 && Helper.NotServer)
             {
                 Projectile.InitOldPosCache(14);
                 Projectile.InitOldRotCache(14);
@@ -220,7 +220,7 @@ namespace Coralite.Content.Items.Lantern
 
             Projectile.rotation = Projectile.velocity.ToRotation();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.UpdateOldPosCache();
                 Projectile.UpdateOldRotCache();
@@ -229,7 +229,7 @@ namespace Coralite.Content.Items.Lantern
 
         public override void OnKill(int timeLeft)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             for (int i = 0; i < 5; i++)

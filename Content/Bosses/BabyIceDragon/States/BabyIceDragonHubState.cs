@@ -2,7 +2,6 @@ using Coralite.Content.Bosses.BabyIceDragon.Core;
 using InnoVault.StateMachines;
 using System.Linq;
 using Terraria;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {

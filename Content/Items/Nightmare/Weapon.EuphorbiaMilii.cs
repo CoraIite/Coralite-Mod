@@ -42,7 +42,7 @@ namespace Coralite.Content.Items.Nightmare
             Item.DamageType = DamageClass.Melee;
             Item.rare = RarityType<NightmareRarity>();
             Item.value = Item.sellPrice(0, 30, 0, 0);
-            Item.SetWeaponValues(180, 4, 4);
+            Item.SetWeaponValues(195, 4, 4);
             Item.autoReuse = true;
             Item.noUseGraphic = true;
             Item.noMelee = true;
@@ -683,7 +683,7 @@ namespace Coralite.Content.Items.Nightmare
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 8;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 if (VisualEffectSystem.HitEffect_ScreenShaking)
@@ -1243,7 +1243,8 @@ namespace Coralite.Content.Items.Nightmare
         {
             if (!Main.dedServ)
             {
-                trailStyle ??= new StrokeStyle {
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = TrailStrokeWidth,
                     ColorFunction = ColorFunction,
@@ -1324,7 +1325,8 @@ namespace Coralite.Content.Items.Nightmare
             effect.Parameters["gradientTexture"].SetValue(EuphorbiaMiliiProj.GradientTexture.Value);
             effect.Parameters["alpha"].SetValue(Alpha);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

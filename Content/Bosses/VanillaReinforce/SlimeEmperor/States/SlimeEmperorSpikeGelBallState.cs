@@ -1,7 +1,7 @@
 using Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core;
+using Coralite.Helpers;
 using InnoVault.StateMachines;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {

@@ -23,14 +23,13 @@ namespace Coralite.Content.Items.FlyingShields
             Item.shoot = ModContent.ProjectileType<HorseshoeCrabProj>();
             Item.knockBack = 2;
             Item.shootSpeed = 15;
-            Item.damage = 45;
+            Item.damage = 40;
         }
 
         public override void LeftShoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 velocity, int type, int damage, float knockback)
         {
             Projectile.NewProjectile(source, player.Center, velocity, type, damage, knockback, player.whoAmI, ai2: 0);
-            Projectile.NewProjectile(source, player.Center, velocity, ModContent.ProjectileType<HorseshoeCrabProjShooter>(), damage, knockback, player.whoAmI);
-
+            Projectile.NewProjectile(source, player.Center, velocity, ModContent.ProjectileType<HorseshoeCrabProjShooter>(), (int)(damage * 0.8f), knockback, player.whoAmI);
         }
     }
 
@@ -85,7 +84,7 @@ namespace Coralite.Content.Items.FlyingShields
 
         public void SpecialDust()
         {
-            if (Powerful!=0)
+            if (Powerful != 0)
             {
                 return;
             }
@@ -121,7 +120,7 @@ namespace Coralite.Content.Items.FlyingShields
         }
     }
 
-    public class HorseshoeCrabProjShooter:ModProjectile
+    public class HorseshoeCrabProjShooter : ModProjectile
     {
         public override string Texture => AssetDirectory.Blank;
 
@@ -142,7 +141,7 @@ namespace Coralite.Content.Items.FlyingShields
             Player p = Main.player[Projectile.owner];
             Projectile.Center = p.Center;
 
-            if (Projectile.ai[1]==0)
+            if (Projectile.ai[1] == 0)
             {
                 Projectile.ai[1] = 1;
                 Projectile.netUpdate = true;
@@ -151,7 +150,7 @@ namespace Coralite.Content.Items.FlyingShields
 
             Projectile.ai[2]++;
 
-            if (p.itemTime == (int)(p.itemTimeMax * 0.9f) )
+            if (p.itemTime == (int)(p.itemTimeMax * 0.9f))
             {
                 Projectile.NewProjectileFromThis<HorseshoeCrabProj>(Projectile.Center, Projectile.velocity.RotatedBy(0.05f), Projectile.damage, Projectile.knockBack, ai2: 1);
             }
@@ -270,7 +269,7 @@ namespace Coralite.Content.Items.FlyingShields
             alpha = MathF.Sin(MathHelper.Pi * Projectile.timeLeft / 32f);
             Projectile.scale = 0.5f + alpha * 1.0f;
             int a = (int)(40 * Projectile.scale);
-            Projectile.Resize(a,a);
+            Projectile.Resize(a, a);
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -282,15 +281,15 @@ namespace Coralite.Content.Items.FlyingShields
 
             //绘制一圈光
             Vector2 center = Projectile.Center - Main.screenPosition;
-            Vector2 dir = Projectile.rotation.ToRotationVector2()*Projectile.width*0.65f;
+            Vector2 dir = Projectile.rotation.ToRotationVector2() * Projectile.width * 0.65f;
             for (int i = -6; i <= 6; i++)
             {
                 Vector2 dir2 = dir.RotatedBy(i * 0.25f);
                 Vector2 p = center + dir2;
 
-                Helper.DrawPrettyLine(1, 0, p, new Color(196, 191, 255, 150), new Color(110, 91, 255), Projectile.timeLeft / 32f, 0, 0.5f, 0.5f, 1, dir2.ToRotation()+MathHelper.PiOver2, 1.0f - MathF.Abs(i / 6f) * 0.5f, new Vector2(2.1f- MathF.Abs(i / 6f) * 1.1f, 1.1f));
+                Helper.DrawPrettyLine(1, 0, p, new Color(196, 191, 255, 150), new Color(110, 91, 255), Projectile.timeLeft / 32f, 0, 0.5f, 0.5f, 1, dir2.ToRotation() + MathHelper.PiOver2, 1.0f - MathF.Abs(i / 6f) * 0.5f, new Vector2(2.1f - MathF.Abs(i / 6f) * 1.1f, 1.1f));
             }
-            
+
             return false;
         }
     }

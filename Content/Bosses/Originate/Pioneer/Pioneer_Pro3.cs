@@ -1,11 +1,3 @@
-using Coralite.Content.Dusts;
-using Coralite.Core;
-using System.IO;
-using Terraria.Audio;
-using Terraria.DataStructures;
-using Terraria.ID;
-using Terraria;
-
 namespace Coralite.Content.Bosses.Originate.Pioneer
 {
     //public class Pioneer_Pro3 : ModProjectile

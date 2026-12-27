@@ -1,10 +1,10 @@
 using Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core;
 using Coralite.Content.CoraliteNotes.SlimeChapter1;
 using Coralite.Core;
+using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
 using AIStates = Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.SlimeEmperor.AIStates;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.States
 {

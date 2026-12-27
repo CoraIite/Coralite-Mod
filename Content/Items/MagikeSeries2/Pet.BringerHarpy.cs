@@ -234,7 +234,7 @@ namespace Coralite.Content.Items.MagikeSeries2
                     LetterFactor = 1;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             LetterSmoother ??= new SecondOrderDynamics_Float(0.9f, 0.1f, 0, 0);

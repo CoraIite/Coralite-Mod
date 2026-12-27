@@ -865,7 +865,7 @@ namespace Coralite.Content.ModPlayers
 
                 Helper.PlayPitched(CoraliteSoundID.CrystalBroken_DD2_WitherBeastDeath, Player.Center);
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     var p = DrawShadowParticle.Spawn(Player.Center, 0, Color.White, TextureAssets.Item[ItemType<Items.Accessories.JingMoLuckyDiamond>()], new Rectangle(0, 0, 1, 1), 1.2f);
 

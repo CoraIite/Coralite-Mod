@@ -19,7 +19,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             float count = Math.Max(1, ball.totalBalls);
 
             //索引从 0 开始；两个极点分别均分相位，兼容总数为奇数或只有一颗小球
-            float percent = index  / count;
+            float percent = index / count;
             float poleRotation = -MathHelper.PiOver2;
             Vector2 poleCenter = owner.NPC.Center + poleRotation.ToRotationVector2()
                 * (180 * owner.NPC.scale / 2f);

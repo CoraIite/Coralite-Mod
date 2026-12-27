@@ -11,7 +11,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.Pets
 {
-    public class SawBlade : ModItem,IMagikeCraftable
+    public class SawBlade : ModItem, IMagikeCraftable
     {
         public override string Texture => AssetDirectory.PetItems + Name;
 

@@ -207,7 +207,7 @@ public class SpectreCrownProj : BaseGemWeaponProj<SpectreCrown>
 
     public override void BeforeMove()
     {
-        if (!VaultUtils.isServer && (int)Main.timeForVisualEffects % 20 == 0 && Main.rand.NextBool(2))
+        if (Helper.NotServer && (int)Main.timeForVisualEffects % 20 == 0 && Main.rand.NextBool(2))
         {
             float length = Main.rand.NextFloat(8, 24);
             Color c = Main.rand.NextFromList(SpectreCrystalProj.highlightC, SpectreCrystalProj.brightC, SpectreCrystalProj.darkC);
@@ -350,10 +350,11 @@ public class SpectreCrystalProj : ModProjectile, IDrawPrimitive, IDrawNonPremult
 
     public override void AI()
     {
-        if (!VaultUtils.isServer && trailStyle == null)
+        if (Helper.NotServer && trailStyle == null)
         {
             const int maxPoint = 12;
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = CrystalTrailWidth,
                 ColorFunction = CrystalTrailColor,
@@ -380,7 +381,7 @@ public class SpectreCrystalProj : ModProjectile, IDrawPrimitive, IDrawNonPremult
                 break;
         }
 
-        if (VaultUtils.isServer)
+        if (Helper.IsServer)
             return;
 
         if (Projectile.timeLeft % 3 == 0)
@@ -500,7 +501,8 @@ public class SpectreCrystalProj : ModProjectile, IDrawPrimitive, IDrawNonPremult
         effect.Parameters["brightC"].SetValue(brightC.ToVector4());
         effect.Parameters["darkC"].SetValue(darkC.ToVector4());
 
-        VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+        VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+        {
             Blend = BlendState.AlphaBlend,
             MatrixParameter = "transformMatrix",
         });

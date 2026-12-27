@@ -12,7 +12,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
         private enum Beat
         {
-            Ready,                                        
+            Ready,
             Move,
             Burst,
             Over,
@@ -52,7 +52,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Burst:
                     ctx.SetVelocitySlowDown(0.95f);
 
-                    if (Timer<15)
+                    if (Timer < 15)
                     {
                         ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 20, Timer / 15f);
                     }
@@ -96,7 +96,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                             ctx.Npc.NewProjectileDirectInAI_Server<AbsorbProj>(ctx.Npc.Center, Vector2.Zero, 0, 0, ai0: color.R, ai1: color.G, ai2: color.B);
 
-                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0);
+                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.003f), 0, damageType: DamageClass.Generic);
                         }
                     }
                     break;
@@ -105,9 +105,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     break;
                 case Beat.Burst://水银喷发
                     {
-                        if (Timer<5)
+                        if (Timer < 5)
                         {
-                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.002f), 0);
+                            ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.002f), 0, damageType: DamageClass.Generic);
 
                             float baseRot = Timer * 0.25f + MathHelper.PiOver2;
 
@@ -132,7 +132,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                                     flyTime = Main.rand.Next(10, 20);
                                 }
 
-                                ctx.Npc.NewProjectileDirectInAI_Server<MercuryDroplet>(ctx.Npc.Center, (baseRot + Main.rand.NextFloat(-0.25f, 0.25f)).ToRotationVector2() * speed, Helper.GetProjDamage(80, 90, 100), 0, ai0: style, ai1: flyTime, ai2: 47+ctx.Recorder1 * 20);
+                                ctx.Npc.NewProjectileDirectInAI_Server<MercuryDroplet>(ctx.Npc.Center, (baseRot + Main.rand.NextFloat(-0.25f, 0.25f)).ToRotationVector2() * speed, Helper.GetProjDamage(80, 90, 100), 0, ai0: style, ai1: flyTime, ai2: 47 + ctx.Recorder1 * 20);
                             }
                         }
                     }

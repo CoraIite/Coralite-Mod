@@ -13,7 +13,7 @@ namespace Coralite.Core.Systems.DotSystem
 
         public override void Load()
         {
-            MaxLayers = Language.GetText(TipsContext+"MaxLayers");
+            MaxLayers = Language.GetText(TipsContext + "MaxLayers");
         }
 
         /// <summary>

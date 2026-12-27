@@ -24,7 +24,7 @@ namespace Coralite.Core.Systems.BossSystems
 
         public static void SendUnlockSlabs()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             ModPacket p = Coralite.Instance.GetPacket();
@@ -34,7 +34,7 @@ namespace Coralite.Core.Systems.BossSystems
 
         public static void SlabText()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             NewKnowledgeState.AddCustomTip(CoraliteContent.GetKnowledge<MagikeInterstitial3Knowledge>(), Coralite.CrystallinePurple, MagikeInterstitial3Slab1.SlabUnlockName, MagikeInterstitial3Slab1.SlabUnlockText);

@@ -4,7 +4,6 @@ using Coralite.Content.Items.Materials;
 using Coralite.Content.ModPlayers;
 using Coralite.Core;
 using Coralite.Core.Attributes;
-using Coralite.Core.Loaders;
 using Coralite.Core.Prefabs.Particles;
 using Coralite.Core.SmoothFunctions;
 using Coralite.Core.Systems.MagikeSystem;
@@ -1296,7 +1295,7 @@ namespace Coralite.Content.Items.Misc_Equip
                 Projectile.rotation = MathHelper.PiOver2;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (tentacle == null)
                 {
@@ -1483,7 +1482,7 @@ namespace Coralite.Content.Items.Misc_Equip
 
         public static BloodCircle Spawn(Vector2 center, float r, float time, float startRot, float zRot, float exRot, Projectile proj)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             BloodCircle p = PRTLoader.PRT_IDToInstances[CoraliteContent.ParticleType<BloodCircle>()].Clone() as BloodCircle;

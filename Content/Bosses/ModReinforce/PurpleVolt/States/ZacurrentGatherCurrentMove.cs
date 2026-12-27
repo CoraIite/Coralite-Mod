@@ -90,7 +90,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.Invulnerable = true;
             ctx.NetUpdate();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, npc.Center, pitch: ZacurrentDirector.ElectricOrbPitch);
                 SoundEngine.PlaySound(CoraliteSoundID.Roar, npc.Center);
@@ -139,7 +139,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
                     npc.NewProjectileInAI_Server<RedVoltBall>(pos, Vector2.Zero, GatherRedBallDamage(), 0, npc.target, npc.whoAmI);
 
-                    if (!VaultUtils.isServer)
+                    if (Helper.NotServer)
                     {
                         Helper.PlayPitched(CoraliteSoundID.QuietElectric_DD2_LightningAuraZap, npc.Center);
                     }
@@ -161,7 +161,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>纯表现：向内收束的电尘，半径随进度一路缩小，视觉上"把整片场地的电吸过来"。</summary>
         private static void SpawnDust(ZacurrentDragonContext ctx)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

@@ -52,7 +52,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             }
 
             Projectile.rotation = Projectile.velocity.ToRotation();
-            if (Projectile.velocity.LengthSquared()<16*16)
+            if (Projectile.velocity.LengthSquared() < 16 * 16)
             {
                 Projectile.velocity *= 1.02f;
             }
@@ -84,7 +84,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             Projectile.InitOldPosCache(20, true);
             Projectile.InitOldRotCache(20);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.InitOldPosCache(trailCount);
                 trailStyle ??= new StrokeStyle
@@ -99,7 +99,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
 
         private void UpdateOldPos(bool normal)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.UpdateOldPosCache();
                 Projectile.UpdateOldRotCache();
@@ -157,7 +157,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Color color = Color.Red;
             color.A = 0;
-            Color color2 =new Color(255,10,10,0);
+            Color color2 = new Color(255, 10, 10, 0);
             int Max = (int)MathHelper.Min(Projectile.oldPos.Length, Projectile.ai[1]);
             Vector2 VecOffset = -Main.screenPosition + new Vector2(0f, Projectile.gfxOffY);
 
@@ -172,7 +172,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     Vector2 S = new Vector2(1, 0.2f * trailAlpha) * scale;
                     Vector2 vec = Vector2.Lerp(Projectile.oldPos[k - 1], Projectile.oldPos[k], 1f / y * i);
                     Vector2 value3 = vec + VecOffset;
-                    Main.spriteBatch.Draw(Tex, value3, new Rectangle?(Rect), Color.Lerp(color2, color, 1-(float)k / Max), Rotation, Rect.Size() / 2f, S, spriteEffects, 0f);
+                    Main.spriteBatch.Draw(Tex, value3, new Rectangle?(Rect), Color.Lerp(color2, color, 1 - (float)k / Max), Rotation, Rect.Size() / 2f, S, spriteEffects, 0f);
                 }
             }
         }
@@ -187,7 +187,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
             Trail();
             Texture2D tex = TextureAssets.Npc[NPCID.ServantofCthulhu].Value;
 
-            tex.QuickCenteredDraw(Main.spriteBatch,new Rectangle(0,Projectile.frame,1,2), Projectile.Center - Main.screenPosition, Color.White * trailAlpha, Projectile.rotation - MathHelper.PiOver2);
+            tex.QuickCenteredDraw(Main.spriteBatch, new Rectangle(0, Projectile.frame, 1, 2), Projectile.Center - Main.screenPosition, Color.White * trailAlpha, Projectile.rotation - MathHelper.PiOver2);
 
             return false;
         }

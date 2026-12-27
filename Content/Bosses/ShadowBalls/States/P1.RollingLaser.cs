@@ -95,7 +95,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     {
                         ShadowBall.SmallLaserSound(ctx.Npc.Center);
 
-                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles,false);
+                        ctx.Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCircles, false);
                     }
                     else
                     {
@@ -121,7 +121,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.Over:
                     {
                         ctx.Boss.LayerAlpha = 1;
-                        ctx.CoreOffset_BackToCenter(0.15f); 
+                        ctx.CoreOffset_BackToCenter(0.15f);
                         ctx.Boss.SwitchLockState(ShadowBall.LockStates.Normal);
                     }
                     break;
@@ -135,9 +135,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.CallSmallBalls:
                     if (Timer == 0)//随机大球的跟随位置
                     {
-                        ctx.Hot[BossSlots.E]=Main.rand.NextFromList(-0.7f,0,0.7f);
-                        ctx.Npc.netUpdate = true; 
-                        
+                        ctx.Hot[BossSlots.E] = Main.rand.NextFromList(-0.7f, 0, 0.7f);
+                        ctx.Npc.netUpdate = true;
+
                         return CommandRollingLaserLayers(ctx, HowmanyLayers(ctx.Boss)) ? null : EndAttack(ctx);
                     }
                     break;
@@ -202,7 +202,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             int maxBalls = ShadowBall.GetMaxSmallBall() / 4;
             if (ball.smallBalls.Count < maxBalls - 2)
                 layerCount--;
-            if (ball.smallBalls.Count <= maxBalls -5)
+            if (ball.smallBalls.Count <= maxBalls - 5)
                 layerCount--;
 
             if (layerCount < 1)

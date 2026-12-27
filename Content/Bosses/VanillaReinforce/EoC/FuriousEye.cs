@@ -10,9 +10,9 @@ using Terraria.ID;
 
 namespace Coralite.Content.Bosses.VanillaReinforce.EoC
 {
-    public class FuriousEye : ModNPC,IDrawOverDark
+    public class FuriousEye : ModNPC, IDrawOverDark
     {
-        public override string Texture => AssetDirectory.EoC+Name;
+        public override string Texture => AssetDirectory.EoC + Name;
 
         public override void SetStaticDefaults()
         {
@@ -102,7 +102,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                 NPC.ai[1] = 0f;
                 NPC.velocity = -Dir * 4.5f;
             }
-            else if (NPC.ai[0]==2)
+            else if (NPC.ai[0] == 2)
             {
                 NPC.ai[1]++;
                 if (NPC.ai[1] > 30)

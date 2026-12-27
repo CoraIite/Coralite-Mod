@@ -68,7 +68,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             if (!spwan)
             {
                 Initialize();
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     NPC boss = null;
                     foreach (var npc in Main.ActiveNPCs)
@@ -99,7 +99,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             {
                 if (Timer > 60)
                 {
-                    if (!VaultUtils.isServer)
+                    if (Helper.NotServer)
                     {
                         PRTLoader.NewParticle(NPC.Center, Vector2.Zero, CoraliteContent.ParticleType<IceHalo>(), Color.White, 0.25f);
                     }
@@ -129,7 +129,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
                     NPC.width = NPC.height = (int)(NPC.scale * 80);
                     NPC.rotation += 0.2f;
                     NPC.Center = Center;
-                    if (!VaultUtils.isServer && Timer % 2 == 0)
+                    if (Helper.NotServer && Timer % 2 == 0)
                     {
                         Dust.NewDustPerfect(NPC.Center, DustID.Ice, -Vector2.UnitY.RotatedBy(Main.rand.NextFloat(-1.3f, 1.3f)) * Main.rand.NextFloat(2, 3));
                         Dust.NewDustPerfect(NPC.Center + Main.rand.NextVector2Circular(NPC.width, NPC.height), DustID.SnowBlock, Vector2.Zero);

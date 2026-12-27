@@ -121,7 +121,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
         /// </summary>
         public static void MouthGatherDust(ZacurrentDragonContext ctx, float ramp)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -213,7 +213,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
         /// <summary>出手时的镜头冲击 + 背景压暗，组合弹幕共用。纯本地。旧 AI.ElectricBall.cs:208-215</summary>
         public static void VolleyImpact(ZacurrentDragonContext ctx, Vector2 dir)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

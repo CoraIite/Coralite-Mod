@@ -46,9 +46,10 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override void AI()
         {
-            if (!VaultUtils.isServer && trailStyle == null)
+            if (Helper.NotServer && trailStyle == null)
             {
-                trailStyle ??= new StrokeStyle {
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = ShadowTrailWidth,
                     ColorFunction = ShadowTrailColor,
@@ -68,12 +69,12 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     break;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.UpdateOldPosCache();
                 if (Timer % 12 == 0)
                 {
-                    PRTLoader.NewParticle(Projectile.oldPos[^6] + Main.rand.NextVector2Circular(8,8), Helper.NextVec2Dir(0.2f, 0.5f), Main.rand.NextFromList(PRTLoader.GetParticleID<SmallBlackBall>(), PRTLoader.GetParticleID<MiddleBlackBall>()), Color.White * Main.rand.NextFloat(0.3f,0.8f), 1);
+                    PRTLoader.NewParticle(Projectile.oldPos[^6] + Main.rand.NextVector2Circular(8, 8), Helper.NextVec2Dir(0.2f, 0.5f), Main.rand.NextFromList(PRTLoader.GetParticleID<SmallBlackBall>(), PRTLoader.GetParticleID<MiddleBlackBall>()), Color.White * Main.rand.NextFloat(0.3f, 0.8f), 1);
                 }
             }
         }
@@ -229,7 +230,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly / 5);
             effect.Parameters["uExchange"].SetValue(0.3f);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

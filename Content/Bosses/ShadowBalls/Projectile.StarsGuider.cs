@@ -12,7 +12,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Bosses.ShadowBalls
 {
-    public class StarsGuider : CoraliteBossHostileProj,IShadowBallProj
+    public class StarsGuider : CoraliteBossHostileProj, IShadowBallProj
     {
         public override string Texture => AssetDirectory.Lasers + "MultLines";
 
@@ -61,7 +61,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     {
                         for (int i = 0; i < 2; i++)
                         {
-                            var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + (Projectile.rotation - ArcHalfAngle + ArcHalfAngle * 2 * LinePercent+Main.rand.NextFloat(-0.1f,0.1f)).ToRotationVector2() * (Distance + Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f)), Vector2.Zero, new Color(180, 210, 81) * 0.3f, Main.rand.NextFloat(0.4f, 1));
+                            var p = PRTLoader.NewParticle<CrossLightParticle>(Projectile.Center + (Projectile.rotation - ArcHalfAngle + ArcHalfAngle * 2 * LinePercent + Main.rand.NextFloat(-0.1f, 0.1f)).ToRotationVector2() * (Distance + Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f)), Vector2.Zero, new Color(180, 210, 81) * 0.3f, Main.rand.NextFloat(0.4f, 1));
                             p.maxTime = Main.rand.Next(16, 32);
                             p.Rotation = MathHelper.PiOver4;
                         }
@@ -83,9 +83,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
                             {
                                 var p = PRTLoader.NewParticle<CrossLightParticle>(
                                     Projectile.Center
-                                    + Projectile.rotation.ToRotationVector2() * Distance*LinePercent
+                                    + Projectile.rotation.ToRotationVector2() * Distance * LinePercent
                                     + (Projectile.rotation + MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(-LineWidth * 0.2f, LineWidth * 0.2f),
-                                    Vector2.Zero, new Color(180, 210, 81)*0.3f, Main.rand.NextFloat(0.4f, 1));
+                                    Vector2.Zero, new Color(180, 210, 81) * 0.3f, Main.rand.NextFloat(0.4f, 1));
                                 p.maxTime = Main.rand.Next(16, 32);
                                 //p.Rotation = MathHelper.PiOver4;
                             }
@@ -117,7 +117,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     break;
                 case 3:
                     {
-                        LineWidth = 16*8;
+                        LineWidth = 16 * 8;
                         Projectile.rotation = Projectile.velocity.ToRotation();
 
                         if (Timer < 30)//生成十字星星
@@ -196,7 +196,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
                 List<ColoredVertex> bars = Style switch
                 {
-                    1 or 3=> PrepareMeteorShowerBars(mainTex),
+                    1 or 3 => PrepareMeteorShowerBars(mainTex),
                     _ => PrepareArcBars(mainTex),
                 };
 

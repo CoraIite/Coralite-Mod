@@ -29,7 +29,7 @@ namespace Coralite.Content.GlobalNPCs
             {
                 default: break;
                 case NPCID.Pinky://粉史莱姆掉落宠物
-                    npcLoot.Add(new CommonDrop(ItemType<StickyBicolorCrystal>(), 100, 1, 1,5));
+                    npcLoot.Add(new CommonDrop(ItemType<StickyBicolorCrystal>(), 100, 1, 1, 5));
                     break;
                 //case NPCID.DemonEye://恶魔眼
                 //case NPCID.DemonEye2:

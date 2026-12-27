@@ -41,7 +41,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override bool? CanDamage()
         {
-            if (Timer < FlyTime+30)
+            if (Timer < FlyTime + 30)
             {
                 return false;
             }
@@ -115,7 +115,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     if (Timer < FlyTime + slowTime + Projectile.ai[2])
                     {
                         Projectile.velocity *= 0.93f;
-                        if (Timer== FlyTime + Projectile.ai[2])
+                        if (Timer == FlyTime + Projectile.ai[2])
                         {
                             SpawnAimLine(16 * 100, 20, 10);
                         }
@@ -132,7 +132,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     }
                     else
                     {
-                         length = Helper.Lerp(length, 2, 0.1f);
+                        length = Helper.Lerp(length, 2, 0.1f);
 
                         if (Projectile.velocity.Y < 14)
                         {
@@ -158,7 +158,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void SpawnAimLine(float targetLength, int spawnTime, int contiunedTime)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             var p = PRTLoader.NewParticle<BeamShotParticle>(Projectile.Center, Vector2.Zero, Color.Silver);
@@ -193,11 +193,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Texture2D mainTex = Projectile.GetTextureValue();
             var rect = mainTex.Frame(3, 2, 1, (int)State);
 
-            Vector2 leftDir = (angle-MathHelper.PiOver4).ToRotationVector2();
+            Vector2 leftDir = (angle - MathHelper.PiOver4).ToRotationVector2();
             leftDir.X *= -1;
 
             Main.spriteBatch.Draw(mainTex, Projectile.Center - Main.screenPosition + leftDir * length, rect, lightColor, -angle, rect.Size() / 2, Projectile.scale, 0, 0);
-             rect = mainTex.Frame(3, 2, 2, (int)State);
+            rect = mainTex.Frame(3, 2, 2, (int)State);
 
             Main.spriteBatch.Draw(mainTex, Projectile.Center - Main.screenPosition + (angle - MathHelper.PiOver4).ToRotationVector2() * length, rect, lightColor, angle, rect.Size() / 2, Projectile.scale, 0, 0);
 

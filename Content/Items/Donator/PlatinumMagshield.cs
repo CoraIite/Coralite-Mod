@@ -6,7 +6,6 @@ using Coralite.Content.ModPlayers;
 using Coralite.Content.Particles;
 using Coralite.Content.Raritys;
 using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.Systems.FlyingShieldSystem;
 using Coralite.Core.Systems.MagikeSystem;
 using Coralite.Core.Systems.MagikeSystem.MagikeCraft;
@@ -316,7 +315,7 @@ namespace Coralite.Content.Items.Donator
 
         public static void Spawn(Vector2 center, Vector2 velocity, float trailWidth, int liveTime, int trailCount, float rotate, Color color = default)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             MagikeFlowLine particle = PRTLoader.NewParticle<MagikeFlowLine>(center, velocity, color, 1f);

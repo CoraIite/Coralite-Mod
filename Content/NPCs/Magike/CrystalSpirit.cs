@@ -54,7 +54,7 @@ namespace Coralite.Content.NPCs.Magike
 
         public override bool SpecialOnKill()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 KnowledgeSystem.CheckForUnlock<MagikeInterstitial1Knowledge>(Coralite.MagicCrystalPink);
 
             return base.SpecialOnKill();

@@ -136,7 +136,7 @@ namespace Coralite.Content.Items.HyacinthSeries
 
         public override void OnKill(int timeLeft)
         {
-            if (VisualEffectSystem.HitEffect_Dusts && !VaultUtils.isServer)
+            if (VisualEffectSystem.HitEffect_Dusts && Helper.NotServer)
             {
                 int type = DustType<SunflowerSeed>();
                 for (int i = 0; i < 3; i++)

@@ -146,7 +146,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void UpdateParticle()
         {
-            if (group==null)
+            if (group == null)
                 return;
 
             group.Update();
@@ -259,7 +259,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         }
     }
 
-    public class MercuryLaser_4Proj: MercuryLaser
+    public class MercuryLaser_4Proj : MercuryLaser
     {
         public override void AI()
         {
@@ -327,7 +327,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void SpawnAimLine(float targetLength, int spawnTime, int contiunedTime)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             var p = PRTLoader.NewParticle<BeamShotParticle>(Projectile.Center, Vector2.Zero, Color.Silver);
@@ -357,11 +357,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             Vector2 dir = Projectile.rotation.ToRotationVector2();
             Projectile.Center = owner.Center + (dir * owner.width / 2);
 
-            if (timer<0)
+            if (timer < 0)
             {
 
             }
-            else if (timer==0)
+            else if (timer == 0)
             {
                 ShadowBall.MurcuryLaserSound(Projectile.Center);
             }

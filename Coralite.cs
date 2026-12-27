@@ -221,7 +221,7 @@ namespace Coralite
                 "babyicedragon" or
                 "baby ice dragon"
                     => ModContent.GetInstance<DownedBabyIceDragon>().Value,
-                "影子球" or 
+                "影子球" or
                 "水银灯" or
                 "Shadow Balls" or
                 "ShadowBalls" or

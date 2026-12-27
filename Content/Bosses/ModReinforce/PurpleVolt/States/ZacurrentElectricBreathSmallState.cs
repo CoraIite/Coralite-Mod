@@ -77,7 +77,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 boss.OpenMouse = true;
                 MouthDust(ctx);
 
-                if (!VaultUtils.isServer && ctx.Timer % 2 == 0 && Main.rand.NextBool(3))
+                if (Helper.NotServer && ctx.Timer % 2 == 0 && Main.rand.NextBool(3))
                 {
                     // 落点指示：粒子始终追着射线终点，玩家看粒子就知道这一发往哪打
                     ElectricParticle_PurpleFollow.Spawn(BreathEnd(ctx), Main.rand.NextVector2CircularEdge(28f, 28f)
@@ -118,7 +118,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>嘴部与落点两头的预警尘。纯本地。旧 AI.ElectricBreathSmall.cs:187-216</summary>
         public static void MouthDust(ZacurrentDragonContext ctx)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -229,7 +229,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (ctx.Timer == 1)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Helper.PlayPitched(CoraliteSoundID.TeslaTurret_Electric_NPCHit53, npc.Center);
                 }
@@ -242,7 +242,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ZacurrentBreathShared.MouthDust(ctx);
                 boss.FlyingFrame();
 
-                if (!VaultUtils.isServer && ctx.Timer % 5 == 0)
+                if (Helper.NotServer && ctx.Timer % 5 == 0)
                 {
                     PurpleThunderParticle.Spawn(boss.GetMousePos,
                         (ctx.Recorder + Main.rand.NextFloat(-ZacurrentDirector.BreathSparkSpread, ZacurrentDirector.BreathSparkSpread)).ToRotationVector2()
@@ -293,7 +293,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.currentSurrounding = true;
             Vector2 dir = ctx.Recorder.ToRotationVector2();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 boss.ElectricSound();
                 SoundEngine.PlaySound(CoraliteSoundID.BubbleShield_Electric_NPCHit43, npc.Center);

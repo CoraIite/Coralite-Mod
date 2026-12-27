@@ -110,7 +110,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         boss.ShellBreath_ShowCore(2);
 
                         boss.LockDistancePercent = Helper.Lerp(1.8f, 1f, Helper.BezierEase(f));
-                       
+
                         ctx.CoreOffsetAngle += 0.1f;
                         ctx.CoreOffset_AngledTo(0.1f);
 
@@ -159,7 +159,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             List<ShadowBall.ShadowLock> tempLocks = [];
             foreach (ShadowBall.ShadowLock shadowLock in boss.shadowLocks)
             {
-                if (shadowLock.active&&shadowLock.index%2==0)
+                if (shadowLock.active && shadowLock.index % 2 == 0)
                 {
                     tempLocks.Add(shadowLock);
                 }

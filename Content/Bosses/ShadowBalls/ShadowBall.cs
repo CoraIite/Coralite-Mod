@@ -1,5 +1,4 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
-using Coralite.Content.Items.Icicle;
 using Coralite.Content.Items.Shadow;
 using Coralite.Core;
 using Coralite.Core.Loaders;
@@ -219,7 +218,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public override bool SpecialOnKill()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 for (int i = 0; i < 4; i++)
                     Gore.NewGoreDirect(NPC.GetSource_FromAI(), NPC.Center, Helper.NextVec2Dir(6, 14), Mod.Find<ModGore>($"BallGore_{i}").Type);
@@ -283,6 +282,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
             notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<MercuryHardware>(), 1, 3, 5));
             notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 1, 12, 20));
             npcLoot.Add(notExpertRule);
+        }
+
+        public override void BossLoot(ref int potionType)
+        {
+            potionType = ItemID.HealingPotion;
         }
 
         public override bool? DrawHealthBar(byte hbPosition, ref float scale, ref Vector2 position)
@@ -455,7 +459,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         private void UpdateSharedVisuals()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (SkyManager.Instance[nameof(StarlinesSky)].IsActive())
                     (SkyManager.Instance[nameof(StarlinesSky)] as StarlinesSky).KeepSky();
@@ -967,7 +971,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         public static void GammaLaserSound(Vector2 pos)
         {
             Helper.PlayPitched(AssetDirectory.Sounds.ShadowBall + "ShadowLaser", 0.35f, -0.1f, pos, maxInstances: 3);
-            Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104,volume:0.15f);
+            Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104, volume: 0.15f);
         }
 
         public static void ShadowHitSound(Vector2 pos)
@@ -1022,6 +1026,11 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void CheckP1Dizziness()
         {
+            if (CurrentStateId == (int)ShadowBallStates.P1Dizziness)
+            {
+                return;
+            }
+
             int count = GetSmallBalls(false);
             if (count <= 1)
             {
@@ -1066,8 +1075,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             foreach (var npc in Main.ActiveNPCs)
                 if (npc.type == ModContent.NPCType<SmallShadowBall>() &&
-                    npc.ai[0] == NPC.whoAmI &&
-                    npc.ai[1] != (int)SmallShadowBallStates.OnKillAnmi)
+                    npc.ai[0] == NPC.whoAmI /*&&*/
+                    /*npc.ai[1] != (int)SmallShadowBallStates.OnKillAnmi*/)
                 {
                     smallBalls.Add(npc);
                     if (resetIndex)

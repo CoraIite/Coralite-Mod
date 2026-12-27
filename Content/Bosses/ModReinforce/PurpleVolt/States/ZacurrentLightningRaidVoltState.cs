@@ -115,7 +115,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.frame.Y--;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (ctx.Timer < ZacurrentDirector.RaidReadyFrames / 2)
                 {
@@ -148,7 +148,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.NewProjectileInAI_Server<RedDash>(npc.Center, Vector2.Zero, RaidVoltBigDashDamage(), 0
                 , npc.target, ZacurrentDirector.RaidVoltBigDashFrames, npc.whoAmI, 14);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
             }

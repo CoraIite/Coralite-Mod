@@ -1,5 +1,4 @@
-﻿using Coralite.Content.CoraliteNotes.IceDragonChapter1;
-using Coralite.Content.CoraliteNotes.ShadowChapter1;
+﻿using Coralite.Content.CoraliteNotes.ShadowChapter1;
 using Coralite.Core.Systems.KeySystem;
 using Coralite.Core.Systems.WorldValueSystem;
 using Terraria;
@@ -24,7 +23,7 @@ namespace Coralite.Core.Systems.BossSystems
             //string key = "赤色的矿物出现了";
             //if (Main.netMode == NetmodeID.SinglePlayer)
             //    Main.NewText(Language.GetTextValue(key), Coralite.RedJadeRed);
-            //else if (VaultUtils.isServer)
+            //else if (Helper.IsServer)
             //    ChatHelper.BroadcastChatMessage(NetworkText.FromKey(key), Coralite.RedJadeRed);
 
             //生成赤玉矿物

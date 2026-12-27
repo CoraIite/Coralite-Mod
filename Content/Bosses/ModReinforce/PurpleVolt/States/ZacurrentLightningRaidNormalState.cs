@@ -1,9 +1,7 @@
 using Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core;
-using Coralite.Content.Bosses.ThunderveinDragon;
 using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Helpers;
-using InnoVault.PRT;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
@@ -57,7 +55,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// <summary>大冲起手的镜头冲击 + 风环 + 背景压暗（纯本地）。旧 AI.LightningRaidNormal.cs:162-170</summary>
         public static void DashLaunchEffects(ZacurrentDragonContext ctx, Vector2 dir, int dashFrames)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
@@ -211,7 +209,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.frame.Y--;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (ctx.Timer < ZacurrentDirector.RaidReadyFrames / 2)
                 {
@@ -252,7 +250,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.NewProjectileInAI_Server<PurpleDash>(npc.Center, Vector2.Zero, RaidBigDashDamage(), 0
                     , npc.target, RaidBigDashFrames, npc.whoAmI, 15);
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
                 }

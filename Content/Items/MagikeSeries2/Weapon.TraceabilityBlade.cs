@@ -195,7 +195,7 @@ namespace Coralite.Content.Items.MagikeSeries2
                         Slasher();
                         Smoother.ReCalculate(maxTime - minTime);
 
-                        if (!VaultUtils.isServer && (useShadowTrail || useSlashTrail))
+                        if (Helper.NotServer && (useShadowTrail || useSlashTrail))
                         {
                             oldRotate ??= new float[trailCount];
                             oldDistanceToOwner ??= new float[trailCount];

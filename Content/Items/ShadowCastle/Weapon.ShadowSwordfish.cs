@@ -118,7 +118,7 @@ namespace Coralite.Content.Items.ShadowCastle
                         Vector2 pos = GetIdlePos(index, count, out Vector2 dir);
                         int range = 16 * 4 + count;
 
-                        if (Vector2.DistanceSquared(Projectile.Center,pos)> range* range)
+                        if (Vector2.DistanceSquared(Projectile.Center, pos) > range * range)
                         {
                             State = (byte)Move.BackToOwner;
                             Timer = 0;
@@ -232,7 +232,7 @@ namespace Coralite.Content.Items.ShadowCastle
                             Projectile.SpawnTrailDust(DustID.PurpleTorch, Main.rand.NextFloat(0.1f, 0.3f), Scale: Main.rand.NextFloat(1, 1.5f));
                         }
 
-                        int range = 16 * 3+count;
+                        int range = 16 * 3 + count;
                         if (Projectile.DistanceSQ(pos) <= range * range)
                         {
                             Timer = 0;

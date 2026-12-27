@@ -18,7 +18,7 @@ namespace Coralite.Core.Systems.DotSystem.BasicDots
     {
         public static LocalizedText TriggerInterval { get; private set; }
         public static LocalizedText ArmorPenetrationText { get; private set; }
-        
+
         public override int BaseMaxDotLayer => 6;
         public override DamageClass DamageType => DamageClass.Magic;
 
@@ -46,7 +46,7 @@ namespace Coralite.Core.Systems.DotSystem.BasicDots
         /// <summary>
         /// 穿甲倍率，必须是0~1之间，为1时完全穿甲
         /// </summary>
-        public float ScalingArmorPenetration =0;
+        public float ScalingArmorPenetration = 0;
 
         protected int Timer { get; set; }
 
@@ -156,7 +156,7 @@ namespace Coralite.Core.Systems.DotSystem.BasicDots
             {
                 Color *= 0.93f;
                 Scale *= 0.93f;
-                if (Color.A<5)
+                if (Color.A < 5)
                 {
                     active = false;
                 }
@@ -180,7 +180,7 @@ namespace Coralite.Core.Systems.DotSystem.BasicDots
 
             Color c = Color.Lerp(Color, Color * 0.7f, 0.5f + 0.5f * MathF.Sin((int)Main.timeForVisualEffects * 0.2f));
 
-            ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, value, damage.ToString(), Position - Main.screenPosition+new Vector2(0,4), c, (Color * 0.2f) with { A = 180 }, Rotation, new Vector2(0.5f, 0.5f) * vector, Vector2.One * Scale, -1f, 1.5f* Scale);
+            ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, value, damage.ToString(), Position - Main.screenPosition + new Vector2(0, 4), c, (Color * 0.2f) with { A = 180 }, Rotation, new Vector2(0.5f, 0.5f) * vector, Vector2.One * Scale, -1f, 1.5f * Scale);
 
             return false;
         }

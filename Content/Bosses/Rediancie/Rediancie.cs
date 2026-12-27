@@ -277,7 +277,7 @@ namespace Coralite.Content.Bosses.Rediancie
         /// <summary>目标与脱战判定照旧；返回 false 表示该离场。旧 Rediancie.cs:326-339</summary>
         private bool FindTarget()
         {
-            if (CurrentStateId==(int)RediancieStateId.onKillAnim)
+            if (CurrentStateId == (int)RediancieStateId.onKillAnim)
             {
                 return true;
             }

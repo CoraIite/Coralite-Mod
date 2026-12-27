@@ -46,7 +46,7 @@ namespace Coralite.Content.Items.Pets
         }
     }
 
-    public class NathanRarity:ModRarity
+    public class NathanRarity : ModRarity
     {
         public override Color RarityColor => Color.Lerp(new Color(255, 214, 84), new Color(255, 253, 217), Math.Abs(MathF.Sin(Main.GlobalTimeWrappedHourly * 3)));
     }
@@ -124,7 +124,7 @@ namespace Coralite.Content.Items.Pets
             // 保留加入重力前的运动状态，同时检测本帧是否触发了跳跃。
             const float gravity = 0.4f;
             bool movingVertically = Projectile.velocity.Y != 0f;
-            GroundMovement(player.Center, maxSpeed: 6f,acceleration:0.6f,braking:0.7f, gravity: gravity,
+            GroundMovement(player.Center, maxSpeed: 6f, acceleration: 0.6f, braking: 0.7f, gravity: gravity,
                 followOffset: new Vector2(-40f * player.direction, 0f));
             movingVertically |= Projectile.velocity.Y != gravity;
             bool needsMovement = Projectile.velocity.X != 0f || movingVertically;
@@ -164,7 +164,7 @@ namespace Coralite.Content.Items.Pets
             {
                 // 与Tenko相同：帧计数每帧增加 (int)|速度X| / 3 + 1。
                 // helper会自行增加1，这里只补充速度带来的增量。
-                Projectile.frameCounter += (int)(Math.Abs(Projectile.velocity.X) *0.5f);
+                Projectile.frameCounter += (int)(Math.Abs(Projectile.velocity.X) * 0.5f);
                 Projectile.UpdateFrameNormally(7, 7);
             }
             else
@@ -179,7 +179,7 @@ namespace Coralite.Content.Items.Pets
             UpdateWalkingFrame(false);
             for (int i = 0; i < 2; i++)
             {
-                Dust d = Dust.NewDustPerfect(Projectile.Bottom + Main.rand.NextVector2Circular(Projectile.width *0.7f, 3), DustID.Water, Helper.NextVec2Dir(0, 0.5f), Alpha: 100, Scale: Main.rand.NextFloat(1, 1.5f));
+                Dust d = Dust.NewDustPerfect(Projectile.Bottom + Main.rand.NextVector2Circular(Projectile.width * 0.7f, 3), DustID.Water, Helper.NextVec2Dir(0, 0.5f), Alpha: 100, Scale: Main.rand.NextFloat(1, 1.5f));
                 d.noGravity = true;
             }
 

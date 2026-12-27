@@ -165,7 +165,7 @@ namespace Coralite.Core.Systems.FlyingShieldSystem
             Timer--;
             if (Timer < 0)
             {
-                if (!PunctureAndJumped&& maxPuncture > 0 && PunctureCount <= maxPuncture)//还有剩余的穿刺次数并且还能弹射就触发弹射
+                if (!PunctureAndJumped && maxPuncture > 0 && PunctureCount <= maxPuncture)//还有剩余的穿刺次数并且还能弹射就触发弹射
                 {
                     PunctureAndJumped = true;
                     jumpCount++;

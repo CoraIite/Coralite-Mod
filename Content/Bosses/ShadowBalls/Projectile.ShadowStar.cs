@@ -20,9 +20,9 @@ public class ShadowStar : CoraliteBossHostileProj
     /// <summary>
     /// 样式
     /// </summary>
-    private ref float Style => ref Projectile.ai[0]; 
+    private ref float Style => ref Projectile.ai[0];
     private ref float OwnerIndex => ref Projectile.ai[1];
-    private ref float Sp => ref Projectile.ai[2]; 
+    private ref float Sp => ref Projectile.ai[2];
 
     public int TrailCount = 30;
     public int TexType = Main.rand.Next(3);
@@ -30,7 +30,7 @@ public class ShadowStar : CoraliteBossHostileProj
     public float alpha = 0;
 
     public Vector2 recordeCenter;
-    public float  recordDistance;
+    public float recordDistance;
 
 
     public override void SetDefaults()
@@ -97,7 +97,7 @@ public class ShadowStar : CoraliteBossHostileProj
             default:
             case 0://星轨的环形运动轨迹
             case 2:
-                StarlineMove(); 
+                StarlineMove();
                 if (Timer < 30)
                     alpha = Helper.BezierEase(Timer / 30f);
                 else if (Timer < 30 + 60)
@@ -105,7 +105,7 @@ public class ShadowStar : CoraliteBossHostileProj
                     alpha = 1;
                     if (Main.rand.NextBool(2))
                     {
-                        Projectile.SpawnTrailDust(DustID.SilverCoin, Main.rand.NextFloat(0.01f, 0.15f),newColor:Color.White);
+                        Projectile.SpawnTrailDust(DustID.SilverCoin, Main.rand.NextFloat(0.01f, 0.15f), newColor: Color.White);
                     }
                 }
                 else if (Timer < 30 + 60 + 30)
@@ -121,7 +121,7 @@ public class ShadowStar : CoraliteBossHostileProj
                 else if (Timer < 30 + Sp)
                 {
                     alpha = 1;
-                    if ( Main.rand.NextBool(2))
+                    if (Main.rand.NextBool(2))
                     {
                         Projectile.SpawnTrailDust(DustID.SilverCoin, Main.rand.NextFloat(0.01f, 0.15f), newColor: Color.White);
                     }
@@ -154,7 +154,7 @@ public class ShadowStar : CoraliteBossHostileProj
 
     public override bool PreDraw(ref Color lightColor)
     {
-        if (Projectile.oldPos.Length!=TrailCount)
+        if (Projectile.oldPos.Length != TrailCount)
         {
             return false;
         }
@@ -165,7 +165,7 @@ public class ShadowStar : CoraliteBossHostileProj
         float length = 0.6f + TrailCount / 30f * 0.9f;
         float scale = 0.5f + TrailCount / 30f * 2.5f;
 
-        if (Style==2)
+        if (Style == 2)
         {
             length = 1 + TrailCount / 30f * 0.1f;
             scale = 1 + TrailCount / 30f * 0.1f;
@@ -183,7 +183,7 @@ public class ShadowStar : CoraliteBossHostileProj
 
         Helper.DrawPrettyStarSparkle(1, 0, Projectile.Center - Main.screenPosition, c2 with { A = 0 }, Color.White, 0.5f, 0, 0.5f, 0.5f, 1, 0, Vector2.One, Vector2.One * 0.8f);
 
-        Projectile.QuickFrameDraw(new Rectangle(0,TexType,1,3),c2, 0);
+        Projectile.QuickFrameDraw(new Rectangle(0, TexType, 1, 3), c2, 0);
 
         return false;
     }

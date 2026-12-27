@@ -1,12 +1,9 @@
 using Coralite.Content.Bosses.ShadowBalls;
-using Coralite.Content.Items.AlchorthentSeries;
 using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.Systems.BossSystems;
-using Coralite.Core.Systems.DotSystem;
 using Coralite.Helpers;
 using InnoVault.Actors;
-using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;

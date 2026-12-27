@@ -196,7 +196,7 @@ namespace Coralite.Content.Items.RedJades
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 2;

@@ -171,7 +171,7 @@ namespace Coralite.Content.Items.ThyphionSeries
             Rotation = RecordAngle;
             factor = new SecondOrderDynamics_Vec2(0.8f, 0.1f, 0, RecordAngle.ToRotationVector2());
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 angleFactors = new SecondOrderDynamics_Vec2[20];
                 for (int i = 0; i < angleFactors.Length; i++)
@@ -184,7 +184,8 @@ namespace Coralite.Content.Items.ThyphionSeries
 
                 streamerPos = new Vector2[20];
                 Array.Fill(streamerPos, Projectile.Center);
-                streamerStyle ??= new StrokeStyle {
+                streamerStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = StreamerWidth,
                     ColorFunction = StreamerColor,
@@ -516,7 +517,7 @@ namespace Coralite.Content.Items.ThyphionSeries
                 default:
                     break;
                 case 1:
-                    if (!VaultUtils.isServer)
+                    if (Helper.NotServer)
                     {
                         float rot = GetStreamerAngle();
 
@@ -586,7 +587,8 @@ namespace Coralite.Content.Items.ThyphionSeries
             effect.Parameters["uGradient"].SetValue(HorizonArcGradient.Value);
             effect.Parameters["uDissolve"].SetValue(CoraliteAssets.Laser.EnergyFlow.Value);
 
-            VectorRenderer.DrawStroke(streamerPos, streamerStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(streamerPos, streamerStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });
@@ -707,7 +709,7 @@ namespace Coralite.Content.Items.ThyphionSeries
             SpawnDust();
             Projectile.rotation = Projectile.velocity.ToRotation();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.UpdateOldPosCache(true);
 
@@ -726,12 +728,13 @@ namespace Coralite.Content.Items.ThyphionSeries
         {
             init = false;
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             Projectile.InitOldPosCache(trailPoint, true);
             pos2 = new Vector2[trailPoint + 6];
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = RainbowTrailWidth,
                 ColorFunction = RainbowTrailColor,
@@ -809,7 +812,7 @@ namespace Coralite.Content.Items.ThyphionSeries
 
         public void SpawnParticle()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (Timer % 5 == 0)
@@ -841,7 +844,7 @@ namespace Coralite.Content.Items.ThyphionSeries
             Timer = 0;
             State = 2;
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 Projectile.netUpdate = true;
         }
 
@@ -917,7 +920,8 @@ namespace Coralite.Content.Items.ThyphionSeries
             effect.Parameters["uGradient"].SetValue(Gradient2.Value);
             effect.Parameters["uDissolve"].SetValue(CoraliteAssets.Laser.Tunnel.Value);
 
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

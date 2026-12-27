@@ -13,7 +13,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
-    public class Neutrino : ModItem,IConsultableItem
+    public class Neutrino : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
@@ -176,7 +176,7 @@ namespace Coralite.Content.Items.ShadowCastle
                     Projectile.velocity = aim * launchSpeed + player.velocity;
                     Projectile.ResetLocalNPCHitImmunity();
                     ChangeState(FlailState.LaunchingForward);
-                    WaveIndex = Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<NeutrinoWave>(), (int)(Projectile.damage*0.6f), 0f, Projectile.owner, Projectile.width, Projectile.whoAmI);
+                    WaveIndex = Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<NeutrinoWave>(), (int)(Projectile.damage * 0.6f), 0f, Projectile.owner, Projectile.width, Projectile.whoAmI);
                     return;
                 }
             }
@@ -362,7 +362,7 @@ namespace Coralite.Content.Items.ShadowCastle
             Texture2D texture2 = CoraliteAssets.LightBall.TwistBallSPA.Value;
             Effect effect = ShaderLoader.GetShader("RandomContour");
 
-            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly*1.3f);
+            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 1.3f);
             effect.Parameters["uExpandSpeed"].SetValue(0.4f);
             effect.Parameters["uWarpStrength"].SetValue(0.4f);
             effect.Parameters["uDistortStrength"].SetValue(0.3f);
@@ -382,10 +382,10 @@ namespace Coralite.Content.Items.ShadowCastle
             Vector2 center = Projectile.Center - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY;
 
             spriteBatch.Draw(texture, center, null, Color.Silver * 0.5f, 0f, texture.Size() * 0.5f,
-                width*1.2f / texture.Width, SpriteEffects.None, 0f);
+                width * 1.2f / texture.Width, SpriteEffects.None, 0f);
 
             spriteBatch.Draw(texture2, center, null, Color.Silver * 0.7f, 0f, texture2.Size() * 0.5f,
-                width*0.7f / texture2.Width, SpriteEffects.None, 0f);
+                width * 0.7f / texture2.Width, SpriteEffects.None, 0f);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState,
@@ -437,7 +437,7 @@ namespace Coralite.Content.Items.ShadowCastle
 
         public override void AI()
         {
-            if (!Projectile.ai[1].GetProjectileOwner<NeutrinoProj>(out Projectile owner) 
+            if (!Projectile.ai[1].GetProjectileOwner<NeutrinoProj>(out Projectile owner)
                 || owner.owner != Projectile.owner || owner.whoAmI != Projectile.ai[1])
             {
                 Projectile.Kill();

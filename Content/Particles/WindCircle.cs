@@ -28,7 +28,7 @@ namespace Coralite.Content.Particles
 
         public static void Spawn(Vector2 center, Vector2 velocity, float rotation, Color newcolor, float alpha, float Basescale, Vector2 exScale)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             newcolor.A = (byte)(255 * alpha);

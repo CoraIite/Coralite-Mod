@@ -242,7 +242,7 @@ namespace Coralite.Helpers
 
         public static SlotId PlayPitched(string path, float volume, float pitch, Vector2? position = null, Func<SoundStyle, SoundStyle> soundAdjust = null, int maxInstances = 0)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return SlotId.Invalid;
 
             var style = new SoundStyle($"{nameof(Coralite)}/Sounds/{path}")
@@ -271,7 +271,7 @@ namespace Coralite.Helpers
         /// <returns></returns>
         public static SlotId PlayPitchedVariants(string path, float volume, float pitch, int variantSuffixesStart, int numVariants, Vector2? position = null, Func<SoundStyle, SoundStyle> soundAdjust = null)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return SlotId.Invalid;
 
             var style = new SoundStyle($"{nameof(Coralite)}/Sounds/{path}", variantSuffixesStart, numVariants)
@@ -289,7 +289,7 @@ namespace Coralite.Helpers
 
         public static SlotId PlayPitched(SoundStyle style, Vector2? position = null, float? volume = null, float? pitch = null, float volumeAdjust = 0, float pitchAdjust = 0)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return SlotId.Invalid;
 
             if (volume.HasValue)

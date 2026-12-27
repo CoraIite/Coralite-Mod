@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.ModLoader.IO;
 
 namespace Coralite.Helpers
@@ -12,13 +13,22 @@ namespace Coralite.Helpers
     public partial class Helper
     {
         /// <summary>
+        /// 不在服务器，用于游戏内判断
+        /// </summary>
+        public static bool NotServer => Main.netMode != NetmodeID.Server;
+        /// <summary>
+        /// 在服务器，用于游戏内判断
+        /// </summary>
+        public static bool IsServer => Main.netMode == NetmodeID.Server;
+
+        /// <summary>
         /// 将自身添加到待发送列表中，需要传入发包类型
         /// </summary>
         /// <param name="mp"></param>
         /// <param name="packType"></param>
         public static void AddToPackList(this MagikeComponent mp, MagikeNetPackType packType, Action<ModPacket> writeSpecial = null)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 return;
 
             //只有特定类型的才会移除旧的然后再添加新的以减少发送的内容

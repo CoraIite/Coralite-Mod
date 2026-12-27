@@ -105,10 +105,10 @@ namespace Coralite.Content.CoraliteNotes.MagikeChapter1
 
             if (!NPC.AnyNPCs(ModContent.NPCType<CrystalRobot>()))
             {
-                if (VaultUtils.isSinglePlayer || VaultUtils.isServer)
+                if (VaultUtils.isSinglePlayer || Helper.IsServer)
                 {
                     int index = NPC.NewNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, ModContent.NPCType<CrystalRobot>());
-                    if (VaultUtils.isServer && index >= 0 && index < Main.maxNPCs)
+                    if (Helper.IsServer && index >= 0 && index < Main.maxNPCs)
                         NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, index);
                 }
                 else if (Projectile.IsOwnedByLocalPlayer())

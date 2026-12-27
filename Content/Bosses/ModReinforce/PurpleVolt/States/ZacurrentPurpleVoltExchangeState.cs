@@ -95,7 +95,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.shadowScale = 1.2f;
             ctx.NetUpdate();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched(CoraliteSoundID.LightningOrb_Item121, npc.Center, pitch: ZacurrentDirector.ElectricOrbPitch);
                 SoundEngine.PlaySound(CoraliteSoundID.Roar, npc.Center);
@@ -115,7 +115,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             boss.UpdateAllOldCaches();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (ctx.Timer < 40)
                 {

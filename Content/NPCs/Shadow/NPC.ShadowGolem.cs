@@ -1,6 +1,6 @@
-﻿using Coralite.Content.Biomes;
-using Coralite.Content.Items.Shadow;
+﻿using Coralite.Content.Items.Shadow;
 using Coralite.Core;
+using Coralite.Core.Systems.BossSystems;
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -27,7 +27,6 @@ namespace Coralite.Content.NPCs.Shadow
 
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("影子巨像");
             Main.npcFrameCount[NPC.type] = 11;
         }
 
@@ -49,6 +48,8 @@ namespace Coralite.Content.NPCs.Shadow
 
         #region AI
 
+        public override bool? CanFallThroughPlatforms() => NPC.Center.Y < (Target.Center.Y - NPC.height);
+
         public override void AI()
         {
             //1：间隔随机时间，逐渐靠近玩家
@@ -69,7 +70,7 @@ namespace Coralite.Content.NPCs.Shadow
                     {
                         FrameY++;
                         if (FrameY == 9)//生成弹幕
-                            Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Top + new Vector2(0, -8), (Target.Center - (NPC.Top + new Vector2(0, -8))).SafeNormalize(Vector2.UnitY) * 8f, ModContent.ProjectileType<ShadowGolemBall>(), 40, 4);
+                            NPC.NewProjectileDirectInAI_Server<ShadowGolemBall>(NPC.Top + new Vector2(0, -8), (Target.Center - (NPC.Top + new Vector2(0, -8))).SafeNormalize(Vector2.UnitY) * 8f, 40, 4);
                         else if (FrameY >= 11)//发射完成，回到默认状态
                         {
                             TargetTimer = 0;
@@ -80,7 +81,6 @@ namespace Coralite.Content.NPCs.Shadow
                         NPC.frameCounter = 0;
                     }
                     break;
-
                 case 0f://寻找玩家
                     JumpCount -= 2f;
                     NPC.TargetClosest(true);
@@ -94,7 +94,7 @@ namespace Coralite.Content.NPCs.Shadow
                     {
                         FrameX = 0;
                         if (Main.netMode != NetmodeID.MultiplayerClient)
-                            TargetTimer = Main.rand.Next(200, 330);
+                            TargetTimer = Main.rand.Next(140, 200);
                     }
 
                     NPC.direction = (Target.position.X - NPC.position.X) > 0 ? 1 : -1;
@@ -104,7 +104,6 @@ namespace Coralite.Content.NPCs.Shadow
                     break;
 
                 default://走动靠近玩家
-
                     float VelocityLimitX = 1f;
                     float accelX = 0.07f;
                     float SlowDownAccel = 0.8f;
@@ -131,7 +130,7 @@ namespace Coralite.Content.NPCs.Shadow
                     }
                     //控制帧图部分
                     NPC.frameCounter++;
-                    if (NPC.frameCounter % 6 == 0)
+                    if (NPC.frameCounter % 7 == 0)
                     {
                         FrameY++;
                         if (FrameY >= 6)
@@ -189,11 +188,61 @@ namespace Coralite.Content.NPCs.Shadow
 
                 NPC.velocity.Y = jumpAccel;
                 JumpCount += 1f;
-
             }
         }
 
         #endregion
+
+        public override void Load()
+        {
+            for (int i = 0; i < 2; i++)
+                GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.ShadowGores + "ShadowGolem_Gore" + i);
+        }
+
+        public override void HitEffect(NPC.HitInfo hit)
+        {
+            if (Helper.NotServer)
+            {
+                Helper.PlayPitched(CoraliteSoundID.RockGolem_NPCHit41, NPC.Center, pitch: -0.3f);
+                for (int i = 0; i < 3; i++)
+                    Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), DustID.Granite, null, 0, default, 1f);
+            }
+        }
+
+        public override void OnKill()
+        {
+            if (Helper.NotServer)
+            {
+                for (int j = 0; j < 2; j++)
+                {
+                    Gore.NewGoreDirect(NPC.GetSource_Death(), NPC.position + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("ShadowGolem_Gore" + j).Type);
+                    Gore.NewGoreDirect(NPC.GetSource_Death(), NPC.position + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("ShadowGolem_Gore" + j).Type);
+                }
+
+                Helper.PlayPitched(CoraliteSoundID.RockGolem_NPCDeath43, NPC.Center, pitch: -0.3f);
+            }
+        }
+
+        public override void ModifyNPCLoot(NPCLoot npcLoot)
+        {
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 2, 3, 6));
+        }
+
+        public override float SpawnChance(NPCSpawnInfo spawnInfo)
+        {
+            if (spawnInfo.Player.ZoneDungeon
+                && ModContent.GetInstance<DownedShadowBall>().Value)
+            {
+                if (NPC.downedPlantBoss)
+                    return 0.05f;
+
+                return 0.08f;
+            }
+
+            //if (spawnInfo.Player.InModBiome<ShadowCastleBiome>() && CoraliteSets.Tiles.ShadowCastle[spawnInfo.SpawnTileType])
+            //    return 0.08f;
+            return 0f;
+        }
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
@@ -213,44 +262,6 @@ namespace Coralite.Content.NPCs.Shadow
 
             spriteBatch.Draw(mainTex, pos, frameBox, drawColor, NPC.rotation, origin, NPC.scale, effects, 0f);
             return false;
-        }
-
-        public override void Load()
-        {
-            for (int i = 0; i < 2; i++)
-                GoreLoader.AddGoreFromTexture<SimpleModGore>(Mod, AssetDirectory.ShadowGores + "ShadowGolem_Gore" + i);
-        }
-
-        public override void HitEffect(NPC.HitInfo hit)
-        {
-            if (Main.netMode != NetmodeID.Server)
-            {
-                Helper.PlayPitched("Shadows/Shadow_Hurt0", 0.4f, 0f, NPC.Center);
-                for (int i = 0; i < 3; i++)
-                    Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), DustID.Granite, null, 0, default, 1f);
-            }
-        }
-
-        public override void OnKill()
-        {
-            if (Main.netMode != NetmodeID.Server)
-                for (int j = 0; j < 2; j++)
-                {
-                    Gore.NewGoreDirect(NPC.GetSource_Death(), NPC.position + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("ShadowGolem_Gore" + j).Type);
-                    Gore.NewGoreDirect(NPC.GetSource_Death(), NPC.position + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("ShadowGolem_Gore" + j).Type);
-                }
-        }
-
-        public override void ModifyNPCLoot(NPCLoot npcLoot)
-        {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowLiquid>(), 2, 3, 6));
-        }
-
-        public override float SpawnChance(NPCSpawnInfo spawnInfo)
-        {
-            if (spawnInfo.Player.InModBiome<ShadowCastleBiome>() && CoraliteSets.Tiles.ShadowCastle[spawnInfo.SpawnTileType])
-                return 0.08f;
-            return 0f;
         }
     }
 }

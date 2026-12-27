@@ -1,4 +1,7 @@
-﻿using Coralite.Content.Items.RedJades;
+﻿using Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera;
+using Coralite.Content.Items.Nightmare;
+using Coralite.Content.Items.RedJades;
+using Coralite.Content.Items.Shadow;
 using Coralite.Content.ModPlayers;
 using Coralite.Content.Particles;
 using Coralite.Content.WorldGeneration;
@@ -10,7 +13,6 @@ using Coralite.Helpers;
 using InnoVault.GameContent.BaseEntity;
 using InnoVault.Vectors;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -127,6 +129,23 @@ namespace Coralite.Content.Items.FlyingShields
                 .AddIngredient<Solleonis>()
                 .AddIngredient<ConquerorOfTheSeas>()
                 .AddIngredient<Noctiflair>()
+                .AddIngredient<TwistSpiranthes>()
+                .Register();
+
+            CreateRecipe()
+                .AddIngredient<AncientFurnace>()
+                .AddIngredient<TrashCanLid>()
+                .AddIngredient<RedJadeShield>()
+                .AddIngredient<ShadowShield>()
+                .AddIngredient<GemrainAegis>()
+                .AddIngredient<MechRioter>()
+                .AddIngredient<TortoiseshellFortress>()
+                .AddIngredient<Fishronguard>()
+                .AddIngredient<ShanHai>()
+                .AddIngredient<Solleonis>()
+                .AddIngredient<ConquerorOfTheSeas>()
+                .AddIngredient<Noctiflair>()
+                .AddIngredient<TwistSpiranthes>()
                 .Register();
         }
     }
@@ -157,15 +176,15 @@ namespace Coralite.Content.Items.FlyingShields
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (State == (int)FlyingShieldStates.Shooting&& firstShoot)
+            if (State == (int)FlyingShieldStates.Shooting && firstShoot)
             {
                 if (Burning)
-                    SpawnShield(10,target);
+                    SpawnShield(10, target);
 
                 SpawnShield(10, target);
 
                 Projectile.NewProjectileFromThis<HephaesthBurst>(target.Center + Main.rand.NextVector2Circular(target.width / 2, target.height / 2),
-                        Vector2.Zero, (int)(Projectile.damage * 1.4f), Projectile.knockBack, ai2: Projectile.ai[2]);
+                        Vector2.Zero, (int)(Projectile.damage * 1.75f), Projectile.knockBack, ai2: Projectile.ai[2]);
             }
 
             base.OnHitNPC(target, hit, damageDone);
@@ -179,7 +198,7 @@ namespace Coralite.Content.Items.FlyingShields
                 Projectile.SpawnTrailDust((float)(Projectile.width / 3), DustID.RainbowMk2, Main.rand.NextFloat(0.2f, 0.4f), newColor: trailColor);
         }
 
-        public void SpawnShield(float speed,NPC target)
+        public void SpawnShield(float speed, NPC target)
         {
             for (int i = 0; i < 7; i++)
             {
@@ -193,7 +212,7 @@ namespace Coralite.Content.Items.FlyingShields
                 type = Main.rand.Next(ItemLoader.ItemCount);
 
             int index = Projectile.NewProjectileFromThis<HephaesthSmeltingResults>(Projectile.Center, dir * speed,
-                  (int)(Projectile.damage * 1.2f), Projectile.knockBack, ai2: type);
+                  (int)(Projectile.damage * 1.25f), Projectile.knockBack, ai2: type);
 
             Main.projectile[index].localNPCImmunity[target.whoAmI] = 20;
 
@@ -495,7 +514,7 @@ namespace Coralite.Content.Items.FlyingShields
             Projectile.localAI[1] = Main.rand.NextFloat(-0.01f, 0.01f);
             if (Burning)
             {
-                FlyingTime = 20 * 5; 
+                FlyingTime = 20 * 5;
                 fireTrail ??= new StrokeStyle
                 {
                     Parameterization = StrokeParameterization.PointIndex,
@@ -654,7 +673,7 @@ namespace Coralite.Content.Items.FlyingShields
 
         public void DrawPrimitives()
         {
-            StrokeStyle style =  fireTrail;
+            StrokeStyle style = fireTrail;
             if (State == 2 || style == null)
                 return;
 
@@ -663,7 +682,8 @@ namespace Coralite.Content.Items.FlyingShields
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 5);
             effect.Parameters["uTextImage"].SetValue(CoraliteAssets.Laser.EnergyFlowA.Value);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, style, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, style, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });
@@ -675,7 +695,7 @@ namespace Coralite.Content.Items.FlyingShields
         public override string Texture => AssetDirectory.Blank;
 
         ref float ShieldType => ref Projectile.ai[2];
-        
+
         public Color DefaultColor = Color.Gold;
 
         public override void SetDefaults()
@@ -798,6 +818,8 @@ namespace Coralite.Content.Items.FlyingShields
                 -14 => ModContent.ItemType<SilverAngel>(),
                 -15 => ModContent.ItemType<RoyalAngel>(),
                 -16 => ModContent.ItemType<Noctiflair>(),
+                -17 => ModContent.ItemType<ShadowShield>(),
+                -18 => ModContent.ItemType<TwistSpiranthes>(),
                 _ => index,
             };
         }
@@ -825,6 +847,8 @@ namespace Coralite.Content.Items.FlyingShields
                 -14 => new Color(77, 69, 181),
                 -15 => Color.Gold,
                 -16 => new Color(83, 129, 155),
+                -17 => Coralite.ShadowPurple,
+                -18 => NightmarePlantera.nightmareRed,
                 _ => DefaultColor,
             };
             return c;
@@ -838,7 +862,7 @@ namespace Coralite.Content.Items.FlyingShields
             return Main.hslToRgb(x, 1, 0.8f);
         }
 
-        public override Asset<Texture2D> GetTrailTex()
+        public override ATex GetTrailTex()
             => CoraliteAssets.Trail.SlashFlatVMirror;
 
         public override void DrawSelf(Color lightColor)
@@ -1218,7 +1242,7 @@ namespace Coralite.Content.Items.FlyingShields
                         Projectile.scale = Helper.SqrtEase(f);
                         alpha = Helper.SinEase(f);
 
-                        Projectile.rotation += (1-f) * 0.2f;
+                        Projectile.rotation += (1 - f) * 0.2f;
 
                         float exLength = Helper.PowEase(f, 3) * 120;
 
@@ -1279,7 +1303,7 @@ namespace Coralite.Content.Items.FlyingShields
                         _ => new Color(222, 53, 10),
                     };
                 }
-                Dust dust = Dust.NewDustPerfect(Projectile.Center + dir * f * 60, type, dir * Main.rand.NextFloat(1, 6),  Scale: Main.rand.NextFloat(1f, 2f));
+                Dust dust = Dust.NewDustPerfect(Projectile.Center + dir * f * 60, type, dir * Main.rand.NextFloat(1, 6), Scale: Main.rand.NextFloat(1f, 2f));
                 dust.noGravity = true;
 
                 fireParticles.NewParticle(Projectile.Center + Main.rand.NextVector2Circular(8, 8) + dir * f * 60,
@@ -1296,7 +1320,7 @@ namespace Coralite.Content.Items.FlyingShields
 
             firePos1[5] = firePos2[5] = Projectile.Center;
 
-            fireParticles =new PrimitivePRTGroup();
+            fireParticles = new PrimitivePRTGroup();
             if (Burning)
             {
                 fireTrail ??= new StrokeStyle
@@ -1331,10 +1355,10 @@ namespace Coralite.Content.Items.FlyingShields
 
         private float TrailWidth(float t)
         {
-            if (t > 0.5f) 
+            if (t > 0.5f)
                 return Helper.Lerp(trailWidth, 0, (t - 0.5f) / 0.5f);
 
-                return Helper.Lerp(0, trailWidth, t / 0.5f); //全宽
+            return Helper.Lerp(0, trailWidth, t / 0.5f); //全宽
         }
 
         public static Color ColorFunc1(float t, float side)
@@ -1342,7 +1366,7 @@ namespace Coralite.Content.Items.FlyingShields
             if (t < 0.5f)
                 return Color.Lerp(new Color(255, 108, 31), new Color(255, 174, 33), t / 0.5f);
 
-            return Color.Lerp(new Color(255, 174, 33),new Color(255, 108, 31), (t - 0.5f) / 0.5f);
+            return Color.Lerp(new Color(255, 174, 33), new Color(255, 108, 31), (t - 0.5f) / 0.5f);
         }
 
         public static Color ColorFunc2(float t, float side)
@@ -1372,24 +1396,24 @@ namespace Coralite.Content.Items.FlyingShields
             Color c2 = Color.White * 0.5f;
             c2.A = (byte)(255 * alpha);
 
-                Texture2D mainTex = Projectile.GetTextureValue();
+            Texture2D mainTex = Projectile.GetTextureValue();
 
-                float scale = Projectile.scale * 0.28f;
+            float scale = Projectile.scale * 0.28f;
 
-                for (int i = -1; i < 2; i++)
-                {
-                    float exScale = i == 0 ? 1 : 0.6f;
-                    float rot = Projectile.rotation + i * .25f;
-                    mainTex.QuickCenteredDraw(Main.spriteBatch, pos, c, rot, scale * exScale);
-                    mainTex.QuickCenteredDraw(Main.spriteBatch, pos, c2, rot + MathHelper.Pi, scale * 0.5f * exScale);
-                }
+            for (int i = -1; i < 2; i++)
+            {
+                float exScale = i == 0 ? 1 : 0.6f;
+                float rot = Projectile.rotation + i * .25f;
+                mainTex.QuickCenteredDraw(Main.spriteBatch, pos, c, rot, scale * exScale);
+                mainTex.QuickCenteredDraw(Main.spriteBatch, pos, c2, rot + MathHelper.Pi, scale * 0.5f * exScale);
+            }
 
             fireParticles?.Draw(Main.spriteBatch);
         }
 
         public void DrawPrimitives()
         {
-            if (fireTrail == null|| fireTrail==null)
+            if (fireTrail == null || fireTrail == null)
                 return;
 
             Effect effect = ShaderLoader.GetShader("Flow2");

@@ -1,8 +1,3 @@
-using Coralite.Core;
-using Terraria;
-using Terraria.DataStructures;
-using Terraria.ID;
-
 namespace Coralite.Content.Items.Shadow
 {
     //public class ShadowCrystal : ModItem

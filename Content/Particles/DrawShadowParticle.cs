@@ -32,7 +32,7 @@ namespace Coralite.Content.Particles
 
         public static DrawShadowParticle Spawn(Vector2 pos, float rot, Color c, ATex tex, Rectangle frame, float scale = 1)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             var p = PRTLoader.NewParticle<DrawShadowParticle>(pos, Vector2.Zero, c, scale);
@@ -44,7 +44,7 @@ namespace Coralite.Content.Particles
 
         public static DrawShadowParticle SpawnDirectly(Vector2 pos, float rot, Color c, ATex tex, Rectangle frame, float scale = 1, float fadeF = 0.96f)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             var p = PRTLoader.CreateAndInitializePRT<DrawShadowParticle>(pos, Vector2.Zero, c, scale);

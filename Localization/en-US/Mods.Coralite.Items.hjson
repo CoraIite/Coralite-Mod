@@ -7280,3 +7280,13 @@ NightsEdgeREa7: {
 	DisplayName: Nights Edge R Ea7
 	Tooltip: ""
 }
+
+MacaronTart: {
+	DisplayName: Macaron Tart
+	Tooltip: ""
+}
+
+TwistSpiranthes: {
+	DisplayName: Twist Spiranthes
+	Tooltip: ""
+}

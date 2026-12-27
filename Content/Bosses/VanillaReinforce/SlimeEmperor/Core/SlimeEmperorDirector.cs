@@ -1,5 +1,3 @@
-using Coralite.Helpers;
-
 namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
 {
     /// <summary>

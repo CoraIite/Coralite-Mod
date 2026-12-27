@@ -1,9 +1,6 @@
 using Coralite.Content.Bosses.ShadowBalls.States;
 using Coralite.Core.Systems.BossStateSystem;
-using Coralite.Helpers;
 using InnoVault.StateMachines;
-using System;
-using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.Core
 {
@@ -89,7 +86,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// <summary>
         /// 招式最大时间
         /// </summary>
-        protected virtual int TimeoutFrames => 60*30;
+        protected virtual int TimeoutFrames => 60 * 30;
 
         protected sealed override IVaultState<ShadowBallContext> ServerUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {

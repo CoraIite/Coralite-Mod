@@ -244,7 +244,7 @@ namespace Coralite.Content.Items.Misc_Melee
             if (onHitTimer == 0)
             {
                 onHitTimer = 1;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 3;

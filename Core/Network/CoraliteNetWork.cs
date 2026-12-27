@@ -46,11 +46,11 @@ namespace Coralite.Core.Network
                     MagikeSystem.ReceiveMagikePack(reader);
                     break;
                 case CoraliteNetWorkEnum.KillBiskety:
-                    if (VaultUtils.isServer)
+                    if (Helper.IsServer)
                         BisketyHead.KillBiskety();
                     break;
                 case CoraliteNetWorkEnum.SpawnBiskety:
-                    if (VaultUtils.isServer && whoAmI >= 0 && whoAmI < Main.maxPlayers && Main.player[whoAmI].active)
+                    if (Helper.IsServer && whoAmI >= 0 && whoAmI < Main.maxPlayers && Main.player[whoAmI].active)
                         BisketyHead.SpawnBiskety(reader, whoAmI);
                     break;
                 case CoraliteNetWorkEnum.WorldValueRequest:
@@ -91,7 +91,7 @@ namespace Coralite.Core.Network
         /// </summary>
         private static void HandleTownNPCStatueTeleport(BinaryReader reader)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             int npcWhoAmI = reader.ReadInt32();
@@ -141,7 +141,7 @@ namespace Coralite.Core.Network
             coralitePlayer.nightmareEnergyMax = energyMax;
             coralitePlayer.nightmareCount = count;
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 coralitePlayer.SendPlayerSync(-1, sender);
         }
     }

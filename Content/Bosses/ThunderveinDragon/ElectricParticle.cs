@@ -71,7 +71,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public static void Spawn(Vector2 parentCenter, Vector2 offset, Func<Vector2> GetParentCenter, float scale = 1f)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

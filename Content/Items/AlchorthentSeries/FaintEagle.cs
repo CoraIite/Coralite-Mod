@@ -240,7 +240,7 @@ public class FaintEagleProj : BaseAlchorthentMinion<FaintEagleBuff>
 
     public override void Initialize()
     {
-        if (!VaultUtils.isServer)
+        if (Helper.NotServer)
         {
             WingSmoother = new SecondOrderDynamics_Vec2(7f, 0.5f, 0, Projectile.Center);
             BackSmoother = new SecondOrderDynamics_Vec2(9f, 0.6f, 0.2f, Projectile.Center);
@@ -866,7 +866,7 @@ public class FaintEagleProj : BaseAlchorthentMinion<FaintEagleBuff>
 
                 Projectile.velocity *= 0.96f;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     if (Recorder2 == 0)
                     {
@@ -1072,7 +1072,7 @@ public class FaintEagleProj : BaseAlchorthentMinion<FaintEagleBuff>
         //主要的伤害弹幕
         Projectile.NewProjectileFromThis<FlameBurst>(pos, Vector2.Zero, Projectile.damage * 9, 0);
 
-        if (VaultUtils.isServer)
+        if (Helper.IsServer)
             return;
 
         //音效
@@ -1119,7 +1119,7 @@ public class FaintEagleProj : BaseAlchorthentMinion<FaintEagleBuff>
     /// </summary>
     private void UpdateFlameEffect()
     {
-        if (VaultUtils.isServer)
+        if (Helper.IsServer)
             return;
 
         if (FullFlameCharge)

@@ -43,7 +43,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 default:
                 case 0://初始化
                     {
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             ShadowBall.SplitSound(Projectile.Center);
                             InitDrag();
@@ -59,7 +59,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         //更新吸收点
                         if (Timer <= 18)
                         {
-                            SpawnParticle(Vector2.Lerp(split.SplitPos[0], split.SplitPos[^1], Timer / 18f),Helper.NextVec2Dir(1,2));
+                            SpawnParticle(Vector2.Lerp(split.SplitPos[0], split.SplitPos[^1], Timer / 18f), Helper.NextVec2Dir(1, 2));
                             split.SplitDistance = Timer / 18f;
                         }
 
@@ -68,7 +68,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                         Vector2 endPos2 = Vector2.Lerp(owner.Center, Projectile.Center, LerpValue / 0.7f);
 
                         if (Timer % 23 == 0)
-                            Helper.PlayPitched(CoraliteSoundID.LaserSwing_Item15, Projectile.Center,volume:0.2f);
+                            Helper.PlayPitched(CoraliteSoundID.LaserSwing_Item15, Projectile.Center, volume: 0.2f);
 
                         for (int i = 0; i < 30; i++)
                         {
@@ -110,7 +110,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
         }
 
-        private void SpawnParticle(Vector2 basePos,Vector2 vel)
+        private void SpawnParticle(Vector2 basePos, Vector2 vel)
         {
             int type = Main.rand.NextFromList(0, 0, 0, 1, 1, 1, 2);
             type = type switch
@@ -120,7 +120,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 _ => PRTLoader.GetParticleID<BigBlackBall>(),
             };
 
-            PRTLoader.NewParticle(basePos + Main.rand.NextVector2Circular(12,12), vel, type, Color.White, Scale: 1);
+            PRTLoader.NewParticle(basePos + Main.rand.NextVector2Circular(12, 12), vel, type, Color.White, Scale: 1);
         }
 
         private void InitWarp(NPC owner)
@@ -140,7 +140,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
         private void InitDrag()
         {
             Projectile.InitOldPosCache(30);
-            DragEffectStyle ??= new StrokeStyle {
+            DragEffectStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = DragTrailWidth,
                 ColorFunction = DragTrailColor,
@@ -171,7 +172,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void DrawPrimitives()
         {
-            if (Alpha == 0 || DragEffectStyle == null||State==2)
+            if (Alpha == 0 || DragEffectStyle == null || State == 2)
                 return;
 
             Effect effect = ShaderLoader.GetShader("ShadowStarsDissolve");
@@ -183,7 +184,8 @@ namespace Coralite.Content.Bosses.ShadowBalls
             effect.Parameters["uExchange"].SetValue(0.9f);
             effect.Parameters["baseMult"].SetValue(0.87f);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, DragEffectStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, DragEffectStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

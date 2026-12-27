@@ -169,7 +169,7 @@ namespace Coralite.Content.Items.ThyphionSeries
                 Owner.velocity.X = Projectile.velocity.X * 10;
                 Owner.itemTime = Owner.itemAnimation = 2;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     group ??= [];
                     if (Main.rand.NextBool(3))
@@ -251,13 +251,13 @@ namespace Coralite.Content.Items.ThyphionSeries
         public override void SetCenter()
         {
             base.SetCenter();
-            if (!VaultUtils.isServer && Special == 1)
+            if (Helper.NotServer && Special == 1)
                 group?.Update();
         }
 
         public void SpawnCircleParticle()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (Timer % 16 == 0)
@@ -434,7 +434,7 @@ namespace Coralite.Content.Items.ThyphionSeries
         {
             if (Timer % 2 == 0)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.UpdateOldPosCache();
 
@@ -498,7 +498,7 @@ namespace Coralite.Content.Items.ThyphionSeries
                     trailCount = 16;
                 }
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.InitOldPosCache(trailCount);
                     trailStyle ??= new StrokeStyle
@@ -713,7 +713,7 @@ namespace Coralite.Content.Items.ThyphionSeries
 
         public static void Spawn(Vector2 center, Vector2 velocity, Color color, float rotation, float scale = 1f)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             TurbulenceTornadoParticle particle = PRTLoader.NewParticle<TurbulenceTornadoParticle>(center, velocity, color, scale);
@@ -818,7 +818,7 @@ namespace Coralite.Content.Items.ThyphionSeries
 
         public static TurbulenceCircle Spawn(Vector2 center, float r, float time, float startRot, float zRot, float exRot, TurbulenceHeldProj proj)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             TurbulenceCircle p = PRTLoader.PRT_IDToInstances[CoraliteContent.ParticleType<TurbulenceCircle>()].Clone() as TurbulenceCircle;
@@ -1041,7 +1041,7 @@ namespace Coralite.Content.Items.ThyphionSeries
 
         public static void Spawn(Vector2 center, Vector2 velocity, Color newcolor, float scale, Color targetColor = default, int trailCacheCount = 10)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

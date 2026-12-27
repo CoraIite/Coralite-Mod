@@ -107,7 +107,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (ctx.Timer % 16 == 0)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Helper.PlayPitched(CoraliteSoundID.TeslaTurret_Electric_NPCHit53, npc.Center);
                 }
@@ -224,7 +224,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             npc.velocity -= (ctx.Target.Center - npc.Center).SafeNormalize(Vector2.Zero) * 3f;
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, -0.1f, npc.Center);
             }

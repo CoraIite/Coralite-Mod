@@ -6,7 +6,7 @@ namespace Coralite.Content.Dusts
 {
     public class GlowDust_Line : ModDust
     {
-        public override string Texture => AssetDirectory.Dusts+Name;
+        public override string Texture => AssetDirectory.Dusts + Name;
 
         public override void OnSpawn(Dust dust)
         {
@@ -23,7 +23,7 @@ namespace Coralite.Content.Dusts
             float light = dust.scale;
             Color color = dust.color;
             Vector3 vec = color.ToVector3();
-            if(!dust.noLight)
+            if (!dust.noLight)
                 Lighting.AddLight(dust.position, vec * light);
             dust.position += dust.velocity;
             dust.rotation = dust.velocity.ToRotation();
@@ -56,7 +56,7 @@ namespace Coralite.Content.Dusts
                 oldPos[^1] = dust.position;
                 dust.customData = oldPos;
             }
-            if (dust.scale < 0.01f) 
+            if (dust.scale < 0.01f)
                 dust.active = false;
             return false;
         }
@@ -72,7 +72,7 @@ namespace Coralite.Content.Dusts
                 {
                     Vector2 vector = oldPos[i] - Main.screenPosition;
                     float Rot = (oldPos[i - 1] - oldPos[i]).ToRotation();
-                    float Dis = MathHelper.Max(1f, Vector2.Distance(oldPos[i - 1],oldPos[i]));
+                    float Dis = MathHelper.Max(1f, Vector2.Distance(oldPos[i - 1], oldPos[i]));
                     Main.spriteBatch.Draw(texture, vector, rectangle, color, Rot, Utils.Size(rectangle) / 2f, new Vector2(Dis, dust.scale), 0, 0f);
                 }
             }

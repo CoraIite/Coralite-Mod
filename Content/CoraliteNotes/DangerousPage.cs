@@ -162,7 +162,7 @@ namespace Coralite.Content.CoraliteNotes
             //获得奖励
             if (!knowledge.RewardsCollect[rewardIndex] && CanGetReward)
             {
-                Main.LocalPlayer.QuickSpawnItem(new EntitySource_Gift(Main.LocalPlayer),new Item( knowledge.Rewards[rewardIndex].itemType, knowledge.Rewards[rewardIndex].itemAmount));
+                Main.LocalPlayer.QuickSpawnItem(new EntitySource_Gift(Main.LocalPlayer), new Item(knowledge.Rewards[rewardIndex].itemType, knowledge.Rewards[rewardIndex].itemAmount));
 
                 knowledge.RewardsCollect[rewardIndex] = true;
             }
@@ -221,7 +221,7 @@ namespace Coralite.Content.CoraliteNotes
 
             if (CanGetReward)
             {
-                Item i =ContentSamples.ItemsByType[ knowledge.Rewards[rewardIndex].itemType];
+                Item i = ContentSamples.ItemsByType[knowledge.Rewards[rewardIndex].itemType];
                 spriteBatch.Draw(itemTex, pos, frame, i.GetAlpha(Color.White), rot, origin, itemScale, 0, 0f);
                 if (i.color != default)
                     spriteBatch.Draw(itemTex, pos, frame, i.GetColor(Color.White), rot, origin, itemScale, 0, 0f);

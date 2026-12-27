@@ -1,11 +1,11 @@
 using Coralite.Content.Bosses.Rediancie.Core;
 using Coralite.Core;
+using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.Rediancie.States
 {

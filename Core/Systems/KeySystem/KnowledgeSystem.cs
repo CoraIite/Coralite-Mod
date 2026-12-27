@@ -46,7 +46,7 @@ namespace Coralite.Core.Systems.KeySystem
         /// <param name="color"></param>
         //public static void KnowledgeUnlockUI(Vector2 position, Color color)
         //{
-        //    if (VaultUtils.isServer)
+        //    if (Helper.IsServer)
         //        return;
 
         //    CombatText.NewText(new Rectangle((int)position.X, (int)position.Y, 1, 1)

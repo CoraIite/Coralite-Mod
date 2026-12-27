@@ -59,7 +59,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         //{
                         //    int a = 1;
                         //}
-                        ctx.CoreOffsetAngle += 0.4f * (1 - Helper.X2Ease( f));
+                        ctx.CoreOffsetAngle += 0.4f * (1 - Helper.X2Ease(f));
                         ctx.CoreOffsetRadius = Helper.Lerp(40, 0, f);
                         ctx.SetRotationLetItGo();
                         ctx.Npc.rotation += 0.4f * (1 - Helper.X2Ease(f));
@@ -128,7 +128,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     else
                     {
                         SwitchBeat(ctx, (int)Beat.Roar);
-                        boss.SwitchLockState(ShadowBall.LockStates.Normal,false);
+                        boss.SwitchLockState(ShadowBall.LockStates.Normal, false);
                     }
                     break;
                 case Beat.Roar:
@@ -162,7 +162,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         }
                         else
                         {
-                            boss.LockDistancePercent = 2.5f - 1.5f * Helper.X2Ease((Timer - (SpawnProj.RoarTime * 0.5f)) /( SpawnProj.RoarTime * (1 - 0.5f)));
+                            boss.LockDistancePercent = 2.5f - 1.5f * Helper.X2Ease((Timer - (SpawnProj.RoarTime * 0.5f)) / (SpawnProj.RoarTime * (1 - 0.5f)));
                         }
                         if (Timer < SpawnProj.RoarTime * 0.8f)
                         {

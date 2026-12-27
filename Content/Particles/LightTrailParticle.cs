@@ -40,7 +40,7 @@ namespace Coralite.Content.Particles
             if (Color.A < 2)
                 active = false;
 
-            if (oldPositions!=null&&Opacity < oldPositions.Length)
+            if (oldPositions != null && Opacity < oldPositions.Length)
             {
                 int length = oldPositions.Length;
                 for (int i = 0; i < length; i++)
@@ -58,7 +58,7 @@ namespace Coralite.Content.Particles
 
         public static void Spawn(Vector2 center, Vector2 velocity, Color newcolor, float scale, Color targetColor = default, int trailCacheCount = 10)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }

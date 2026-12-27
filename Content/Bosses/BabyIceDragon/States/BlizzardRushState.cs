@@ -82,7 +82,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 const int timeout = 90;
                 if (HitTile(ctx) && ctx.Npc.Center.Y > ctx.Target.Center.Y - 120f)
                 {
-                    SmashDownState.SpawnThorns(ctx,1);
+                    SmashDownState.SpawnThorns(ctx, 1);
                     SmashDownState.LandingShake(ctx);
 
                     EnterBrake(ctx);
@@ -176,7 +176,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             const int windupFrames = 50;
             NPC npc = ctx.Npc;
             ctx.FaceTarget();
-            
+
             if (npc.Center.Y > ctx.Target.Center.Y - 400f)
             {
                 ctx.DeclareFlyUp();
@@ -221,7 +221,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
                 npc.velocity = dir * 0.5f;
                 //npc.rotation = dir.ToRotation() + ctx.FacingFlip;
                 ctx.DeclareDirect();
-                ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity,0.1f);
+                ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity, 0.1f);
                 ctx.DrawShadows = true;
                 ChangeBeat(ctx, (int)Beat.Dash);
             }
@@ -230,7 +230,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         private void UpdateDash(BabyIceDragonContext ctx)
         {
             ctx.DeclareKeep();
-            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity,0.1f);
+            ctx.DeclareRotation(BabyIceDragonRotationMode.TowardsVelocity, 0.1f);
             ctx.DrawShadows = true;
             NPC npc = ctx.Npc;
 
@@ -262,15 +262,15 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
         {
             NPC npc = ctx.Npc;
             Vector2 dir = (npc.rotation + ctx.FacingFlip).ToRotationVector2();
-            ctx.SpawnHostile<IceBreath>(npc.GetSource_FromAI(), ctx.MouthCenter(), dir * Main.rand.NextFloat(6,12),
+            ctx.SpawnHostile<IceBreath>(npc.GetSource_FromAI(), ctx.MouthCenter(), dir * Main.rand.NextFloat(6, 12),
                 BabyIceDragonDirector.BreathDamage(), 5f);
         }
 
         private static void FireIcicle(BabyIceDragonContext ctx)
         {
             NPC npc = ctx.Npc;
-            Vector2 dir = (npc.rotation + ctx.FacingFlip).ToRotationVector2().RotateByRandom(-0.1f,0.1f);
-            ctx.SpawnHostile<IcicleProj_Hostile>(npc.GetSource_FromAI(), ctx.MouthCenter(), dir * Main.rand.NextFloat(8,10),
+            Vector2 dir = (npc.rotation + ctx.FacingFlip).ToRotationVector2().RotateByRandom(-0.1f, 0.1f);
+            ctx.SpawnHostile<IcicleProj_Hostile>(npc.GetSource_FromAI(), ctx.MouthCenter(), dir * Main.rand.NextFloat(8, 10),
                 BabyIceDragonDirector.BreathDamage(), 0f);
         }
 
@@ -279,7 +279,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.States
             NPC npc = ctx.Npc;
             Vector2 dir = (npc.rotation + ctx.FacingFlip).ToRotationVector2();
             Vector2 normal = dir.RotatedBy(MathHelper.PiOver2);
-            Vector2 origin = ctx.MouthCenter()-normal*2;
+            Vector2 origin = ctx.MouthCenter() - normal * 2;
             //for (int forward = 0; forward <= 1; forward++)
             {
                 for (int i = 1; i <= 4; i++)

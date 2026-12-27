@@ -915,7 +915,7 @@ namespace Coralite.Content.Items.ThyphionSeries
             if (!Projectile.ai[0].GetProjectileOwner(out Projectile owner, () => Projectile.Kill()))
                 return;
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 group ??= [];
 
             Projectile.Center = owner.Center;
@@ -995,7 +995,7 @@ namespace Coralite.Content.Items.ThyphionSeries
                     break;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (oldCenter != Vector2.Zero)
                 {
@@ -1194,7 +1194,7 @@ namespace Coralite.Content.Items.ThyphionSeries
         {
             if (Timer % 2 == 0)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.UpdateOldPosCache();
 
@@ -1217,14 +1217,15 @@ namespace Coralite.Content.Items.ThyphionSeries
             {
                 init = false;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Projectile.InitOldPosCache(trailCount);
                     Projectile.InitOldRotCache(trailCount);
                     if (ArrowType == 1)
                     {
                         pos2 = new Vector2[trailCount + 4];
-                        trailStyle ??= new StrokeStyle {
+                        trailStyle ??= new StrokeStyle
+                        {
                             Parameterization = StrokeParameterization.PointIndex,
                             WidthFunction = SolunarTrailWidth,
                             ColorFunction = SolunarTrailColor,
@@ -1301,11 +1302,13 @@ namespace Coralite.Content.Items.ThyphionSeries
             effect.Parameters["uGradient"].SetValue(SolunarFlowGradient.Value);
             effect.Parameters["uDissolve"].SetValue(SolunarFlow.Value);
 
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.NonPremultiplied,
                 MatrixParameter = "transformMatrix",
             });
-            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(pos2, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });

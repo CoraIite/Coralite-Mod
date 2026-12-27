@@ -921,7 +921,7 @@ namespace Coralite.Helpers
         /// <param name="frameBox"></param>
         /// <param name="lightColor"></param>
         /// <param name="exRot"></param>
-        public static void QuickFrameDraw(this Projectile projectile, Rectangle frameBox, Color lightColor, float exRot,Vector2? offset=null)
+        public static void QuickFrameDraw(this Projectile projectile, Rectangle frameBox, Color lightColor, float exRot, Vector2? offset = null)
         {
             Texture2D mainTex = projectile.GetTextureValue();
             var rect = mainTex.Frame(frameBox.Width, frameBox.Height, frameBox.X, frameBox.Y);

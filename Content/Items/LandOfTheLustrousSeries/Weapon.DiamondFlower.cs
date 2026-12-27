@@ -103,7 +103,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void BeforeMove()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             group ??= new PrimitivePRTGroup();
@@ -183,7 +183,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 else
                 {
                     Projectile.rotation = Projectile.rotation.AngleTowards((InMousePos - Projectile.Center).ToRotation() + 1.57f, MathHelper.TwoPi / halfTime);
-                    if (!VaultUtils.isServer && AttackTime == 1)
+                    if (Helper.NotServer && AttackTime == 1)
                     {
                         Vector2 dir = (Projectile.rotation - 1.57f).ToRotationVector2();
                         offset = -dir * 128;
@@ -250,7 +250,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
         {
             Projectile.ShimmerReflect();
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             Projectile.rotation = Projectile.velocity.ToRotation();
@@ -288,7 +288,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void OnKill(int timeLeft)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Projectile.NewProjectileFromThis<DiamondExplosion>(Projectile.Center, Vector2.Zero
                     , Projectile.damage, Projectile.knockBack, Main.rand.NextFloat(6.282f));

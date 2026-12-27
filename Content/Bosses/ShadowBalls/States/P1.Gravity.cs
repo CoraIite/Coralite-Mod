@@ -73,7 +73,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         {
                             const float pullDistance = 16 * 60;
 
-                            if (!VaultUtils.isServer && Vector2.DistanceSquared(Main.LocalPlayer.Center, ctx.Npc.Center) <= pullDistance * pullDistance)
+                            if (Helper.NotServer && Vector2.DistanceSquared(Main.LocalPlayer.Center, ctx.Npc.Center) <= pullDistance * pullDistance)
                             {
                                 Main.LocalPlayer.velocity += (ctx.Npc.Center - Main.LocalPlayer.Center).SafeNormalize(Vector2.Zero) * 0.5f;
                             }
@@ -93,12 +93,12 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     break;
                 case Beat.ReadyToShoot:
-                    boss.LockDistancePercent = 1 - 0.4f * Timer / 80;
+                    boss.LockDistancePercent = 1 - 0.4f * Timer / 60;
                     ctx.SetRotationLerp((ctx.Target.Center - ctx.Npc.Center).ToRotation(), 0.15f);
                     ctx.CoreOffset_BackToCenter(0.2f);
                     boss.ShellBreath_HideCore(2);
 
-                    if (Timer > 80)
+                    if (Timer > 60)
                     {
                         SwitchBeat(ctx, (int)Beat.Shoot);
                     }
@@ -137,7 +137,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
         protected override IVaultState<ShadowBallContext> AuthorityUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
-            const int shootFrames = 80;
+            const int shootFrames = 50;
 
             switch ((Beat)BeatIndex)
             {
@@ -146,7 +146,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     const int stoneSpawnTime = 12;
                     const int StoneSpawnTimer = 12 * 16;
 
-                    if (Timer==2)
+                    if (Timer == 2)
                     {
                         ctx.Recorder1 = ctx.Npc.NewProjectileInAI_Server<GravitySoundPlayer>(ctx.Npc.Center, Vector2.Zero, 0, 0, ai0: ctx.Npc.whoAmI);
                     }
@@ -185,7 +185,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                     break;
                 case Beat.ReadyToShoot:
-                    if (Timer == 80)
+                    if (Timer == 60)
                     {
                         int stoneCount = 0;
                         foreach (Projectile projectile in Main.ActiveProjectiles)

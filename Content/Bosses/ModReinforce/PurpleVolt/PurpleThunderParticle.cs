@@ -65,7 +65,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public static void Spawn(Func<Vector2> GetPos, Vector2 velocity, int maxTime, int fadeTime, int pointCount, float thunderWidth, Color c)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             var p = PRTLoader.NewParticle<PurpleThunderParticle>(Vector2.Zero, velocity, c, 1);

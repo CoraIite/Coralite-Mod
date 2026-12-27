@@ -1,6 +1,9 @@
 using Coralite.Content.Bosses.ShadowBalls;
 using Coralite.Core;
 using Coralite.Core.Prefabs.Items;
+using Coralite.Core.Systems.MagikeSystem;
+using Coralite.Core.Systems.MagikeSystem.MagikeCraft;
+using Coralite.Core.Systems.MagikeSystem.MagikeLevels;
 using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -9,7 +12,7 @@ using Terraria.GameContent.ItemDropRules;
 namespace Coralite.Content.Items.Shadow
 {
     [VaultLoaden(AssetDirectory.ShadowItems)]
-    internal class ShadowBallBossBag : BaseBossBag
+    internal class ShadowBallBossBag : BaseBossBag, IMagikeCraftable
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
 
@@ -45,7 +48,7 @@ namespace Coralite.Content.Items.Shadow
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
             Texture2D texture = ShadowBallBossBagAnmi.Value;
-            Rectangle frame =texture.Frame(1,14,0, ((int)Main.timeForVisualEffects % (3 * 14)) / 3);
+            Rectangle frame = texture.Frame(1, 14, 0, ((int)Main.timeForVisualEffects % (3 * 14)) / 3);
 
             Vector2 frameOrigin = frame.Size() / 2f;
             Vector2 offset = new((Item.width / 2) - frameOrigin.X, Item.height - frame.Height);
@@ -69,5 +72,15 @@ namespace Coralite.Content.Items.Shadow
             return false;
         }
 
+        public void AddMagikeCraftRecipe()
+        {
+            int cost = MagikeHelper.CalculateMagikeCost<ShadowLevel>(12, 60 * 4);
+
+            MagikeRecipe.CreateCraftRecipe<ShadowBallBossBag, ShadowLiquid>(cost, resultItemStack: 34)
+                .RegisterNewCraft<MercuryHardware>(cost, resultItemStack: 11)
+                .RegisterNewCraft<ShadowBallMask>(MagikeHelper.CalculateMagikeCost<ShadowLevel>())
+                .RegisterNewCraft<ShadowBallTrophy>(MagikeHelper.CalculateMagikeCost<ShadowLevel>(2, 120))
+                .Register();
+        }
     }
 }

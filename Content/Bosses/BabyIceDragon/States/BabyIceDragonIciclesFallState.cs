@@ -1,12 +1,12 @@
 using Coralite.Content.Bosses.BabyIceDragon.Core;
 using Coralite.Content.Particles;
 using Coralite.Core;
+using Coralite.Helpers;
 using InnoVault.PRT;
 using InnoVault.StateMachines;
 using System;
 using Terraria;
 using Terraria.Audio;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.States
 {

@@ -878,7 +878,7 @@ public class RhombicMirrorProj : BaseAlchorthentMinion<RhombicMirrorBuff>, IDraw
                     {
                         Recorder3 += 0.0025f;
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             Lighting.AddLight(Projectile.Center, GetFlowLineColor().ToVector3() * (float)Timer / ChannelTime);
 
@@ -1124,7 +1124,7 @@ public class RhombicMirrorProj : BaseAlchorthentMinion<RhombicMirrorBuff>, IDraw
                         Recorder3 += 0.0025f;
                         bodyPartLength = Helper.Lerp(bodyPartLength, 24, 0.1f);
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             Lighting.AddLight(Projectile.Center, GetFlowLineColor().ToVector3() * (float)Timer / ChannelTime);
 
@@ -1190,7 +1190,7 @@ public class RhombicMirrorProj : BaseAlchorthentMinion<RhombicMirrorBuff>, IDraw
                     SpawnCorruptDusts();
                     Lighting.AddLight(Projectile.Center, GetFlowLineColor().ToVector3() * (1 - Timer / 70f));
 
-                    if (Timer == 40 && !VaultUtils.isServer)
+                    if (Timer == 40 && Helper.NotServer)
                     {
                         Helper.PlayPitched("AlchSeries/RhombicMirrorProjSwitch", 0.4f, 0f, Projectile.Center);
 
@@ -1224,7 +1224,7 @@ public class RhombicMirrorProj : BaseAlchorthentMinion<RhombicMirrorBuff>, IDraw
     /// </summary>
     private void SpawnCorruptDusts()
     {
-        if (VaultUtils.isServer)
+        if (Helper.IsServer)
             return;
 
         if (Timer % 3 == 0)
@@ -1367,7 +1367,7 @@ public class RhombicMirrorProj : BaseAlchorthentMinion<RhombicMirrorBuff>, IDraw
     /// </summary>
     public void SpawnFrameShadow()
     {
-        if (VaultUtils.isServer)
+        if (Helper.IsServer)
             return;
 
         pathRecorder += (Projectile.position - Projectile.oldPosition).Length();
@@ -1967,7 +1967,7 @@ public class CorruptLaser : ModProjectile
              });
 
         //结束点逐渐过渡到目标中心点
-        if (!VaultUtils.isServer && Timer == 0)
+        if (Helper.NotServer && Timer == 0)
         {
             laser = new LineDrawer.StraightLine(Vector2.Zero, Vector2.Zero, Projectile.GetTexture());
             laser.drawColor = new Color(120, 255, 255, 0);

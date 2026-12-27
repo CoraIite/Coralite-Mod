@@ -81,7 +81,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             }
 
             Color trailColor = Color.Silver * alpha;
-            Color c2 ;
+            Color c2;
 
             float length = 1 + 0.4f;
             float scale = 1 + 0.5f;
@@ -102,7 +102,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 DarkColor = new Color(135, 8, 31) * alpha;
             }
 
-            for (int i = 0; i < TrailCount-1; i++)//绘制拖尾
+            for (int i = 0; i < TrailCount - 1; i++)//绘制拖尾
             {
                 float f = 1 - i / (float)TrailCount;
                 Vector2 pos = Projectile.oldPos[i] - Main.screenPosition;
@@ -111,7 +111,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             Helper.DrawPrettyStarSparkle(1, 0, Projectile.Center - Main.screenPosition, c2 with { A = 0 }, c2, 0.5f, 0, 0.5f, 0.5f, 1, 0, Vector2.One * 1.3f, Vector2.One * 0.8f);
 
-            Helper.DrawPrettyStarSparkle(1, 0, Projectile.Center - Main.screenPosition, c2 with { A = 0 }, c2, 0.5f, 0, 0.5f, 0.5f, 1, MathHelper.PiOver4, Vector2.One*0.7f, Vector2.One * 0.8f);
+            Helper.DrawPrettyStarSparkle(1, 0, Projectile.Center - Main.screenPosition, c2 with { A = 0 }, c2, 0.5f, 0, 0.5f, 0.5f, 1, MathHelper.PiOver4, Vector2.One * 0.7f, Vector2.One * 0.8f);
 
             return false;
         }

@@ -3,7 +3,6 @@ using Coralite.Core;
 using Coralite.Core.Prefabs.Projectiles;
 using Coralite.Helpers;
 using System;
-using System.Threading;
 using Terraria;
 using Terraria.GameContent.Creative;
 using Terraria.ID;
@@ -49,14 +48,14 @@ namespace Coralite.Content.Items.Pets
 
                 if (t < t1)
                 {
-                    return Color.Lerp(new Color(255, 17, 0), new Color(138, 202, 99), MathF.Sin(t / t1 * MathHelper.PiOver2)/2+0.5f);
+                    return Color.Lerp(new Color(255, 17, 0), new Color(138, 202, 99), MathF.Sin(t / t1 * MathHelper.PiOver2) / 2 + 0.5f);
                 }
                 else if (t < t1 * 2)
                 {
                     return new Color(138, 202, 99);
                 }
                 else
-                    return Color.Lerp(new Color(255, 17, 0), new Color(138, 202, 99),  MathF.Sin(MathHelper.PiOver2 + (t - t1 * 2) / (t1 * 3) * MathHelper.PiOver2 * 3) / 2 + 0.5f);
+                    return Color.Lerp(new Color(255, 17, 0), new Color(138, 202, 99), MathF.Sin(MathHelper.PiOver2 + (t - t1 * 2) / (t1 * 3) * MathHelper.PiOver2 * 3) / 2 + 0.5f);
             }
         }
     }
@@ -112,7 +111,7 @@ namespace Coralite.Content.Items.Pets
                     Fly(Owner);
                     Projectile.UpdateFrameNormally(4, 17);
 
-                    if (Owner.velocity == Vector2.Zero && ++IdleTimer >= 60*5)
+                    if (Owner.velocity == Vector2.Zero && ++IdleTimer >= 60 * 5)
                         ChangeState(1);
                     break;
                 case 1:
@@ -135,7 +134,7 @@ namespace Coralite.Content.Items.Pets
                     }
                     break;
                 case 2:
-                    if (Vector2.DistanceSquared(Projectile.Center,Owner.Center)>(16*15)*16*15)
+                    if (Vector2.DistanceSquared(Projectile.Center, Owner.Center) > (16 * 15) * 16 * 15)
                     {
                         ChangeState(0);
                         return;
@@ -143,9 +142,9 @@ namespace Coralite.Content.Items.Pets
                     Projectile.velocity.Y += 0.2f;
                     Projectile.rotation = 0;
                     Projectile.UpdateFrameNormally(5, 23);
-                    IdleTimer ++;
+                    IdleTimer++;
 
-                    if (!Main.dedServ && IdleTimer%40==0)
+                    if (!Main.dedServ && IdleTimer % 40 == 0)
                         Dust.NewDustPerfect(Projectile.Top + new Vector2(Projectile.spriteDirection * 14, 20),
                             ModContent.DustType<SleepZZZDust>(), new Vector2(0.2f, -0.5f), 0, Color.White);
                     break;

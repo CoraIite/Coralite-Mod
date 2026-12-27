@@ -4,9 +4,9 @@ using Terraria;
 
 namespace Coralite.Content.Particles
 {
-    public class LiquidTrailParticle: LightTrailParticle
+    public class LiquidTrailParticle : LightTrailParticle
     {
-        public override string Texture => AssetDirectory.Trails+ "LightShotSPA";
+        public override string Texture => AssetDirectory.Trails + "LightShotSPA";
 
         public override void SetProperty()
         {
@@ -16,7 +16,7 @@ namespace Coralite.Content.Particles
 
         public static LiquidTrailParticle Spawn(Vector2 center, Vector2 velocity, Color newcolor, float scale, Color? targetColor = null, int trailCacheCount = 10)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             LiquidTrailParticle p = PRTLoader.NewParticle<LiquidTrailParticle>(center, velocity, newcolor, scale);

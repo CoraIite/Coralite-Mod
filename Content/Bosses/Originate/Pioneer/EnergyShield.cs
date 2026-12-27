@@ -1,12 +1,3 @@
-using Coralite.Content.Dusts;
-using Coralite.Core;
-using Microsoft.Xna.Framework.Graphics;
-using System.Collections.Generic;
-using System;
-using Terraria.GameContent;
-using Terraria.ID;
-using Terraria;
-
 namespace Coralite.Content.Bosses.Originate.Pioneer
 {
     //public class EnergyShield : ModNPC

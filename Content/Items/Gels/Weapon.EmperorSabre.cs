@@ -272,7 +272,7 @@ namespace Coralite.Content.Items.Gels
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 2;
@@ -492,7 +492,7 @@ namespace Coralite.Content.Items.Gels
             {
                 onHitTimer = 1;
                 Owner.immuneTime += 10;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 2;

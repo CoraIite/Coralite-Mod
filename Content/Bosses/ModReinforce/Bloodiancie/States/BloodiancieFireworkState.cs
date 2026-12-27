@@ -1,10 +1,10 @@
 using Coralite.Content.Bosses.ModReinforce.Bloodiancie.Core;
 using Coralite.Content.Bosses.Rediancie;
+using Coralite.Helpers;
 using InnoVault.StateMachines;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
 {

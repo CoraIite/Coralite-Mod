@@ -92,7 +92,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     ctx.Npc.velocity *= 0.9f;
                     ctx.Npc.rotation = ctx.Npc.rotation.AngleLerp(-MathHelper.PiOver2, 0.15f);
 
-                    ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation+MathHelper.PiOver2, 0.15f);
+                    ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
                     ctx.LockDistanceLerpTo(20, 0.2f);
 
                     if (Timer > ctx.LaserChannelTime())
@@ -104,9 +104,9 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.ShootLaser://射激光中
                     ctx.Ball.lockRotation = ctx.Ball.lockRotation.AngleLerp(ctx.Npc.rotation + MathHelper.PiOver2, 0.15f);
 
-                    if (Timer<16)
+                    if (Timer < 16)
                         ctx.LockDistanceLerpTo(60, 0.3f);
-                    else 
+                    else
                         ctx.LockDistanceLerpTo(40, 0.08f);
 
                     if (Timer > laserTime + 16)
@@ -127,7 +127,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         int lerpTime = MoveTime();
                         float f = Helper.BezierEase(Timer / (float)lerpTime);
 
-                        Vector2 targetPos = owner.NPC.Center + (-MathHelper.PiOver2+ MathHelper.TwoPi*ball.selfIndex/ ball.totalBalls).ToRotationVector2()*120;
+                        Vector2 targetPos = owner.NPC.Center + (-MathHelper.PiOver2 + MathHelper.TwoPi * ball.selfIndex / ball.totalBalls).ToRotationVector2() * 120;
 
                         ctx.Npc.velocity = Vector2.Zero;
                         ctx.Npc.Center = Vector2.Lerp(new Vector2(ctx.Recorder2, ctx.Recorder3), targetPos, f);
@@ -166,7 +166,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.ShootLaser2:
                     if (Timer < 16)
                         ctx.LockDistanceLerpTo(60, 0.3f);
-                    else 
+                    else
                         ctx.LockDistanceLerpTo(40, 0.08f);
 
                     if (Timer > laserTime + 16)
@@ -196,11 +196,11 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             }
         }
 
-        private static void ShootLaser(SmallShadowBallContext ctx,int laserTime)
+        private static void ShootLaser(SmallShadowBallContext ctx, int laserTime)
         {
             Player target = Main.player[Main.npc[(int)ctx.OwnerIndex].target];
 
-            ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, Helper.ScaleValueForDiffMode(30, 50, 40, 40), 2, ai0: ctx.Npc.whoAmI, ai1:laserTime, ai2: (target.Center - ctx.Npc.Center).Length());
+            ctx.Npc.NewProjectileDirectInAI_Server<SmallLaser>(ctx.Npc.Center, Vector2.Zero, Helper.ScaleValueForDiffMode(30, 50, 40, 40), 2, ai0: ctx.Npc.whoAmI, ai1: laserTime, ai2: (target.Center - ctx.Npc.Center).Length());
             ctx.NetUpdate();
         }
     }

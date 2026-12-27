@@ -568,7 +568,7 @@ namespace Coralite.Content.Items.VanillaRework
                 if (Timer <= minTime)
                     Owner.itemRotation = _Rotation + (Owner.direction > 0 ? 0 : MathHelper.Pi);
 
-                if (!VaultUtils.isServer && (useShadowTrail || useSlashTrail))
+                if (Helper.NotServer && (useShadowTrail || useSlashTrail))
                     UpdateCaches();
             }
             else
@@ -928,7 +928,7 @@ namespace Coralite.Content.Items.VanillaRework
             Top = Projectile.Center + (RotateVec2 * ((Projectile.scale * Projectile.height / 2) + trailTopWidth));
             Bottom = Projectile.Center - (RotateVec2 * (Projectile.scale * Projectile.height / 2));//弹幕的底端和顶端计算，用于检测碰撞以及绘制
 
-            if (!VaultUtils.isServer && (useShadowTrail || useSlashTrail))
+            if (Helper.NotServer && (useShadowTrail || useSlashTrail))
                 UpdateCaches();
         }
 

@@ -76,7 +76,7 @@ namespace Coralite.Content.Biskety
 
         public static void SpawnBiskety(BinaryReader reader, int whoAmI)
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 return;
             }

@@ -41,7 +41,6 @@ namespace Coralite.Content.Items.Nightmare
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            //射击逻辑（含梦魇光能清空与弹幕生成）只在 owner 端运行，远端由弹幕同步呈现
             PlayerNightmareEnergy.Spawn(player, Item);
 
             int projType = ProjectileType<LycorisBullet>();
@@ -225,7 +224,7 @@ namespace Coralite.Content.Items.Nightmare
                         Projectile.NewProjectileFromThis<LycorisSmallBullet>(Projectile.Center, dir * 4
                             , damage, 0);
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             FlowLine.Spawn(Projectile.Center, dir.RotatedByRandom(0.2f) * Main.rand.NextFloat(10, 18), 2, 10, Main.rand.NextFloat(0.3f, 0.4f), NightmarePlantera.nightmareRed);
                             FlowLine.Spawn(Projectile.Center, dir.RotatedByRandom(-0.2f) * Main.rand.NextFloat(10, 18), 2, 10, Main.rand.NextFloat(0.3f, 0.4f), NightmarePlantera.nightmareRed);
@@ -241,7 +240,7 @@ namespace Coralite.Content.Items.Nightmare
                 return true;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return true;
 
             int howMany2 = Main.rand.Next(5, 8);

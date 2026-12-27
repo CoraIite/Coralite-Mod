@@ -3,6 +3,7 @@ using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Systems.BossStateSystem;
 using Coralite.Helpers;
+using InnoVault.PRT;
 using InnoVault.StateMachines;
 using Terraria;
 
@@ -32,6 +33,8 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
             ShadowBall.MurcuryLaserSound(ctx.Npc.Center);
             Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: -0.1f, volume: 0.35f);
+
+            PRTLoader.NewParticle<MercuryExplosion>(ctx.Npc.Center, Vector2.Zero, Color.White, 1);
         }
 
         public override void OnExit(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
@@ -39,7 +42,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             ctx.Npc.dontTakeDamage = true;
         }
 
-        public int DizzyTime 
+        public int DizzyTime
             => Helper.ScaleValueForDiffMode(60 * 6, 60 * 6, 60 * 5, 60 * 3);
 
         protected override void SharedUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)

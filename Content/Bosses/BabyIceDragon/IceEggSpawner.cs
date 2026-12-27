@@ -58,7 +58,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             {
                 if (Main.netMode == NetmodeID.SinglePlayer)
                     Main.NewText(Language.GetTextValue(IceDragonEgg.SpawnText.Key), Coralite.IcicleCyan);
-                else if (VaultUtils.isServer)
+                else if (Helper.IsServer)
                     ChatHelper.BroadcastChatMessage(NetworkText.FromKey(IceDragonEgg.SpawnText.Key), Coralite.IcicleCyan);
 
                 NPC.NewNPC(new EntitySource_WorldEvent(), (x * 16) + 8, ((y - 4) * 16) - 8, ModContent.NPCType<IceDragonEgg>());

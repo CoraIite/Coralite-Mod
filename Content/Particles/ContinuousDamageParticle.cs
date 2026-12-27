@@ -92,7 +92,7 @@ namespace Coralite.Content.Particles
 
         public static ContinuousDamageParticle Spawn(Vector2 pos, int startDamage, int waitTime, Func<Vector2> FollowCenter, Action Release, Color c)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return null;
 
             var p = PRTLoader.NewParticle<ContinuousDamageParticle>(pos, new Vector2(0, -Main.rand.NextFloat(1, 4)).RotateByRandom(-0.2f, 0.2f), c);

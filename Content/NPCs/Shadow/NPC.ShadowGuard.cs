@@ -100,7 +100,7 @@ namespace Coralite.Content.NPCs.Shadow
                         Gore.NewGoreDirect(NPC.GetSource_Death(), NPC.position + new Vector2(Main.rand.Next(NPC.width), Main.rand.Next(NPC.height)), Main.rand.NextVector2Circular(1, 1), Mod.Find<ModGore>("ShadowGuard_Gore" + j).Type);
                 }
                 else
-                    Helper.PlayPitched(CoraliteSoundID.Wraith_NPCHit54, NPC.Center,pitch:-0.4f);
+                    Helper.PlayPitched(CoraliteSoundID.Wraith_NPCHit54, NPC.Center, pitch: -0.4f);
             }
         }
 

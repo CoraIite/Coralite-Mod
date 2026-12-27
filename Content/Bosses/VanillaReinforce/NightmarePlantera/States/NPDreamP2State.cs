@@ -32,7 +32,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
             NightmarePlantera boss = ctx.Boss;
             boss.EnsureRotateTentacles();
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 ((NightmareSky)SkyManager.Instance["NightmareSky"]).Timeleft = NightmarePlanteraDirector.SkyTimeleft;
                 boss.UpdateFrameNormally();

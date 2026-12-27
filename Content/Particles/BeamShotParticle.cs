@@ -10,8 +10,8 @@ namespace Coralite.Content.Particles
     {
         public override string Texture => AssetDirectory.Trails + "BoosterASP";
 
-        public int followNPCIndex=-1;
-        public int followProjIndex=-1;
+        public int followNPCIndex = -1;
+        public int followProjIndex = -1;
         public bool followEntityRot;
         public float bottomWidth;
         public float topWidth;
@@ -71,7 +71,7 @@ namespace Coralite.Content.Particles
                 }
             }
         }
-        
+
         public virtual void SetFollowRotation(NPC npc)
         {
             Rotation = Rotation.AngleLerp(npc.rotation, 0.2f);

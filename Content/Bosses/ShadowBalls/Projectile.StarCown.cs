@@ -43,9 +43,9 @@ namespace Coralite.Content.Bosses.ShadowBalls
             else
             {
                 group ??= new PRTGroup();
-                if ((Timer-30) % 9 == 0)
+                if ((Timer - 30) % 9 == 0)
                 {
-                    int count = (int)(((Timer-30) / 9) % 7);
+                    int count = (int)(((Timer - 30) / 9) % 7);
                     const int halfWidth = 130;
                     var p = group.NewParticle<StarChain_PrettyStar>(Projectile.Center + new Vector2(-halfWidth + halfWidth * 2 * count / 6f, Main.rand.NextFloat(-30, 30)), Vector2.Zero, new Color(230, 250, 81), 0.01f);
 

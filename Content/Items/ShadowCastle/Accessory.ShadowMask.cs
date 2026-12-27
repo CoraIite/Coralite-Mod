@@ -8,7 +8,7 @@ using Terraria.ID;
 namespace Coralite.Content.Items.ShadowCastle
 {
     [AutoloadEquip(EquipType.Face)]
-    public class ShadowMask : ModItem,IConsultableItem
+    public class ShadowMask : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();

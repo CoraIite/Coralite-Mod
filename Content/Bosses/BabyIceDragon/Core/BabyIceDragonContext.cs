@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Terraria;
-using Coralite.Helpers;
 
 namespace Coralite.Content.Bosses.BabyIceDragon.Core
 {

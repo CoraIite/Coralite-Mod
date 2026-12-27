@@ -30,7 +30,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
             if (Timer < 60)
             {
-                ctx.Boss.LockDistancePercent= Helper.Lerp(ctx.Boss.LockDistancePercent, 0.6f, 0.15f);
+                ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 0.6f, 0.15f);
                 ctx.CoreOffsetRadius = Helper.Lerp(ctx.CoreOffsetRadius, 0, 0.1f);
                 ctx.CoreOffset_AngledTo_P2(0.2f);
 
@@ -61,7 +61,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     shadowLock.SpawnGore(ctx.Boss);
 
                 ShadowBall.MurcuryLaserSound(ctx.Npc.Center);
-                Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: -0.1f,volume:0.35f);
+                Helper.PlayPitched(CoraliteSoundID.BottleExplosion_Item107, ctx.Npc.Center, pitch: -0.1f, volume: 0.35f);
 
                 ctx.Npc.Kill();
             }

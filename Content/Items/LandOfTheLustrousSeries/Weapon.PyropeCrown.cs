@@ -155,7 +155,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 else
                     scale = Vector2.SmoothStep(new Vector2(0.5f, 0.7f), new Vector2(1.5f, 1.5f), (factor - 0.8f) / 0.2f);
 
-                if (AttackTime == 1 && !VaultUtils.isServer)//弹幕只在本地端生成，其他效果在所有客户端运行
+                if (AttackTime == 1 && Helper.NotServer)//弹幕只在本地端生成，其他效果在所有客户端运行
                 {
                     Projectile.NewProjectileFromThis<PyropeProj>(Projectile.Center,
                         (Main.MouseWorld - Projectile.Center).SafeNormalize(Vector2.Zero) * 6.5f, Owner.GetWeaponDamage(Item), Projectile.knockBack);
@@ -226,12 +226,13 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
         {
             Projectile.ShimmerReflect();
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             const int trailCount = 14;
 
-            trailStyle ??= new StrokeStyle {
+            trailStyle ??= new StrokeStyle
+            {
                 Parameterization = StrokeParameterization.PointIndex,
                 WidthFunction = TrailWidth,
                 ColorFunction = TrailColor,
@@ -314,7 +315,8 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly);
             effect.Parameters["uTextImage"].SetValue(ModContent.Request<Texture2D>(AssetDirectory.ShadowCastleEvents + "Trail").Value);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

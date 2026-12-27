@@ -47,7 +47,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     {
                         if (Timer == 1)//聚焦
                         {
-                            if (!VaultUtils.isServer && Vector2.Distance(Main.LocalPlayer.Center, ctx.Npc.Center) < 16 * 80)
+                            if (Helper.NotServer && Vector2.Distance(Main.LocalPlayer.Center, ctx.Npc.Center) < 16 * 80)
                             {
                                 Main.instance.CameraModifiers.Add(new FocusModifyer(ctx.Npc.Center, "ShadowBallFocus", 30, 80 + 50));
                             }
@@ -104,7 +104,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     }
                     break;
                 case Beat.Burst:
-                    float f2=Timer/45f;
+                    float f2 = Timer / 45f;
                     ctx.Npc.rotation += Helper.SinEase(f2) * 0.1f;
                     ctx.Boss.LayerAlpha = f2;
 
@@ -153,7 +153,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                     return null;
                 case Beat.Burst:
                     {
-                        if (Timer==0) //生成吼叫特效
+                        if (Timer == 0) //生成吼叫特效
                         {
                             Color color = Color.Silver * 0.7f;
 

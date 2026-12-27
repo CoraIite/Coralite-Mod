@@ -10,7 +10,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
 {
     public class ServantofCthulhu : ModNPC
     {
-        public override string Texture => AssetDirectory.Vanilla+"NPC_5";
+        public override string Texture => AssetDirectory.Vanilla + "NPC_5";
 
         public override void SetStaticDefaults()
         {
@@ -116,7 +116,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                     float ProDIS = Vector2.Distance(Boss.Center, player.Center);
                     float DIS = ProDIS - NPCDIS;
                     float Mult = 0f;
-                    if(DIS > -50f)
+                    if (DIS > -50f)
                     {
                         Mult = 1f - DIS / ProDIS;
                         Mult *= 0.4f;

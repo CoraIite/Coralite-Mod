@@ -10,7 +10,7 @@
         public override Point BarSize => new Point(456, 22);
 
         public override Color DontTakeDamageColor => Color.DarkGray * 0.4f;
-        public override Color BarColor =>new Color(200, 80, 80, 40);
+        public override Color BarColor => new Color(200, 80, 80, 40);
         public override Color BackgroundColor => Color.White * 0.5f;
 
         //public override int HealthBarFrameWidth => 1;

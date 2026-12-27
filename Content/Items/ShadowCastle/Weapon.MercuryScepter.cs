@@ -9,7 +9,7 @@ using Terraria.ID;
 
 namespace Coralite.Content.Items.ShadowCastle
 {
-    public class MercuryScepter : ModItem, IVariantItem,IConsultableItem
+    public class MercuryScepter : ModItem, IVariantItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowCastleItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();

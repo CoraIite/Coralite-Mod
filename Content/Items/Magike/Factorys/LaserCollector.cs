@@ -238,7 +238,7 @@ namespace Coralite.Content.Items.Magike.Factorys
 
             if (!tile.HasValue)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     PopupText.NewText(new AdvancedPopupRequest()
                     {
                         Color = Coralite.MagicCrystalPink,
@@ -254,20 +254,20 @@ namespace Coralite.Content.Items.Magike.Factorys
             if (!CheckTile(tile.Value, out ICrystalCluster crystalCluster))
             {
                 fail = true;
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     text = LaserCollector.NoCrystalCluster.Value;
             }
 
             if (crystalCluster != null && Entity.GetMagikeContainer().Magike < crystalCluster.MagikeCost)
             {
                 fail = true;
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     text = LaserCollector.MagikeNotEnough.Value;
             }
 
             if (fail)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                     PopupText.NewText(new AdvancedPopupRequest()
                     {
                         Color = Coralite.MagicCrystalPink,

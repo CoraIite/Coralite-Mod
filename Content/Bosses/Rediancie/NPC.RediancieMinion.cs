@@ -104,7 +104,7 @@ namespace Coralite.Content.Bosses.Rediancie
 
         public override void OnKill()
         {
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 for (int i = 0; i < 6; i++)
                 {
                     Dust dust = Dust.NewDustPerfect(NPC.Center, DustID.GemRuby, Main.rand.NextVector2CircularEdge(5, 5), 0, default, 1.3f);

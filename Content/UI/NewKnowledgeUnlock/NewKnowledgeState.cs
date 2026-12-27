@@ -26,7 +26,7 @@ namespace Coralite.Content.UI.NewKnowledgeUnlock
         /// <param name="color"></param>
         public static void AddNewTip(Knowledge knowledge, Color color)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             NewKnowledgeInfo info = new NewKnowledgeInfo(knowledge, color);

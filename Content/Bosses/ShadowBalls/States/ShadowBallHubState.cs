@@ -1,6 +1,5 @@
 using Coralite.Content.Bosses.ShadowBalls.Core;
 using InnoVault.StateMachines;
-using Terraria;
 
 namespace Coralite.Content.Bosses.ShadowBalls.States
 {
@@ -17,7 +16,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
         protected override IVaultState<ShadowBallContext> AuthorityUpdate(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
-            if (Timer <0)
+            if (Timer < 0)
                 return null;
 
             return Commit(ctx);

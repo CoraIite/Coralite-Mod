@@ -45,7 +45,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 boss.OpenMouse = true;
                 boss.currentSurrounding = true;
             }
-            else if (ctx.Timer > 15 && ctx.Timer < 130 && !VaultUtils.isServer)
+            else if (ctx.Timer > 15 && ctx.Timer < 130 && Helper.NotServer)
             {
                 Vector2 pos = boss.GetMousePos();
                 if ((int)ctx.Timer % 10 == 0)

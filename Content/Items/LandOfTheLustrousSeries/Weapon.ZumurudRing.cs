@@ -102,7 +102,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void BeforeMove()
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if ((int)Main.timeForVisualEffects % 30 == 0 && Main.rand.NextBool(2))
@@ -158,7 +158,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             {
                 Projectile.rotation = Helper.Lerp(0, MathHelper.Pi, Helper.SqrtEase(1 - (AttackTime / Owner.itemTimeMax)));
 
-                if (AttackTime == 1 && !VaultUtils.isServer)
+                if (AttackTime == 1 && Helper.NotServer)
                 {
                     Projectile.NewProjectileFromThis<ZumurudProj>(Projectile.Center,
                         (Main.MouseWorld - Projectile.Center).SafeNormalize(Vector2.Zero) * 9.5f, Owner.GetWeaponDamage(Item), Projectile.knockBack);
@@ -222,7 +222,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void AI()
         {
-            if (!VaultUtils.isServer && Projectile.localAI[0] == 0)
+            if (Helper.NotServer && Projectile.localAI[0] == 0)
             {
                 Projectile.InitOldPosCache(16);
                 Projectile.InitOldRotCache(16);
@@ -261,7 +261,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 }
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (Projectile.timeLeft % 4 == 0)

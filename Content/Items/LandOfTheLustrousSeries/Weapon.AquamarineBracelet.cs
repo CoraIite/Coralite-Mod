@@ -138,7 +138,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void BeforeMove()
         {
-            if (!VaultUtils.isServer && (int)Main.timeForVisualEffects % 20 == 0 && Main.rand.NextBool(2))
+            if (Helper.NotServer && (int)Main.timeForVisualEffects % 20 == 0 && Main.rand.NextBool(2))
             {
                 float length = Main.rand.NextFloat(16, 32);
                 Color c = Main.rand.NextFromList(Color.White, AquamarineProj.brightC, AquamarineProj.highlightC);
@@ -186,7 +186,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
         {
             if (AttackTime > 0)
             {
-                if (!VaultUtils.isServer && AttackTime % 7 == 0)
+                if (Helper.NotServer && AttackTime % 7 == 0)
                 {
                     Color c = Main.rand.NextFromList(AquamarineProj.brightC, AquamarineProj.highlightC, Main.DiscoColor);
                     LightLine ll = LightLine.Spwan(Projectile.Center + ((Projectile.rotation + MathHelper.PiOver2).ToRotationVector2() * 10), Vector2.Zero, c,
@@ -200,7 +200,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 }
 
                 Projectile.rotation = MathF.Sin((1 - (AttackTime / Owner.itemTimeMax)) * MathHelper.TwoPi) * 0.5f;
-                if (!VaultUtils.isServer && (int)AttackTime % (Owner.itemTimeMax / 3) == 0 && Owner.CheckMana(Item.mana, true))
+                if (Helper.NotServer && (int)AttackTime % (Owner.itemTimeMax / 3) == 0 && Owner.CheckMana(Item.mana, true))
                 {
                     Owner.manaRegenDelay = 40;
 
@@ -275,10 +275,11 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void AI()
         {
-            if (!VaultUtils.isServer && trailStyle == null)
+            if (Helper.NotServer && trailStyle == null)
             {
                 const int maxPoint = 12;
-                trailStyle ??= new StrokeStyle {
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = TrailWidth,
                     ColorFunction = TrailColor,
@@ -305,7 +306,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                     break;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             if (Projectile.timeLeft % 3 == 0)
@@ -448,7 +449,8 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             effect.Parameters["brightC"].SetValue(brightC.ToVector4());
             effect.Parameters["darkC"].SetValue(darkC.ToVector4());
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.AlphaBlend,
                 MatrixParameter = "transformMatrix",
             });

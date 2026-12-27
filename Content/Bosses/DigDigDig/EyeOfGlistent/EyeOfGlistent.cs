@@ -255,7 +255,7 @@ namespace Coralite.Content.Bosses.DigDigDig.EyeOfGlistent
                                 int index = NPC.NewNPC(NPC.GetSource_FromAI(), (int)vector2.X, (int)vector2.Y, ModContent.NPCType<ServantOfGlistent>());
                                 Main.npc[index].velocity.X = vector3.X;
                                 Main.npc[index].velocity.Y = vector3.Y;
-                                if (VaultUtils.isServer && index < 200)
+                                if (Helper.IsServer && index < 200)
                                     NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, index);
                             }
 
@@ -405,7 +405,7 @@ namespace Coralite.Content.Bosses.DigDigDig.EyeOfGlistent
                         int num34 = NPC.NewNPC(NPC.GetSource_FromAI(), (int)vector6.X, (int)vector6.Y, ModContent.NPCType<ServantOfGlistent>());
                         Main.npc[num34].velocity.X = vector7.X;
                         Main.npc[num34].velocity.Y = vector7.Y;
-                        if (VaultUtils.isServer && num34 < 200)
+                        if (Helper.IsServer && num34 < 200)
                             NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, num34);
                     }
 
@@ -900,7 +900,7 @@ namespace Coralite.Content.Bosses.DigDigDig.EyeOfGlistent
             }
 
             NPC.SetEventFlagCleared(ref NPC.downedBoss1, GameEventClearedID.DefeatedEyeOfCthulu);
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 NetMessage.SendData(MessageID.WorldData);
         }
 

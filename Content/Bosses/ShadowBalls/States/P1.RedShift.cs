@@ -49,7 +49,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
                         const float pullDistance = 16 * 80;
 
-                        if (!VaultUtils.isServer && Vector2.DistanceSquared(Main.LocalPlayer.Center, ctx.Npc.Center) <= pullDistance * pullDistance)
+                        if (Helper.NotServer && Vector2.DistanceSquared(Main.LocalPlayer.Center, ctx.Npc.Center) <= pullDistance * pullDistance)
                         {
                             Main.LocalPlayer.velocity += (Main.LocalPlayer.Center - ctx.Npc.Center).SafeNormalize(Vector2.Zero) * Helper.Clamp(400 / (ctx.Npc.Center - Main.LocalPlayer.Center).Length() * 1.7f, 0.6f, 1.4f);
                         }
@@ -61,7 +61,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                         ctx.Boss.LockDistancePercent = Helper.Lerp(ctx.Boss.LockDistancePercent, 1, 0.03f);
                     }
 
-                    if (Timer > 80)
+                    if (Timer > 30)
                     {
                         ctx.Boss.LockDistancePercent = 1;
                         ctx.Boss.SwitchLockState(ShadowBall.LockStates.Normal);

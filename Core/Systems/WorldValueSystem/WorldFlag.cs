@@ -61,7 +61,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
                 return;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 WorldValueSystem.WorldFlags[Type] = value;
                 WorldValueSystem.SendWorldValue(-1);

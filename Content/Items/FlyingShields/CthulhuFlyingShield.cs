@@ -91,7 +91,7 @@ namespace Coralite.Content.Items.FlyingShields
         public override void OnKill(int timeLeft)
         {
             Projectile.NewProjectileFromThis<SmallCthulhuEye>(Projectile.Center
-                , Projectile.velocity.SafeNormalize(Vector2.Zero).RotateByRandom(-0.2f,0.2f) * 2, (int)(Projectile.damage * 2f), Projectile.knockBack / 2);
+                , Projectile.velocity.SafeNormalize(Vector2.Zero).RotateByRandom(-0.2f, 0.2f) * 2, (int)(Projectile.damage * 2f), Projectile.knockBack / 2);
         }
 
         public override void DrawTrails(Color lightColor)

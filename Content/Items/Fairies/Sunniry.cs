@@ -223,7 +223,7 @@ namespace Coralite.Content.Items.Fairies
             if (!Projectile.ai[0].GetProjectileOwner(out Projectile owner, () => Projectile.Kill()))
                 return;
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
                 group ??= [];
 
             Projectile.Center = owner.Center;
@@ -300,7 +300,7 @@ namespace Coralite.Content.Items.Fairies
                     break;
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 if (oldCenter != Vector2.Zero)
                 {

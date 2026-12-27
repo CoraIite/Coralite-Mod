@@ -1,4 +1,3 @@
-using Coralite.Content.CustomHooks;
 using Coralite.Content.ModPlayers;
 using Coralite.Content.UI.NewKnowledgeUnlock;
 using Coralite.Core.Configs;
@@ -10,13 +9,12 @@ using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.Graphics.Effects;
 using Terraria.ID;
 using Terraria.Localization;
 
 namespace Coralite.Core.Systems.DotSystem;
 
-public abstract class Dot : ModTexturedType,ILocalizedModType
+public abstract class Dot : ModTexturedType, ILocalizedModType
 {
     public int Type { get; internal set; }
 
@@ -178,9 +176,6 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
         if (isNew)
             globalNPC.Dots.Add(dot);
 
-        if (!Main.dedServ)
-            Overlays.Scene.Activate(nameof(DotBarDrawOverlay));
-
         return true;
     }
 
@@ -233,7 +228,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
             {
                 var hitModifyer = npc.GetIncomingStrikeModifiers(DamageType, 0);
                 ModifyDamage(npc, ref hitModifyer, info);//这里可以自定义伤害
-                ApplyOtherDots(npc,ref hitModifyer, info);
+                ApplyOtherDots(npc, ref hitModifyer, info);
 
                 var hit = hitModifyer.ToHitInfo(GetDamage(info), Main.rand.NextBool(Math.Clamp(info.critChance, 0, 100), 100), 0, false, 0);
                 hit.HideCombatText = true;
@@ -259,7 +254,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
     /// <param name="npc"></param>
     /// <param name="hitModifyer"></param>
     /// <param name="dotInfo"></param>
-    public virtual void ApplyOtherDots(NPC npc,ref NPC.HitModifiers hitModifyer, DotInfo dotInfo)
+    public virtual void ApplyOtherDots(NPC npc, ref NPC.HitModifiers hitModifyer, DotInfo dotInfo)
     {
         if (!npc.TryGetGlobalNPC(out DotGlobalNPC globalNPC))
             return;
@@ -267,7 +262,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
         foreach (Dot dot in globalNPC.Dots)
         {
             if (dot != this)
-                dot.OnOtherDotApply(this, npc,ref hitModifyer, dotInfo);
+                dot.OnOtherDotApply(this, npc, ref hitModifyer, dotInfo);
         }
     }
 
@@ -278,7 +273,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
     /// <param name="npc"></param>
     /// <param name="hitModifyer"></param>
     /// <param name="dotInfo"></param>
-    public virtual void OnOtherDotApply(Dot dot, NPC npc,ref NPC.HitModifiers hitModifyer, DotInfo dotInfo)
+    public virtual void OnOtherDotApply(Dot dot, NPC npc, ref NPC.HitModifiers hitModifyer, DotInfo dotInfo)
     {
     }
 
@@ -287,7 +282,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
     /// </summary>
     /// <param name="hit"></param>
     /// <param name="info"></param>
-    public virtual void NewDamageText(NPC target,NPC.HitInfo hit,DotInfo info)
+    public virtual void NewDamageText(NPC target, NPC.HitInfo hit, DotInfo info)
     {
 
     }
@@ -383,7 +378,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
 
         for (int i = 0; i < layer; i++)
         {
-            Color c2 = color * (0.7f + 0.15f * MathF.Sin(-Main.GlobalTimeWrappedHourly*3 + i * perAdd));
+            Color c2 = color * (0.7f + 0.15f * MathF.Sin(-Main.GlobalTimeWrappedHourly * 3 + i * perAdd));
             Main.spriteBatch.Draw(tex, position + new Vector2(-fillBorderWidth, 0), null, c2 * opacity, 0, origin, scale, SpriteEffects.None, 0);
             Main.spriteBatch.Draw(tex, position + new Vector2(fillBorderWidth, 0), null, c2 * opacity, 0, origin, scale, SpriteEffects.None, 0);
             Main.spriteBatch.Draw(tex, position + new Vector2(0, -1), null, c2 * opacity, 0, origin, scale, SpriteEffects.None, 0);
@@ -462,9 +457,9 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
         float barHeight = Math.Max(DotSystem.DotAssets[Type].Value.Height + 8f,
             FontAssets.MouseText.Value.MeasureString(Math.Max(1, preview.MaxDotLayer).ToString()).Y + 8f);
         layout.BarCenterY = height + barHeight / 2f;
-        height += barHeight-8;
+        height += barHeight - 8;
 
-        AddText(string.Concat((int )(damage* damageMultiplier), " (", damageMultiplier,"×",damage, ") ", preview.DamageType.DisplayName.Value.Trim()), 1f, true, width);
+        AddText(string.Concat((int)(damage * damageMultiplier), " (", damageMultiplier, "×", damage, ") ", preview.DamageType.DisplayName.Value.Trim()), 1f, true, width);
         AddText(tags, 1f, true, -1);
         float secondLineY = AddSeparator();
 
@@ -483,7 +478,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
             if (string.IsNullOrEmpty(text))
                 return;
 
-            if (maxWidth>0)
+            if (maxWidth > 0)
             {
                 maxWidth += scale * 30;
             }
@@ -495,7 +490,7 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
 
         float AddSeparator()
         {
-            float offset = height+2;
+            float offset = height + 2;
             height += 10;
             return offset;
         }
@@ -572,11 +567,11 @@ public abstract class Dot : ModTexturedType,ILocalizedModType
         float halfWidth = layout.Size.X / 2f;
         float centerX = topLeft.X + halfWidth;
         effect.Parameters["uTime"].SetValue((float)Main.timeForVisualEffects * 0.02f + 5);
-        effect.Parameters["uFlowTime"].SetValue(-(float)Main.timeForVisualEffects * 0.003f-0.3f);
+        effect.Parameters["uFlowTime"].SetValue(-(float)Main.timeForVisualEffects * 0.003f - 0.3f);
 
         NewKnowledgeBar.DrawLine(spriteBatch, new Vector2(centerX, topLeft.Y + layout.SeparatorOffsets.Second), layout.LineColor, 1f, halfWidth);
         effect.Parameters["uTime"].SetValue((float)Main.timeForVisualEffects * 0.02f + 10);
-        effect.Parameters["uFlowTime"].SetValue(-(float)Main.timeForVisualEffects * 0.003f-0.6f);
+        effect.Parameters["uFlowTime"].SetValue(-(float)Main.timeForVisualEffects * 0.003f - 0.6f);
 
 
         NewKnowledgeBar.DrawLine(spriteBatch, new Vector2(centerX, topLeft.Y + layout.SeparatorOffsets.Third), layout.LineColor, 1f, halfWidth);

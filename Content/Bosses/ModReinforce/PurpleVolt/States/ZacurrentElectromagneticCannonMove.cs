@@ -161,7 +161,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ctx.Recorder = (ctx.Target.Center - npc.Center).ToRotation();
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Vector2 muzzle = npc.Center + ((npc.rotation - (npc.direction * 0.25f)).ToRotationVector2() * 60f);
                 Vector2 dir = ctx.Recorder.ToRotationVector2();
@@ -201,7 +201,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     CannonDamage(), 0, npc.target, ZacurrentDirector.CannonBurstFrames, npc.whoAmI, 85);
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched(CoraliteSoundID.PhantasmalDeathray_Zombie104, npc.Center, pitch: 0.3f);
 
@@ -236,7 +236,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             boss.shadowAlpha = Helper.Lerp(1f, 0f, factor);
 
             ctx.Timer++;
-            if (!VaultUtils.isServer && ctx.Timer > 0 && ctx.Timer % 20 == 0)
+            if (Helper.NotServer && ctx.Timer > 0 && ctx.Timer % 20 == 0)
             {
                 PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Helper.NextVec2Dir(),
                     7, 12f, 20, ZacurrentDirector.ShakeFalloffDistance);

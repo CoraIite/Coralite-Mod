@@ -75,7 +75,7 @@ namespace Coralite.Content.CoraliteNotes.FlyingShieldChapter
             NewImage<Noctiflair>(new Vector2(0, y), Condition.DownedMoonLord
                 , SPFlyingShields.Noctiflair, others: Hephaesth);
 
-            NewImage<Hephaesth>(Vector2.Zero, Condition.DownedMoonLord
+            NewImage<Hephaesth>(Vector2.Zero, CoraliteConditions.DownedNightmarePlantera
                 , SPFlyingShields.Hephaesth, Big, 3);
 
             var button = new CollectButton(FlyingShieldCollectButton, FlyingShieldCollectButtonLight, new Vector2(0, -10), Knowledge);

@@ -250,7 +250,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
 
         public override void AI()
         {
-            if (!VaultUtils.isServer && fireParticles == null)
+            if (Helper.NotServer && fireParticles == null)
             {
                 fireParticles = new PrimitivePRTGroup();
                 Projectile.InitOldPosCache(trailPoint);
@@ -259,8 +259,9 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                 Projectile.netUpdate = true;
             }
 
-            if (!VaultUtils.isServer)
-                trailStyle ??= new StrokeStyle {
+            if (Helper.NotServer)
+                trailStyle ??= new StrokeStyle
+                {
                     Parameterization = StrokeParameterization.PointIndex,
                     WidthFunction = TrailWidth,
                     ColorFunction = ColorFunc1,
@@ -279,7 +280,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                             Projectile.velocity = selfAngle.AngleLerp(targetAngle, 0.2f + (0.8f * Math.Clamp((chaseTime - 30) / 30, 0, 1f))).ToRotationVector2() * Projectile.velocity.Length();
                         }
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             Lighting.AddLight(Projectile.Center, new Vector3(0.5f));
                             SpawnDusts(1 - (0.3f * Timer / FlyingTime));
@@ -301,7 +302,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                         Projectile.velocity = Projectile.velocity.RotatedBy(Projectile.localAI[0]);
                         Projectile.velocity *= 0.97f;
 
-                        if (!VaultUtils.isServer)
+                        if (Helper.NotServer)
                         {
                             SpawnDusts(0.7f);
 
@@ -318,7 +319,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                     break;
                 case 2://他紫砂了
                     {
-                        if (!VaultUtils.isServer && !fireParticles.Any())
+                        if (Helper.NotServer && !fireParticles.Any())
                         {
                             Projectile.Kill();
                             return;
@@ -327,7 +328,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
                     break;
             }
 
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
                 return;
 
             Projectile.UpdateOldPosCache();
@@ -393,7 +394,8 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 5);
             effect.Parameters["uTextImage"].SetValue(CoraliteAssets.Laser.EnergyFlowA.Value);
 
-            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect) {
+            VectorRenderer.DrawStroke(Projectile.oldPos, trailStyle, new VectorDrawOptions(VectorSpace.World, effect)
+            {
                 Blend = BlendState.Additive,
                 MatrixParameter = "transformMatrix",
             });

@@ -183,7 +183,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             {
                 // 落点锁死的那一帧给个声音
                 npc.Center = MarkPos(ctx) + new Vector2(0, -ZacurrentDirector.FallingUpLength);
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     SoundEngine.PlaySound(CoraliteSoundID.NoUse_Electric_Item93, MarkPos(ctx));
                     MarkDust(ctx);
@@ -192,7 +192,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             else
             {
                 npc.Center = MarkPos(ctx) + new Vector2(0, -ZacurrentDirector.FallingUpLength);
-                if (!VaultUtils.isServer && Main.rand.NextBool())
+                if (Helper.NotServer && Main.rand.NextBool())
                 {
                     // 指示圈越张越大 = 倒计时
                     float radius = 30f
@@ -234,7 +234,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 npc.NewProjectileInAI_Server<PurpleSmallThunderFall>(pos, Vector2.Zero, FallingHarassDamage(), 0
                     , npc.target, 75, npc.whoAmI, 65);
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Helper.PlayPitched(CoraliteSoundID.Ding_Item4, npc.Center, pitch: 0.3f);
                 }
@@ -248,7 +248,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.NewProjectileInAI_Server<PurpleSmallThunderFall>(ctx.Target.Center, Vector2.Zero, FallingHarassDamage(), 0
                 , npc.target, 60, npc.whoAmI, 65);
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 Helper.PlayPitched(CoraliteSoundID.Ding_Item4, npc.Center, pitch: 0.3f);
             }
@@ -267,7 +267,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.Center = mark + new Vector2(0, -ZacurrentDirector.FallingUpLength);
 
             // 前半段不给标记，让玩家先动起来
-            if (ctx.Timer <= ZacurrentDirector.FallingAimFrames / 2 || VaultUtils.isServer)
+            if (ctx.Timer <= ZacurrentDirector.FallingAimFrames / 2 || Helper.IsServer)
             {
                 return;
             }
@@ -319,7 +319,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 }
             }
 
-            if (!VaultUtils.isServer)
+            if (Helper.NotServer)
             {
                 SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, npc.Center);
                 SoundEngine.PlaySound(CoraliteSoundID.Thunder, npc.Center);
@@ -351,7 +351,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 boss.TurnToNoRot(1);
                 npc.frame.Y = 0;
 
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     ZacurrentDragon.SetBackgroundLight(0.4f, 40);
                     PunchCameraModifier modifier = new PunchCameraModifier(npc.Center, Vector2.UnitY * 1.3f,
@@ -383,7 +383,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
         private static void LandSmoke(ZacurrentDragonContext ctx)
         {
-            if (VaultUtils.isServer || ctx.Timer % 2 != 0)
+            if (Helper.IsServer || ctx.Timer % 2 != 0)
             {
                 return;
             }

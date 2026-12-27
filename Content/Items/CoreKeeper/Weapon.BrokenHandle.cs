@@ -224,7 +224,7 @@ namespace Coralite.Content.Items.CoreKeeper
             if (onHitTimer == 0)
             {
                 onHitTimer = 1;
-                if (VaultUtils.isServer)
+                if (Helper.IsServer)
                     return;
 
                 float strength = 1;

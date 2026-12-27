@@ -90,7 +90,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 case Beat.SpawnStarCircle:
                     if (Timer % 20 == 0)
                     {
-                        ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.004f), 0);
+                        ctx.Npc.SimpleStrikeNPC((int)(ctx.Npc.lifeMax * 0.004f), 0, damageType: DamageClass.Generic);
 
                         int round = (int)(Timer / 20);
 

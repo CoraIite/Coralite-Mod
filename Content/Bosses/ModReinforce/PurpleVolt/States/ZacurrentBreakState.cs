@@ -30,7 +30,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
 
             if (ctx.Timer == 0)
             {
-                if (!VaultUtils.isServer)
+                if (Helper.NotServer)
                 {
                     Vector2 anchor() => boss.GetMousePos() + new Vector2(0, -50f);
                     DizzyStar.Spawn(npc.Center, -1.57f, time, 10f, anchor);

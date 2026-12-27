@@ -5,7 +5,7 @@ using Terraria.ID;
 
 namespace Coralite.Core.Prefabs.Items
 {
-    public abstract class BaseBossBag:ModItem
+    public abstract class BaseBossBag : ModItem
     {
         /// <summary>
         /// 是否是困难模式前的宝藏袋，困难模式后能开出开发者时装，默认true
@@ -17,7 +17,7 @@ namespace Coralite.Core.Prefabs.Items
         public virtual bool NoGravity => false;
 
         public abstract Color OutLineColor { get; }
-        public virtual Color OutLineColor2 { get=> OutLineColor; }
+        public virtual Color OutLineColor2 { get => OutLineColor; }
 
         public override void SetStaticDefaults()
         {
@@ -111,7 +111,7 @@ namespace Coralite.Core.Prefabs.Items
             }
         }
 
-        public virtual void PostDrawOutline(Vector2 drawPos,float time)
+        public virtual void PostDrawOutline(Vector2 drawPos, float time)
         {
         }
     }

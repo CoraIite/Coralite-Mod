@@ -1,13 +1,12 @@
 using Coralite.Core;
 using Microsoft.Xna.Framework.Graphics;
-using System.Collections.Generic;
 using Terraria;
 
 namespace Coralite.Content.Dusts
 {
     public class GlowDust_Prismatic : ModDust
     {
-        public override string Texture => AssetDirectory.Sparkles+"EX98";
+        public override string Texture => AssetDirectory.Sparkles + "EX98";
 
         public override void OnSpawn(Dust dust)
         {
@@ -45,7 +44,7 @@ namespace Coralite.Content.Dusts
             {
                 dust.position += projectile.velocity * (1 + projectile.extraUpdates);
             }
-            if (dust.scale < 0.01f) 
+            if (dust.scale < 0.01f)
                 dust.active = false;
             return false;
         }
@@ -69,7 +68,7 @@ namespace Coralite.Content.Dusts
                 color.A = 0;
                 color2.A = 0;
                 Vector2 vector = dust.position - Main.screenPosition;
-                if(!dust.noLight)
+                if (!dust.noLight)
                     Main.spriteBatch.Draw(texture, vector, rectangle, color2, dust.rotation, Utils.Size(rectangle) / 2f, VScale, 0, 0f);
                 Main.spriteBatch.Draw(texture, vector, rectangle, color, dust.rotation, Utils.Size(rectangle) / 2f, VScale, 0, 0f);
             }

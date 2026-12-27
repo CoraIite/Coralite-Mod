@@ -9,7 +9,7 @@ using static Terraria.ModLoader.ModContent;
 
 namespace Coralite.Content.Items.Shadow
 {
-    public class InvertedShadow : ModItem,IConsultableItem
+    public class InvertedShadow : ModItem, IConsultableItem
     {
         public override string Texture => AssetDirectory.ShadowItems + Name;
         public Knowledge GetKnowledge => CoraliteContent.GetKnowledge<ShadowBallKnowledge>();
@@ -17,8 +17,8 @@ namespace Coralite.Content.Items.Shadow
 
         public override void SetDefaults()
         {
-            Item.SetWeaponValues(25, 4f,2);
-            Item.SetShopValues(Terraria.Enums.ItemRarityColor.Orange3, Item.sellPrice( gold: 3, silver: 50));
+            Item.SetWeaponValues(25, 4f, 2);
+            Item.SetShopValues(Terraria.Enums.ItemRarityColor.Orange3, Item.sellPrice(gold: 3, silver: 50));
             Item.DefaultToRangedWeapon(ProjectileID.Bullet, AmmoID.Bullet, 20, 15, true);
 
             Item.useTurn = false;

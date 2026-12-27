@@ -1,5 +1,4 @@
 using Coralite.Core;
-using Coralite.Core.Loaders;
 using Coralite.Core.Systems.ParticleSystem;
 using Coralite.Helpers;
 using InnoVault.PRT;
@@ -101,7 +100,7 @@ namespace Coralite.Content.Particles
 
         public static void Spawn(Vector2 center, float rotation, float dizzyTime, float length, GetCenter function)
         {
-            if (VaultUtils.isServer)
+            if (Helper.IsServer)
             {
                 return;
             }
