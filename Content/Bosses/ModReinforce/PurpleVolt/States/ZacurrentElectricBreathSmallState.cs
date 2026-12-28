@@ -304,7 +304,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ZacurrentDragon.SetBackgroundLight(0.25f, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
             }
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Vector2 mouth = boss.GetMousePos();
                 npc.NewProjectileDirectInAI<PurpleElectricBreath>(ZacurrentBreathShared.BreathEnd(ctx), mouth, BreathSmallDamage(), 0, npc.target

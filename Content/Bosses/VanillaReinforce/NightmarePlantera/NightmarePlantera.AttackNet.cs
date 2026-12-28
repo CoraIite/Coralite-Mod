@@ -1,3 +1,4 @@
+using Coralite.Helpers;
 using System;
 using Terraria;
 
@@ -60,7 +61,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         internal void RollAttackSeedForNextMove()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             AiContext.RollAttackSeed();

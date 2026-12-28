@@ -80,7 +80,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         public virtual void SendMagike(MagikeContainer self, MagikeContainer receiver, int amount)
         {
             //魔能转移是状态变更，服务端权威；客户端只跑下方 OnSend 的发送视觉（由 3 秒一次的全量同步对账数值）
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 //增加对面的
                 receiver.LimitReceiveOverflow(ref amount);

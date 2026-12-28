@@ -53,7 +53,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
             if (WorkTimeBase < 1 || !IsWorking || DuringWork())
                 return;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 IsWorking = false;
                 Work();
@@ -64,7 +64,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         {
             OnWorking();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return true;
 
             return !UpdateTime();

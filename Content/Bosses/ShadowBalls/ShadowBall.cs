@@ -205,7 +205,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 StateMachine.ChangeState((int)ShadowBallStates.OnKillAnmi);
                 AiContext.NetUpdate();
@@ -337,7 +337,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 spawn = true;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             Lighting.AddLight(NPC.Center, new Vector3(1f, 0.5f, 1.8f));
@@ -358,7 +358,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     SwitchLockState(LockStates.Normal);
                 }
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
 
                 updateAI = false;
@@ -377,7 +377,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
             UpdateSharedVisuals();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 
@@ -1105,7 +1105,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public void CommandSmallBalls(SmallShadowBallStates state, int howMany, bool readyRest = false)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             for (int i = 0; i < smallBalls.Count; i++)
@@ -1123,7 +1123,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// <summary>从当前待机的小球里随机挑一个切到指定招式；没有待机的就什么也不做</summary>
         public void CommandOneIdleSmallBall(SmallShadowBallStates state)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             List<NPC> idleSmallBalls = [];
@@ -1159,7 +1159,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void DrawNonPremultiplied(SpriteBatch spriteBatch)
         {
-            Texture2D tex = NPC.GetTexture();
+            Texture2D tex = NPC.GetTextureValue();
             Vector2 pos = NPC.Center - Main.screenPosition;
             Color lightColor = Lighting.GetColor(NPC.Center.ToTileCoordinates(), Color.White);
             PrepareShadowLockLists();

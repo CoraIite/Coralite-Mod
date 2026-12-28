@@ -1,4 +1,5 @@
-﻿using Terraria;
+﻿using Coralite.Helpers;
+using Terraria;
 using Terraria.ID;
 
 namespace Coralite.Core.Systems.FairyCatcherSystem.FairyFreePart
@@ -45,7 +46,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.FairyFreePart
 
             Main.item[index].shimmered = true;
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 NetMessage.SendData(MessageID.SyncItem, -1, -1, null, index, 1f);
         }
     }

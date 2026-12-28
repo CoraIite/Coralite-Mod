@@ -46,7 +46,7 @@ namespace Coralite.Content.Bosses.Rediancie
         public override void AI()
         {
             // ReadyRotation 由服务端 roll 并经 ai[3] 同步，避免双端各自随机导致旋转方向分歧。
-            if (Timer == 0 && !VaultUtils.isClient)
+            if (Timer == 0 && !Helper.IsClient)
             {
                 ReadyRotation = Main.rand.NextFloat(-3.141f, 3.141f);
                 NPC.TargetClosest();
@@ -74,7 +74,7 @@ namespace Coralite.Content.Bosses.Rediancie
                     break;
                 }
 
-                if (Timer == 158 && !VaultUtils.isClient)
+                if (Timer == 158 && !Helper.IsClient)
                 {
                     int damage = Helper.GetProjDamage(20, 25, 30);
                     Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center + (NPC.velocity * 9), Vector2.Zero, ModContent.ProjectileType<Rediancie_Explosion>(), damage, 5f);

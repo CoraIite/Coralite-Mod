@@ -273,7 +273,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -360,7 +360,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 ResetAllOldCaches();
 
                 // 阶段只由权威端起始化：中途加入的客户端此时 Phase 已由 ReceiveExtraAI 带到，重置成 1 会让它的运动数学（短冲帧数等）错一整个心跳周期。
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                     AiContext.Phase = 1;
 
                 if (Helper.NotServer && !SkyManager.Instance["ThunderveinSky"].IsActive())//如果这个天空没激活
@@ -369,11 +369,11 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 }
 
                 spwan = true;
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                     NPC.netUpdate = true;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             ThunderveinPurpleAlpha = new Color(135, 94, 255, 0);
@@ -382,7 +382,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
             {
                 Despawn();
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
                 return;
             }
@@ -399,7 +399,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
             ApplyDeclaredMovement();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 
@@ -747,7 +747,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
 
             // 表现偏移只加在绘制位上，判定盒不跟抖（C8）
             Vector2 drawOffset = AiContext?.DrawOffset ?? Vector2.Zero;

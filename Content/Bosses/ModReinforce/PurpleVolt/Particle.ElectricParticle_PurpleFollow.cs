@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.Bosses.ThunderveinDragon;
 using Coralite.Core;
+using Coralite.Helpers;
 using InnoVault.PRT;
 using System;
 

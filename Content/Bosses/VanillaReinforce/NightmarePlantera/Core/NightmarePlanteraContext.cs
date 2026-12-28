@@ -1,4 +1,5 @@
 using Coralite.Core.Systems.BossStateSystem;
+using Coralite.Helpers;
 using System.IO;
 using Terraria;
 using Terraria.Utilities;
@@ -107,7 +108,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         /// </summary>
         public void RequestState(NightmarePlanteraStateId id)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -242,7 +243,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.Core
         /// <summary>旧主控用来"改了同步字段，催一包"的口子，保留给尚未迁移的二阶段代码。</summary>
         public void SyncAttackFields()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Npc.netUpdate = true;
             }

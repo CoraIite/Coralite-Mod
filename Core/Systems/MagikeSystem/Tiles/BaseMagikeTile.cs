@@ -337,7 +337,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Tiles
             if (!player.ItemTimeIsZero)
                 return;
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 NetMessage.SendData(MessageID.ItemFrameTryPlacing, -1, -1, null, i, j, player.selectedItem, player.whoAmI, 1);
 
@@ -358,7 +358,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Tiles
                 //本地乐观加入（会清空 item）
                 container.AddItem(item);
             }
-            else if (VaultUtils.isSinglePlayer)
+            else if (Helper.IsSinglePlayer)
             {
                 Item item = player.inventory[player.selectedItem].Clone();
                 player.inventory[player.selectedItem].TurnToAir();

@@ -270,7 +270,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             if (State < 2)//绘制本体的球
             {
                 Texture2D mainTex = CoraliteAssets.Halo.Circle.Value;
-                Texture2D tex2 = NPC.GetTexture();
+                Texture2D tex2 = NPC.GetTextureValue();
 
                 Color c = ZacurrentDragon.ZacurrentPurpleAlpha;
                 c *= Alpha;

@@ -64,7 +64,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         /// </summary>
         public static void ResetClientSyncRetryState()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 return;
 
             syncRetryCount = 0;
@@ -101,7 +101,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         /// </summary>
         public static void RequestForSync()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 return;
 
             if (syncRetryCount >= MaxSyncRetries)
@@ -130,7 +130,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         /// </summary>
         public static void RequestFlagChange(int flagType, bool value)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 return;
 
             ModPacket p = Coralite.Instance.GetPacket();

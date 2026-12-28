@@ -1,6 +1,7 @@
 ﻿using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Configs;
+using Coralite.Helpers;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;

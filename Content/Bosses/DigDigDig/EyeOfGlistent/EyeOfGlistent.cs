@@ -908,7 +908,7 @@ namespace Coralite.Content.Bosses.DigDigDig.EyeOfGlistent
         {
             rand += (NPC.rotation - 1.57f).ToRotationVector2();
 
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
             Rectangle frameBox = mainTex.Frame(1, 6, 0, NPC.frame.Y);
 
             Effect effect = ShaderLoader.GetShader("Crystal");

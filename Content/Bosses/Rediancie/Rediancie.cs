@@ -209,7 +209,7 @@ namespace Coralite.Content.Bosses.Rediancie
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -244,7 +244,7 @@ namespace Coralite.Content.Bosses.Rediancie
                 spwan = true;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             if (!FindTarget())
@@ -256,7 +256,7 @@ namespace Coralite.Content.Bosses.Rediancie
                 ApplyRotation(RediancieRotationMode.Normal, 0f);
                 AiContext.UpdateFollowersIdle(0);
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
                 return;
             }
@@ -270,7 +270,7 @@ namespace Coralite.Content.Bosses.Rediancie
 
             ApplyDeclaredMovement();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 

@@ -164,7 +164,7 @@ namespace Coralite.Content.NPCs.Shadow
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
 
             Rectangle frameBox = mainTex.Frame(1, 13, 0, FrameY);
             Vector2 origin = frameBox.Size() / 2;

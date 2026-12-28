@@ -113,7 +113,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 }
 
                 Vector2 mouth = boss.GetMousePos();
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                 {
                     npc.NewProjectileDirectInAI<RedLightningBall>(mouth,
                         (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero)
@@ -198,7 +198,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Vector2 dir = (targetPos - mouth).SafeNormalize(Vector2.Zero);
             int damage = ZBallVolleyDamage();
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 if ((int)ctx.Recorder == 1)
                 {

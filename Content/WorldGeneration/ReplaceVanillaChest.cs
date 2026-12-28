@@ -100,6 +100,9 @@ public partial class CoraliteWorld
                                         case ItemID.Handgun://手枪添加剑影鱼
                                             chest.RandAddItem<ShadowSwordfish>();
                                             break;
+                                        case ItemID.MagicMissile://魔法导弹添加壳层跃迁
+                                            chest.RandAddItem<ShellTransition>();
+                                            break;
                                     }
                                 }
                             }

@@ -579,7 +579,7 @@ namespace Coralite.Content.NPCs.Crystalline
                 DrawLine(spriteBatch, SpawnPoint.ToWorldCoordinates(8, offset), NPC.Center - dir, screenPos);
             }
 
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
             Rectangle frameBox;
             Vector2 pos = NPC.Center - screenPos;
 
@@ -919,7 +919,7 @@ namespace Coralite.Content.NPCs.Crystalline
                         , Vector2.Zero);
                     d2.rotation = NPC.rotation;
 
-                    if (!VaultUtils.isClient)//射激光
+                    if (!Helper.IsClient)//射激光
                         NPC.NewProjectileInAI<VinicLaser>(NPC.Center, NPC.rotation.ToRotationVector2() * 4
                             , Helper.GetProjDamage(80, 120, 140), 0);
 

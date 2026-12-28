@@ -78,7 +78,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                 Projectile.velocity = velRot.AngleTowards(targetRot, 0.08f).ToRotationVector2() * Helper.Lerp(speed, aimSpeed, 0.85f);
                 Projectile.rotation = Projectile.rotation.AngleLerp(Projectile.velocity.ToRotation(), 0.3f);
 
-                if (Timer % 5 == 0 && !VaultUtils.isClient)
+                if (Timer % 5 == 0 && !Helper.IsClient)
                 {
                     Vector2 dir2 = (Target.Center - Projectile.Center).SafeNormalize(Vector2.Zero);
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - (dir2 * 150), dir2,

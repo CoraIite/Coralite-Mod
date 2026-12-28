@@ -37,7 +37,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components.Producers
         public virtual void Produce()
         {
             //魔能产出是状态变更，服务端权威；客户端只跑视觉（见 OnProduceVisual）
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 Entity.GetMagikeContainer().AddMagike(Throughput);
 
             OnProduceVisual();

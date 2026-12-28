@@ -268,7 +268,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.EoC
                 NPCColor *= 1f - GlistenValue2 / 20f;
                 NPCColor.A = 0;
 
-                Texture2D texture = NPC.GetTexture();
+                Texture2D texture = NPC.GetTextureValue();
                 SpriteEffects spriteEffects = NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
                 Rectangle rectangle = new(0, NPC.frame.Y, texture.Width, texture.Height / Main.npcFrameCount[NPC.type]);
                 Vector2 Pos = NPC.Center - Main.screenPosition;

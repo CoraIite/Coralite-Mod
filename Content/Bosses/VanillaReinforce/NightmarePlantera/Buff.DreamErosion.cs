@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.ModPlayers;
 using Coralite.Core;
+using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
@@ -28,7 +29,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
             else
             {
                 player.DelBuff(buffIndex);
-                if (!VaultUtils.isClient && player.TryGetModPlayer(out CoralitePlayer cp))
+                if (!Helper.IsClient && player.TryGetModPlayer(out CoralitePlayer cp))
                     NightmarePlantera.SetNightmareCount(cp, 0);
                 buffIndex--;
             }

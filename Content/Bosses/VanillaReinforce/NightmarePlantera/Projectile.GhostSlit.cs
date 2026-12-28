@@ -105,7 +105,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                                     float factor = Timer / (60 * 2);
                                     float length = dir.Length() * factor;
 
-                                    if (!VaultUtils.isClient)
+                                    if (!Helper.IsClient)
                                     {
                                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), originCenter + (dir.SafeNormalize(Vector2.Zero) * length),
                                             new Vector2(Timer % 20 == 0 ? -1 : 1, 0) * 14, ModContent.ProjectileType<GhostHand>(), Projectile.damage, 0, Projectile.owner, Main.zenithWorld ? Projectile.ai[1] + (Timer * 0.01f) : Projectile.ai[1]);

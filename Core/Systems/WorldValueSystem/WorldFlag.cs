@@ -1,4 +1,5 @@
 ﻿using Coralite.Core.Loaders;
+using Coralite.Helpers;
 using System.Collections.Generic;
 using Terraria;
 
@@ -55,7 +56,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
         /// </summary>
         public void SetAndSync(bool value)
         {
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
             {
                 WorldValueSystem.WorldFlags[Type] = value;
                 return;
@@ -68,7 +69,7 @@ namespace Coralite.Core.Systems.WorldValueSystem
                 return;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 WorldValueSystem.RequestFlagChange(Type, value);
         }
 

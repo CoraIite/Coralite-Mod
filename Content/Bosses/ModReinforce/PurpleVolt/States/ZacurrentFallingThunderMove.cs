@@ -307,7 +307,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.QuickSetDirection();
             boss.ResetAllOldCaches();
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 int damage = FallingBoltDamage();
                 for (int i = 0; i < 3; i++)

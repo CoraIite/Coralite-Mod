@@ -123,7 +123,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         public override void Work()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 RequiredMagike = 0;
                 PerCost = 0;
@@ -206,7 +206,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         {
             OnWorking();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return true;
 
             //每隔固定时间消耗一次魔能
@@ -230,7 +230,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// <returns>如果消耗完魔能，返回 <see cref="true"/> </returns>
         public bool CostMagike()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return false;
 
             MagikeContainer magikeContainer = Entity.GetMagikeContainer();
@@ -429,7 +429,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// </summary>
         public void StopWork()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 if (!IsWorking)
                     return;
@@ -470,7 +470,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         internal void RequestStopWork()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 StopWork();
                 return;
@@ -502,7 +502,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         public void SetItemSpawnMode(ItemSpawnModes mode)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 ItemSpawnMode = mode;
                 RequestSetCraftMode(CraftAltarModeType.ItemSpawnMode, (byte)mode);
@@ -515,7 +515,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         public void SetAutoChoseMode(AutoChoseModes mode)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 AutoChoseMode = mode;
                 RequestSetCraftMode(CraftAltarModeType.AutoChoseMode, (byte)mode);
@@ -541,7 +541,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         internal void RequestSetCraftMode(CraftAltarModeType modeType, byte value)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ApplyCraftMode(modeType, value);
                 Entity.SendData();

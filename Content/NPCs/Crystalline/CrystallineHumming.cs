@@ -235,7 +235,7 @@ namespace Coralite.Content.NPCs.Crystalline
         {
             State = AIStates.Idle_Floating;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Recorder = Main.rand.Next(60 * 3, 60 * 5);
                 Timer = 0;
@@ -253,7 +253,7 @@ namespace Coralite.Content.NPCs.Crystalline
             if (Timer > Recorder)
             {
                 State = AIStates.Idle_Floating;
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                 {
                     Recorder = Main.rand.Next(60 * 3, 60 * 12);
                     Timer = 0;
@@ -288,7 +288,7 @@ namespace Coralite.Content.NPCs.Crystalline
             if (Timer > Recorder)
             {
                 State = AIStates.Idle_Flying;
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                 {
                     NPC.velocity = Main.rand.NextVector2CircularEdge(2, 2);
                     Recorder = Main.rand.Next(60, 60 * 5);
@@ -335,7 +335,7 @@ namespace Coralite.Content.NPCs.Crystalline
             CanHit = false;
             CanDrawShadowTrail = false;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 State = Main.rand.NextFromList(AIStates.Idle_Floating, AIStates.Idle_Flying);
 
@@ -370,7 +370,7 @@ namespace Coralite.Content.NPCs.Crystalline
             }
 
             //Main.NewText("开始攻击！");
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 State = Main.rand.NextFromList(AIStates.Attack_Shoot, AIStates.Attack_Dash);
                 NPC.netUpdate = true;
@@ -675,7 +675,7 @@ namespace Coralite.Content.NPCs.Crystalline
                                 Vector2 dir2 = Recorder2.ToRotationVector2();
                                 NPC.velocity = -dir2 * 3;
 
-                                if (!VaultUtils.isClient)
+                                if (!Helper.IsClient)
                                 {
                                     NPC.NewProjectileInAI<CrystallineSpike>(NPC.Center + dir2 * 22, dir2 * 9
                                         , Helper.GetProjDamage(80, 100, 140), 0);
@@ -787,7 +787,7 @@ namespace Coralite.Content.NPCs.Crystalline
                 CanHit = false;
                 CanDrawShadowTrail = false;
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                 {
                     State = AIStates.Attack_Floating;
                     Recorder = 20;
@@ -930,7 +930,7 @@ namespace Coralite.Content.NPCs.Crystalline
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
 
             Vector2 pos = NPC.Center - screenPos;
             var frameBox = mainTex.Frame(1, 8, NPC.frame.X, NPC.frame.Y);
@@ -1021,7 +1021,7 @@ namespace Coralite.Content.NPCs.Crystalline
 
         public override void OnKill(int timeLeft)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Vector2 dir2 = -Projectile.velocity.SafeNormalize(Vector2.Zero);
                 for (int i = -1; i < 2; i++)

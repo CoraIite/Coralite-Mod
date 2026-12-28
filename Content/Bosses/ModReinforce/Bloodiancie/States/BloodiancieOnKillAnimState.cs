@@ -22,7 +22,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie.States
         public override void OnEnter(VaultStateMachine<BloodiancieContext> machine, BloodiancieContext ctx)
         {
             base.OnEnter(machine, ctx);
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ctx.KillRequested = false;
             }

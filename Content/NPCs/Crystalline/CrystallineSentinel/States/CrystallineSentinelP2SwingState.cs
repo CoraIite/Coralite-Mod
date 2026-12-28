@@ -51,7 +51,7 @@ namespace Coralite.Content.NPCs.Crystalline.States
         {
             base.OnEnter(machine, ctx);
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 // 首刀随机左右；掷在入场钩子里，带来换态的那一包就捎着这个槽（客户端不会先看到错的手）
                 handSign = Main.rand.NextFromList(-1, 1);

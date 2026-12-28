@@ -195,7 +195,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.NetUpdate();
 
             Vector2 mouth = boss.GetMousePos();
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 npc.NewProjectileDirectInAI<PurpleElectromagneticCannon>(mouth + (ctx.Recorder.ToRotationVector2() * 1800f), mouth,
                     CannonDamage(), 0, npc.target, ZacurrentDirector.CannonBurstFrames, npc.whoAmI, 85);

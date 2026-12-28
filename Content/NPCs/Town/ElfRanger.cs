@@ -3,6 +3,7 @@ using Coralite.Content.Items.Materials;
 using Coralite.Core;
 using Coralite.Core.Loaders;
 using Coralite.Core.Network;
+using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;

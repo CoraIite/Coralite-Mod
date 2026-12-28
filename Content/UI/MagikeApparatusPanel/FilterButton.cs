@@ -50,7 +50,7 @@ namespace Coralite.Content.UI.MagikeApparatusPanel
             //真正的权威状态由服务端处理移除请求后下发的全量同步对账。
             MagikeApparatusPanel.CurrentEntity.RemoveComponent(target);
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 Send_LeftClick_Data(MagikeApparatusPanel.CurrentEntity, filterIndex);
 
             UILoader.GetUIState<MagikeApparatusPanel>().Recalculate();

@@ -3,6 +3,7 @@ using Coralite.Content.ModPlayers;
 using Coralite.Content.Particles;
 using Coralite.Core;
 using Coralite.Core.Systems.BossStateSystem;
+using Coralite.Helpers;
 using InnoVault.PRT;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -56,7 +57,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 if (target.whoAmI == Main.myPlayer)
                     Filters.Scene.Activate("NightmareScreen", target.position);

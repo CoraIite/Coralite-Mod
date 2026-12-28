@@ -139,7 +139,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                                 for (int i = 0; i < 4; i++)
                                 {
                                     Vector2 dir = (Projectile.rotation + (i * 1 / 4f * MathHelper.TwoPi)).ToRotationVector2();
-                                    if (VaultUtils.isClient)
+                                    if (Helper.IsClient)
                                         continue;
 
                                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir, ModContent.ProjectileType<NightmareSparkle_Normal>(),
@@ -152,7 +152,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                                 for (int i = 0; i < 5; i++)
                                 {
                                     Vector2 dir = (Projectile.rotation + (i * 1 / 5f * MathHelper.TwoPi)).ToRotationVector2();
-                                    if (VaultUtils.isClient)
+                                    if (Helper.IsClient)
                                         continue;
 
                                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir, ModContent.ProjectileType<NightmareSparkle_Red>(),

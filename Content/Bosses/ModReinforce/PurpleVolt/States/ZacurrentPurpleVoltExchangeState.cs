@@ -101,7 +101,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 SoundEngine.PlaySound(CoraliteSoundID.Roar, npc.Center);
             }
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 npc.NewProjectileDirectInAI<ZacurrentExchangeAnmi>(npc.Center, Vector2.Zero, 1, 0, npc.target
                     , 40, npc.whoAmI);

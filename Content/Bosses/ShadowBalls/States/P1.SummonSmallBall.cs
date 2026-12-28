@@ -174,7 +174,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
                 ShadowBall.ShadowLock picked = tempLocks[rand.Next(tempLocks.Count)];
                 tempLocks.Remove(picked);
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                 {
                     picked.active = false;
                     continue;

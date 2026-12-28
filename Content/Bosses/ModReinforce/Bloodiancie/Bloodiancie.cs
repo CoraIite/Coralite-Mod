@@ -195,7 +195,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -221,7 +221,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                 AiContext.SpawnFollowers(6);
 
                 NPC.TargetClosest(false);
-                if (!VaultUtils.isClient && NPC.target != -1)
+                if (!Helper.IsClient && NPC.target != -1)
                 {
                     NPC.Center = AiContext.Target.Center - new Vector2(0, 600f);
                     NPC.netUpdate = true;
@@ -230,7 +230,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                 spwan = true;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             if (!FindTarget())
@@ -247,7 +247,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                 ApplyRotation(BloodiancieRotationMode.Normal, 0f);
                 AiContext.UpdateFollowersIdle(0);
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
                 return;
             }
@@ -265,7 +265,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
             if (!Main.dedServ)
                 Lighting.AddLight(NPC.Center, Color.Red.ToVector3());
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 

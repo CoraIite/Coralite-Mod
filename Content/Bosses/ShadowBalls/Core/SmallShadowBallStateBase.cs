@@ -64,7 +64,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
             SharedUpdate(machine, ctx, owner);
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return null;
             }
@@ -95,7 +95,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             BeatIndex = 0;
 
             // 客户端被 NetSync 被动换态时只清本地量：Timer / Counter / Beat 随后由收养路径从热槽恢复。
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }

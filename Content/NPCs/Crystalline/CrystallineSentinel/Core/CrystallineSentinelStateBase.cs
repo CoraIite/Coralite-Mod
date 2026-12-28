@@ -91,7 +91,7 @@ namespace Coralite.Content.NPCs.Crystalline.Core
         {
             base.OnEnter(machine, ctx);
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 EntryFrames = ctx.ConsumeEntryFrames();
             }

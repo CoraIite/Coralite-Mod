@@ -168,7 +168,7 @@ namespace Coralite.Core.Prefabs.Projectiles
         {
             AIBefore();
 
-            if (/*VaultUtils.isClient &&*/ onHitTimer != 0 && VisualEffectSystem.HitEffect_HitFreeze
+            if (/*Helper.IsClient &&*/ onHitTimer != 0 && VisualEffectSystem.HitEffect_HitFreeze
                 && onHitTimer < onHitFreeze)//轻微的卡肉效果
             {
                 Projectile.Center = OwnerCenter() + (RotateVec2 * ((Projectile.scale * Projectile.height / 2) + distanceToOwner));

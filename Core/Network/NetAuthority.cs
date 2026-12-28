@@ -1,5 +1,6 @@
 using Coralite.Content.Biskety;
 using Coralite.Content.NPCs.Town;
+using Coralite.Helpers;
 using System.Collections.Generic;
 using System.IO;
 using Terraria;
@@ -42,7 +43,7 @@ namespace Coralite.Core.Network
         /// <returns>新 NPC 的 whoAmI；客户端请求时返回 -1。</returns>
         public static int SpawnNPC(IEntitySource source, int x, int y, int type, int start = 0, float ai0 = 0f, float ai1 = 0f, int target = 255)
         {
-            if (VaultUtils.isSinglePlayer || Helper.IsServer)
+            if (Helper.IsSinglePlayer || Helper.IsServer)
             {
                 int index = NPC.NewNPC(source, x, y, type, start, ai0, ai1, target);
                 if (Helper.IsServer && index >= 0 && index < Main.maxNPCs)
@@ -78,7 +79,7 @@ namespace Coralite.Core.Network
             if (whoAmI < 0 || whoAmI >= Main.maxNPCs)
                 return;
 
-            if (VaultUtils.isSinglePlayer || Helper.IsServer)
+            if (Helper.IsSinglePlayer || Helper.IsServer)
             {
                 NPC npc = Main.npc[whoAmI];
                 if (!npc.active)

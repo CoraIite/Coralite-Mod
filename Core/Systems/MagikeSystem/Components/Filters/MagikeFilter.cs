@@ -109,7 +109,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// <param name="entity"></param>
         public virtual void SpawnItem(MagikeTP entity)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 IEntitySource source = new EntitySource_WorldGen($"MagikeTP:{entity.ID}");
                 int type = Item.NewItem(source, Utils.CenteredRectangle(Helper.GetMagikeTileCenter(entity.Position), Vector2.One), ItemType);
@@ -188,7 +188,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
             _entity.RemoveComponent(_filter);
             UILoader.GetUIState<MagikeApparatusPanel>().Recalculate();
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 Send_LeftClick_Data(_entity, filterIndex);
             }

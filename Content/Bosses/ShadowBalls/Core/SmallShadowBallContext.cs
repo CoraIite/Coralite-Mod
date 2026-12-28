@@ -86,7 +86,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
         /// </summary>
         public void WriteNet(BinaryWriter writer)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 CurrentHotState?.WriteHot(this);
             }
@@ -157,7 +157,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
 
         private void AdoptHotOnNetSync(IVaultState<SmallShadowBallContext> oldState, IVaultState<SmallShadowBallContext> newState, StateChangeReason reason)
         {
-            if (!VaultUtils.isClient || reason != StateChangeReason.NetSync)
+            if (!Helper.IsClient || reason != StateChangeReason.NetSync)
             {
                 return;
             }

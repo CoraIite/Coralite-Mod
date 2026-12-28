@@ -191,7 +191,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                             Vector2 pos = NPC.Center;
                             int damage = Helper.GetProjDamage(60, 70, 80);
 
-                            if (!VaultUtils.isClient)
+                            if (!Helper.IsClient)
                                 NPC.NewProjectileDirectInAI<StrongThunderFalling>(
                                 pos + new Vector2(0, -Main.rand.Next(170, 320)), pos + new Vector2(0, 750), damage, 0, NPC.target
                                 , 20, NPC.whoAmI, 70);
@@ -200,7 +200,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                         {
                             SoundEngine.PlaySound(CoraliteSoundID.NoUse_ElectricMagic_Item122, NPC.Center);
                             int damage = Helper.GetProjDamage(20, 40, 60);
-                            if (!VaultUtils.isClient)
+                            if (!Helper.IsClient)
                             {
                                 for (int i = -1; i < 2; i += 2)
                                 {
@@ -221,7 +221,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
 
                             // 轮数推进与自毁都是权威端裁决（C1）：客户端跟着加会污染本体 ai[2]（下一包又被改回去），
                             // 客户端自己 Kill 则是本地假死，要等服务端的下一个包才能被重新激活。
-                            if (!VaultUtils.isClient)
+                            if (!Helper.IsClient)
                             {
                                 dragon.SonState++;
                                 owner.netUpdate = true;//轮数是幻影下一轮掷骰的拍号，必须先于那次掷骰到达客户端

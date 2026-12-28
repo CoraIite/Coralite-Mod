@@ -193,7 +193,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.Core
             Npc.netUpdate = true;
             Boss.SwitchLockState(ShadowBall.LockStates.ConcentricCirclesAngled);
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             Npc.NewProjectileDirectInAI_Server<DragProj>(anchor, Vector2.Zero, 0, 0, ai0: Npc.whoAmI);

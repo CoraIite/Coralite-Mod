@@ -125,7 +125,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                     int length = ctx.AttackRandom.Next(800, 900);
                     Vector2 pos = npc.Center + (ctx.Recorder.ToRotationVector2() * length);
 
-                    if (!VaultUtils.isClient)
+                    if (!Helper.IsClient)
                     {
                         NPC.NewNPC(npc.GetSource_FromAI(), (int)pos.X, (int)pos.Y, ModContent.NPCType<PurpleVoltBall>(), ai0: npc.whoAmI);
                     }

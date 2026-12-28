@@ -138,7 +138,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components.Filters
                     Tile t = Framing.GetTileSafely(topLeft + new Point16(i, j));
 
                     t.TileFrameX = (short)(frameX + i * (data.CoordinateWidth + data.CoordinatePadding));
-                    if (VaultUtils.isClient)
+                    if (Helper.IsClient)
                     {
                         //TODO: 搞清楚这个是什么
                         //NetMessage.SendData(MessageID.TileFrameSection,)

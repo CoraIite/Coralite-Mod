@@ -99,7 +99,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                             for (int i = 0; i < 7; i++) //生成噩梦尖刺弹幕
                             {
                                 Vector2 dir = (Projectile.rotation + (i * 1 / 7f * MathHelper.TwoPi)).ToRotationVector2();
-                                if (VaultUtils.isClient)
+                                if (Helper.IsClient)
                                     continue;
 
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + (dir * 48), dir, ModContent.ProjectileType<NightmareSpike>(), Projectile.damage, 0, ai0: 40, ai1: Main.zenithWorld ? Projectile.ai[1] + (i * 0.13f) : -1, ai2: 750);

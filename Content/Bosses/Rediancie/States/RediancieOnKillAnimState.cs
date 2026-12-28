@@ -20,7 +20,7 @@ namespace Coralite.Content.Bosses.Rediancie.States
         public override void OnEnter(VaultStateMachine<RediancieContext> machine, RediancieContext ctx)
         {
             base.OnEnter(machine, ctx);
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ctx.KillRequested = false;
             }

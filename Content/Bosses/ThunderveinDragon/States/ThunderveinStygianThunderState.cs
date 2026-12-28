@@ -60,7 +60,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             ctx.PhantomIndex = -1f;
 
             // 本态由 PhaseController 直接换入，不经 hub 的 Commit，自行过账
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ctx.RecordPick((int)StateIndex);
             }

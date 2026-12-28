@@ -56,7 +56,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// </summary>
         internal static IVaultState<NightmarePlanteraContext> Commit(NightmarePlanteraContext ctx)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return null;
             }
@@ -238,7 +238,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// </summary>
         internal static IVaultState<NightmarePlanteraContext> CommitDreaming(NightmarePlanteraContext ctx)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return null;
             }

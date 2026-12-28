@@ -294,7 +294,7 @@ namespace Coralite.Content.NPCs.Crystalline
                 }
             }
 
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
             Vector2 pos = NPC.Center - screenPos;
             var frameBox = mainTex.Frame(1, 3, NPC.frame.X, NPC.frame.Y);
             Vector2 origin = frameBox.Size() / 2;

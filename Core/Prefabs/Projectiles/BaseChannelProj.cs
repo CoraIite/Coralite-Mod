@@ -9,7 +9,6 @@ namespace Coralite.Core.Prefabs.Projectiles
     /// <para>多人同步说明：蓄力判定使用 <see cref="BaseHeldProj"/> 已自动同步的 <see cref="BaseHeldProj.DownLeft"/>
     /// 取代原版的 <c>Owner.channel</c>（远端不可靠）；一次性的转阶段标志
     /// <see cref="completeAndRelease"/>/<see cref="canChannel"/> 通过 <see cref="SendBitsByte"/> 同步，
-    /// 保证各端阶段一致。生成弹幕/修改玩家等权威逻辑需要在子类中包裹 owner 守卫。</para>
     /// </summary>
     public abstract class BaseChannelProj : BaseHeldProj
     {

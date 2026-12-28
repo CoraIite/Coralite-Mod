@@ -6,6 +6,7 @@ using Coralite.Content.CoraliteNotes.ThunderChapter1;
 using Coralite.Content.UI.NewKnowledgeUnlock;
 using Coralite.Core.Loaders;
 using Coralite.Core.Network;
+using Coralite.Helpers;
 using System.IO;
 using Terraria;
 using Terraria.ID;
@@ -56,7 +57,7 @@ namespace Coralite.Core.Systems.KeySystem
             if (playerIndex >= 0 && playerIndex < Main.maxPlayers && Main.player[playerIndex].active)
                 return playerIndex;
 
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
                 return Main.myPlayer;
 
             return -1;
@@ -68,7 +69,7 @@ namespace Coralite.Core.Systems.KeySystem
         public static void NotifyPlayerUnlock<T>(int playerIndex, Color color) where T : Knowledge
         {
             Knowledge knowledge = CoraliteContent.GetKnowledge<T>();
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
             {
                 if (playerIndex == Main.myPlayer)
                     CheckForUnlock<T>(color);

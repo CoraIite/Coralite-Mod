@@ -105,7 +105,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             }
 
             int first = npc.NewProjectileInAI_Server<ElectricChain>(npc.Center, Vector2.Zero, ChainDamage(), 0, npc.target, -1, chainTime);
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ctx.Recorder = first;
             }
@@ -136,7 +136,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 // 后留的链活得更久，绕完一圈时整张网同时在场
                 float life = chainTime + (ctx.Timer / 3 * 30);
                 int next = npc.NewProjectileInAI_Server<ElectricChain>(npc.Center, Vector2.Zero, ChainDamage(), 0, npc.target, ctx.Recorder, life);
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                 {
                     ctx.Recorder = next;
                 }

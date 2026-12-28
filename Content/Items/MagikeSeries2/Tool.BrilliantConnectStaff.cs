@@ -277,7 +277,7 @@ namespace Coralite.Content.Items.MagikeSeries2
             {
                 bool reset = FindSender(TargetPoint, BasePosition, Owner, InMousePos);
                 percent = Helper.Lerp(percent, 1, 0.2f);
-                if (!VaultUtils.isSinglePlayer)
+                if (!Helper.IsSinglePlayer)
                 {
                     Send_Sender_Data();
                 }
@@ -325,7 +325,7 @@ namespace Coralite.Content.Items.MagikeSeries2
             else if (Projectile.localAI[0] == 1 && Projectile.IsOwnedByLocalPlayer())
             {
                 FindReceiverAndConnect(TargetPoint, BasePosition, Owner);
-                if (!VaultUtils.isSinglePlayer)
+                if (!Helper.IsSinglePlayer)
                 {
                     Send_Receivers_Data();
                 }

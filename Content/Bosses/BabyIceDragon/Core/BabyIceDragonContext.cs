@@ -1,4 +1,5 @@
 using Coralite.Core.Systems.BossStateSystem;
+using Coralite.Helpers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -166,7 +167,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>请求眩晕（仅权威端有效）。</summary>
         public void RequestDizzy(int frames)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -178,7 +179,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon.Core
         /// <summary>请求休息（仅权威端有效）。</summary>
         public void RequestRest(int frames)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }

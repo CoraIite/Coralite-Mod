@@ -164,39 +164,39 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         /// <param name="factor"></param>
         /// <returns></returns>
-        public float GetWidh(float factor)
+        public float GetWidh(float factor) => GetWidth(factor, LaserWidth);
+
+        private static float GetWidth(float factor, float laserWidth)
         {
             if (factor < 0.2f)
-                return (0.5f + MathF.Sin(MathHelper.PiOver2 * factor / 0.2f) * 0.5f) * LaserWidth;
-            return LaserWidth * (1 - (factor - 0.2f) / 0.8f * 0.3f);
+                return (0.5f + MathF.Sin(MathHelper.PiOver2 * factor / 0.2f) * 0.5f) * laserWidth;
+            return laserWidth * (1 - (factor - 0.2f) / 0.8f * 0.3f);
         }
 
         public virtual void DrawPrimitive(SpriteBatch spriteBatch)
+            => DrawBeam(Projectile, endPos, LaserWidth, alpha, state == 0 ? CoraliteAssets.Misc.White32x32.Value : null);
+
+        internal static void DrawBeam(Projectile projectile, Vector2 endPos, float laserWidth, float alpha, Texture2D gTex = null)
         {
             if (endPos == Vector2.Zero)
-            {
                 return;
-            }
+
             CoraliteSystem.InitBars();
             List<ColoredVertex> bars = CoraliteSystem.Vertexes;
             Color c = Color.White;
             c.A = (byte)(alpha * 255);
             //float count = laserTrailPoints.Count;
-            Vector2 dir = (Projectile.rotation + 1.57f).ToRotationVector2();
+            Vector2 dir = (projectile.rotation + 1.57f).ToRotationVector2();
             Texture2D mainTex = CoraliteAssets.Trail.BoosterASP.Value;
-            Texture2D gTex = MercuryBurstGradient.Value;
-            if (state == 0)
-            {
-                gTex = CoraliteAssets.Misc.White32x32.Value;
-            }
+            gTex ??= MercuryBurstGradient.Value;
 
             //float per = 5f * count / mainTex.Width;
 
             for (int i = 0; i < 30; i++)
             {
                 float factor = 1f - (i / 30f);
-                Vector2 Center = Projectile.Center + endPos * i / 30f;
-                Vector2 width = GetWidh(1 - factor) * dir;
+                Vector2 Center = projectile.Center + endPos * i / 30f;
+                Vector2 width = GetWidth(1 - factor, laserWidth) * dir;
                 Vector2 Top = Center + width;
                 Vector2 Bottom = Center - width;
                 bars.Add(new(Top, c, new Vector2(factor, 0)));
@@ -213,7 +213,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             {
                 Effect effect = ShaderLoader.GetShader("ShadowLaser2");
 
-                effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 1.5f + Projectile.whoAmI * 0.2143f);
+                effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 1.5f + projectile.whoAmI * 0.2143f);
                 effect.Parameters["transformMatrix"].SetValue(VaultUtils.GetTransfromMatrix());
                 effect.Parameters["sampleTexture"].SetValue(mainTex);
                 effect.Parameters["gradientTexture"].SetValue(gTex);
@@ -221,12 +221,17 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 effect.Parameters["warptTexture"].SetValue(CoraliteAssets.Distortion.Twist.Value);
                 effect.Parameters["cOff"].SetValue(0.05f);
 
-                Main.graphics.GraphicsDevice.SamplerStates[0] = SamplerState.PointWrap;
-                foreach (EffectPass pass in effect.CurrentTechnique.Passes) //应用shader，并绘制顶点
+                var device = Main.graphics.GraphicsDevice;
+                var oldSampler = device.SamplerStates[0];
+                device.SamplerStates[0] = SamplerState.PointWrap;
+                foreach (EffectPass pass in effect.CurrentTechnique.Passes)
                 {
                     pass.Apply();
-                    Main.graphics.GraphicsDevice.DrawUserPrimitives(PrimitiveType.TriangleStrip, bars.ToArray(), 0, bars.Count - 2);
+                    device.DrawUserPrimitives(PrimitiveType.TriangleStrip, bars.ToArray(), 0, bars.Count - 2);
                 }
+
+                device.SamplerStates[0] = oldSampler;
+                Main.pixelShader.CurrentTechnique.Passes[0].Apply();
             }
         }
     }

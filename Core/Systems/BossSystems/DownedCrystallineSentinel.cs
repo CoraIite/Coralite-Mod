@@ -2,6 +2,7 @@
 using Coralite.Content.UI.NewKnowledgeUnlock;
 using Coralite.Core.Network;
 using Coralite.Core.Systems.WorldValueSystem;
+using Coralite.Helpers;
 
 namespace Coralite.Core.Systems.BossSystems
 {
@@ -13,7 +14,7 @@ namespace Coralite.Core.Systems.BossSystems
 
             if (!d.Value)
             {
-                if (VaultUtils.isSinglePlayer)
+                if (Helper.IsSinglePlayer)
                     SlabText();
                 else
                     SendUnlockSlabs();

@@ -203,7 +203,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             Vector2 dir = (targetPos - mouth).SafeNormalize(Vector2.Zero);
             int damage = ElectricBallVolleyDamage();
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 switch ((int)ctx.Recorder)
                 {

@@ -37,7 +37,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.Core
             ctx.RefreshAttackRandom();
             ctx.AttackFinished = false;
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 // 客户端被 NetSync 换态：ai[2]/ai[3] 与热字段由包决定，这里只把视觉 / 判定布尔归位。
                 ctx.ResetVisualFlags();

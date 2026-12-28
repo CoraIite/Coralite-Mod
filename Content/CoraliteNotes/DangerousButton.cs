@@ -120,7 +120,7 @@ namespace Coralite.Content.CoraliteNotes
             {
                 knowledge.DangerousTurnOn[index] = true;
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     knowledge.SyncDangerousTrunOn();
             }
         }
@@ -130,7 +130,7 @@ namespace Coralite.Content.CoraliteNotes
             if (knowledge.DangerousTurnOn[index])
             {
                 knowledge.DangerousTurnOn[index] = false;
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     knowledge.SyncDangerousTrunOn();
             }
         }

@@ -297,7 +297,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.Bases.Items
                 if (!WorldGen.InWorld(num, num2) || Main.tile[num, num2] == null || Main.tile[num, num2].LiquidAmount <= 0 || Main.tile[num, num2].LiquidType != LiquidID.Shimmer)
                     return;
 
-                if (Item.playerIndexTheItemIsReservedFor == Main.myPlayer && !VaultUtils.isClient)
+                if (Item.playerIndexTheItemIsReservedFor == Main.myPlayer && !Helper.IsClient)
                 {
                     Item.shimmerTime += 0.02f;
                     if (Item.shimmerTime > 0.9f)
@@ -320,7 +320,7 @@ namespace Coralite.Core.Systems.FairyCatcherSystem.Bases.Items
         {
             Item.ShimmerEffect(pos);
             int owner = 255;
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
                 owner = Main.myPlayer;
             else//找到最近的玩家
             {

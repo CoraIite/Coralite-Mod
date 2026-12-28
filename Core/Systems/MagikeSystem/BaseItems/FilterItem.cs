@@ -53,7 +53,7 @@ namespace Coralite.Core.Systems.MagikeSystem.BaseItems
 
         public override void Special()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 Send_PlaceFilter_Data();
                 return;

@@ -163,7 +163,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
             /// </summary>
             static bool CommandRollingLaserLayers(ShadowBallContext ctx, int layerCount)
             {
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     return true;
 
                 int smallBallCount = ctx.Boss.GetSmallBalls();

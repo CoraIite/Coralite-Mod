@@ -45,7 +45,7 @@ namespace Coralite.Content.NPCs.Crystalline
             {
                 Timer = 0;
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     return;
 
                 foreach (var player in Main.ActivePlayers)

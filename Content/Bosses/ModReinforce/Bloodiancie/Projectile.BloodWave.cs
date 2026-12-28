@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.Bosses.Rediancie;
 using Coralite.Core;
+using Coralite.Helpers;
 using Terraria;
 
 namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
@@ -27,14 +28,11 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
 
         public override void AI()
         {
-            // 含 Main.rand 的敌对二次生成整体下沉服务端（NewProjectile 自动同步）。
-            if ((int)Projectile.ai[0] % 10 == 0 && !VaultUtils.isClient)
+            if ((int)Projectile.ai[0] % 10 == 0 && !Helper.IsClient)
             {
                 int type = Main.rand.NextFromList(ModContent.ProjectileType<Rediancie_Explosion>(), ModContent.ProjectileType<Rediancie_BigBoom>());
 
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(),
-                    Projectile.Center + new Vector2(Main.rand.NextFloat(-16, 16), Main.rand.NextFloat(-80, 80)), Vector2.Zero, type,
-                    Helpers.Helper.ScaleValueForDiffMode(40, 45, 50, 50), 8, Projectile.owner);
+                Projectile.NewProjectileFromThis(Projectile.Center + new Vector2(Main.rand.NextFloat(-16, 16), Main.rand.NextFloat(-80, 80)), Vector2.Zero, type, Helper.ScaleValueForDiffMode(40, 45, 50, 50), 8);
             }
 
             if (Projectile.ai[0] > 150)
@@ -50,10 +48,9 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
 
         public override void OnKill(int timeLeft)
         {
-            // 敌对二次生成改为服务端权威。
-            if (!VaultUtils.isClient)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
-                    Vector2.Zero, ModContent.ProjectileType<Bloodiancie_BigBoom>(), Helpers.Helper.ScaleValueForDiffMode(40, 45, 50, 50), 8f);
+            if (!Helper.IsClient)
+                Projectile.NewProjectileFromThis<Bloodiancie_BigBoom>(Projectile.Center,
+                    Vector2.Zero, Helper.ScaleValueForDiffMode(40, 45, 50, 50), 8f);
         }
 
         public override bool PreDraw(ref Color lightColor) => false;

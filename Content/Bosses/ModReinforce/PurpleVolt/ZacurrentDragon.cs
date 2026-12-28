@@ -351,7 +351,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         private void Modifiers_ModifyHitInfo(ref NPC.HitInfo info)
         {
             info.Damage = (int)(info.Damage * 0.05f);
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             PurpleVoltCount -= info.Damage * PurpleVoltBreakScale();
@@ -380,7 +380,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -425,12 +425,12 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
                 init = false;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             if (CheckTarget())
             {
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
                 return;
             }
@@ -443,7 +443,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
             ApplyDeclaredMovement();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 
@@ -555,7 +555,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
         /// </summary>
         public void GetPurpleVolt(bool red)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             int count = red ? PurpleVoltRedGain() : PurpleVoltBallGain();
@@ -761,7 +761,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
 
             drawColor *= selfAlpha;
             var pos = NPC.Center - screenPos;

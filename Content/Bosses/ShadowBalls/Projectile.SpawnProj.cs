@@ -173,7 +173,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 NPCIndex = n;
                 Projectile.netUpdate = true;
             }
-            else if (VaultUtils.isSinglePlayer)
+            else if (Helper.IsSinglePlayer)
             {
                 int n = NPC.NewNPC(NPC.GetBossSpawnSource(Projectile.owner), (int)Projectile.Center.X, (int)Projectile.Center.Y + ContentSamples.NpcsByNetId[ModContent.NPCType<ShadowBall>()].height / 2, ModContent.NPCType<ShadowBall>());
 

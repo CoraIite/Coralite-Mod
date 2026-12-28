@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.WorldGeneration;
 using Coralite.Content.WorldGeneration.WorldValues;
+using Coralite.Helpers;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -17,7 +18,7 @@ namespace Coralite.Content.NPCs.Crystalline
 
         public override void PostUpdateTime()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             delay -= Main.desiredWorldEventsUpdateRate;

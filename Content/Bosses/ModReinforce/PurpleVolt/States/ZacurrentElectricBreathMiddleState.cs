@@ -218,7 +218,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 ZacurrentDragon.SetBackgroundLight(0.4f, ZacurrentDirector.BallSkySeadeFrames, ZacurrentDirector.BallSkyExchange);
             }
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Vector2 mouth = boss.GetMousePos();
                 Vector2 end = mouth + (dir * ((ctx.Target.Center - mouth).Length() + 350f));

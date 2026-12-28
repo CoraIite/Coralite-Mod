@@ -366,7 +366,7 @@ namespace Coralite.Content.Items.LandOfTheLustrousSeries
             base.ReceiveBitsByte(flags);
             netNewDrawer = flags[2];
 
-            if (netNewDrawer && VaultUtils.isClient)
+            if (netNewDrawer && Helper.IsClient)
             {
                 Draws.Add(new LandOfTheLustrousData(Projectile.rotation + 1));
                 netNewDrawer = false;

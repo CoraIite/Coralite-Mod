@@ -217,7 +217,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
 
         public override void OnExit(VaultStateMachine<ShadowBallContext> machine, ShadowBallContext ctx)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 ctx.Boss.CommandSmallBalls(SmallShadowBallStates.Idle, ctx.Boss.smallBalls.Count, true);
 
             base.OnExit(machine, ctx);

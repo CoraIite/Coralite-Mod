@@ -1,4 +1,5 @@
-﻿using Terraria;
+﻿using Coralite.Helpers;
+using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 

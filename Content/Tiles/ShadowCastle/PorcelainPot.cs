@@ -1,5 +1,6 @@
 ﻿using Coralite.Content.Items.ShadowCastle;
 using Coralite.Core;
+using Coralite.Helpers;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;

@@ -1,4 +1,5 @@
 ﻿using Coralite.Content.WorldGeneration;
+using Coralite.Helpers;
 using Terraria;
 using Terraria.Chat;
 using Terraria.DataStructures;
@@ -19,7 +20,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
         public override void PostUpdateTime()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             delay -= Main.desiredWorldEventsUpdateRate;

@@ -217,7 +217,7 @@ namespace Coralite.Content.NPCs.Crystalline
 
                         Vector2 pos = NPC.position + baseOffset;
 
-                        if (!VaultUtils.isClient)
+                        if (!Helper.IsClient)
                         {
                             int i = NPC.NewNPC(NPC.GetSource_FromAI(), (int)pos.X, (int)pos.Y, ModContent.NPCType<WildMabird>()
                                   , 0, 1);
@@ -287,7 +287,7 @@ namespace Coralite.Content.NPCs.Crystalline
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
             Rectangle box = mainTex.Frame(1, 7, 0, (int)MabirdCount);
             spriteBatch.Draw(mainTex, NPC.Center - screenPos, box, drawColor, 0, box.Size() / 2, NPC.scale,
                 NPC.spriteDirection > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0);
@@ -477,7 +477,7 @@ namespace Coralite.Content.NPCs.Crystalline
             //每隔一段时间向下查找可以站立的物块，如果能站上去就飞到物块上
 
             Timer--;
-            if (Timer <= 0 && !VaultUtils.isClient)
+            if (Timer <= 0 && !Helper.IsClient)
             {
                 Timer = Main.rand.Next(60, 60 * 3);
                 NPC.netUpdate = true;
@@ -568,7 +568,7 @@ namespace Coralite.Content.NPCs.Crystalline
                             }
                             else
                             {
-                                if (!VaultUtils.isClient)
+                                if (!Helper.IsClient)
                                 {
                                     if (Main.rand.NextBool())
                                         NPC.velocity.X *= -1;

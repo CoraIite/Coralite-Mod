@@ -67,7 +67,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Spells
             if (OnWorking())
                 return;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 WorkFinish();
         }
 
@@ -154,7 +154,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Spells
         /// </summary>
         public virtual bool OnWorking()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return true;
 
             if (UpdateTime())
@@ -177,7 +177,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Spells
         /// <returns>如果消耗完魔能，返回 <see cref="true"/> </returns>
         public bool CostMagike()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return false;
 
             MagikeContainer magikeContainer = Entity.GetMagikeContainer();

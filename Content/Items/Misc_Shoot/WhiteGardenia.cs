@@ -653,7 +653,7 @@ namespace Coralite.Content.Items.Misc_Shoot
                             {
                                 Target = index;
                                 Projectile.netUpdate = true;
-                                if (!VaultUtils.isClient)
+                                if (!Helper.IsClient)
                                 {
                                     State = index2 + 2;
                                     Timer = -index2 * 8;
@@ -718,7 +718,7 @@ namespace Coralite.Content.Items.Misc_Shoot
                                 Timer = 0;
                                 Target = index;
                                 Projectile.netUpdate = true;
-                                if (!VaultUtils.isClient)
+                                if (!Helper.IsClient)
                                 {
                                     State++;
                                     if (State > 4)

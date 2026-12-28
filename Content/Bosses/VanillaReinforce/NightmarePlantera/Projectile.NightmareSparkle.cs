@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using Coralite.Helpers;
+using System.IO;
 using Terraria;
 using Terraria.ID;
 
@@ -182,7 +183,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
                         if (Timer > 120)
                         {
-                            if (!VaultUtils.isClient)
+                            if (!Helper.IsClient)
                                 NightmarePlantera.TargetFantasySparkle = NPC.NewNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, ModContent.NPCType<FantasySparkle>());
 
                             Projectile.Kill();

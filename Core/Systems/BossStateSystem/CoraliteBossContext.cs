@@ -1,3 +1,4 @@
+using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
 using System.IO;
@@ -15,13 +16,13 @@ namespace Coralite.Core.Systems.BossStateSystem
     /// <c>ReceiveExtraAI(reader) => Ctx.ReadNet(reader);</c><br/>
     /// <c>AI()</c> 固定顺序：<br/>
     /// <c>EnsureAiMachine();</c>（懒构造；初态从 ai[0] 重建）<br/>
-    /// <c>if (VaultUtils.isClient) Ctx.Net.BeginClientFrame(NPC);</c><br/>
+    /// <c>if (Helper.IsClient) Ctx.Net.BeginClientFrame(NPC);</c><br/>
     /// <c>FindTarget();  Ctx.UpdateFacts();  Ctx.BeginFrameDefaults();</c><br/>
     /// <c>StateMachine.Update();</c>（状态只写声明；转移仅 ServerUpdate 返回值）<br/>
     /// <c>Ctx.ConsumePendingHotAdopt();</c><br/>
     /// <c>ApplyDeclaredMovement();</c>（两端同跑）<br/>
     /// <c>if (!Main.dedServ) UpdatePresentation();</c><br/>
-    /// <c>if (VaultUtils.isClient) Ctx.Net.EndClientFrame(NPC);</c>
+    /// <c>if (Helper.IsClient) Ctx.Net.EndClientFrame(NPC);</c>
     /// </summary>
     public abstract class CoraliteBossContext : INpcStateContext
     {
@@ -96,7 +97,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// </summary>
         public void NetUpdate()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Npc.netUpdate = true;
             }
@@ -118,7 +119,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// </summary>
         public void WriteNet(BinaryWriter writer)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Machine?.CurrentHotState?.WriteHot(this);
             }
@@ -213,7 +214,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// <summary>仅权威端 roll 新种子并写入 ai 槽。</summary>
         public void RollAttackSeed()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -227,7 +228,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         {
             SonState = 0;
             SyncTimer = 0;
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Npc.netUpdate = true;
             }
@@ -236,7 +237,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// <summary>服务端生成敌对弹幕；客户端返回 -1。</summary>
         public int SpawnHostile(IEntitySource source, Vector2 position, Vector2 velocity, int type, int damage, float knockBack, int owner = -1, float ai0 = 0, float ai1 = 0, float ai2 = 0)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return -1;
             }
@@ -248,7 +249,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         public int SpawnHostile<T>(IEntitySource source, Vector2 position, Vector2 velocity, int damage, float knockBack, int owner = -1, float ai0 = 0, float ai1 = 0, float ai2 = 0)
             where T : ModProjectile
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return -1;
             }

@@ -221,7 +221,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             npc.TargetClosest();
             ctx.NetUpdate();
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 npc.NewProjectileDirectInAI<PurpleDischargingBurst>(npc.Center, Vector2.Zero, DischargeBurstDamage(), 0, npc.target
                     , ZacurrentDirector.DischargeBurstFrames, npc.whoAmI);
@@ -288,7 +288,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
                 Helper.PlayPitched("Electric/ElectricShoot", 0.4f, 0f, npc.Center);
             }
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 int damage = DischargeArmDamage();
                 for (int i = 0; i < ZacurrentDirector.DischargeArmCount; i++)

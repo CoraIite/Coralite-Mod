@@ -1,3 +1,4 @@
+using Coralite.Helpers;
 using System;
 using Terraria;
 
@@ -41,7 +42,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// </summary>
         public static void ClearVanillaSmoothing(NPC npc)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 npc.netOffset = Vector2.Zero;
             }
@@ -61,7 +62,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// <summary>客户端 AI 开头：清原版平滑并分摊一份待消化纠偏量。</summary>
         public void BeginClientFrame(NPC npc)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 smoother.BeginClientFrame(npc);
             }
@@ -70,7 +71,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// <summary>客户端 AI 末尾：记下本地预测的下一帧位置，供下一次收包对账。</summary>
         public void EndClientFrame(NPC npc)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 smoother.EndClientFrame(npc);
             }
@@ -91,7 +92,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// </summary>
         public void NetUpdate(NPC npc)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 npc.netUpdate = true;
         }
 
@@ -100,7 +101,7 @@ namespace Coralite.Core.Systems.BossStateSystem
         /// </summary>
         public void Heartbeat(NPC npc, int frames = DefaultHeartbeatFrames)
         {
-            if (VaultUtils.isClient || frames <= 0)
+            if (Helper.IsClient || frames <= 0)
             {
                 return;
             }

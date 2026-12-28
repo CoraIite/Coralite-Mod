@@ -109,7 +109,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
                     Main.instance.CameraModifiers.Add(modifier);
                 }
 
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                 {
                     NPC.NewProjectileDirectInAI<IceBurst>(NPC.Center, Vector2.Zero, 90, 10f);
                     NPC.Kill();
@@ -143,7 +143,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             }
 
             //掉落改为服务端权威：仅服务端/单机端 roll 数量并生成物品，Item.NewItem 在服务端会自动同步给客户端，避免各端独立掉落。
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 int stack = Main.rand.Next(4, 6);
                 for (int i = 0; i < stack; i++)

@@ -156,7 +156,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             SoundEngine.PlaySound(CoraliteSoundID.DigIce, NPC.Center);
 
             //残血被暴击时掉冰鳞，仅权威端掉落（Item.NewItem 在服务端自带同步）
-            if (AiContext == null || VaultUtils.isClient)
+            if (AiContext == null || Helper.IsClient)
                 return;
 
             if (NPC.life < NPC.lifeMax * 0.25f && hit.Crit
@@ -170,7 +170,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
         public override void OnKill()
         {
             DownedBossSystem.DownBabyIceDragon();
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 IceEggSpawner.BabyIceDragonSlain();
                 Main.StopRain();
@@ -196,7 +196,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -235,7 +235,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
                 spwan = true;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             if (!FindTarget())
@@ -250,7 +250,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
                 if (!Main.dedServ)
                     UpdatePresentation();
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
                 return;
             }
@@ -266,7 +266,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
             if (!Main.dedServ)
                 UpdatePresentation();
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 

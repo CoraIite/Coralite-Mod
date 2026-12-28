@@ -391,7 +391,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
             EnsureAiMachine();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 AiContext.Net.BeginClientFrame(NPC);
             }
@@ -423,7 +423,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                             }
                         }
 
-                        if (VaultUtils.isClient)
+                        if (Helper.IsClient)
                         {
                             AiContext.Net.EndClientFrame(NPC);
                         }
@@ -443,7 +443,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
             AiContext.ConsumePendingHotAdopt();
             ApplyDeclaredMovement();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 AiContext.Net.EndClientFrame(NPC);
             }
@@ -697,7 +697,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>回到当前血量对应阶段的选招口。换态本身由状态基类在 <c>ServerUpdate</c> 里消费请求完成。</summary>
         public void ResetStates()
         {
-            if (VaultUtils.isClient || AiContext == null)
+            if (Helper.IsClient || AiContext == null)
             {
                 return;
             }
@@ -707,7 +707,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         public void ChangeToSuddenDeath(Player player)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -744,7 +744,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         public static void NightmareHit(Player player)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -781,7 +781,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>服务端权威写入 nightmareCount 并广播 CoralitePlayer 同步包。</summary>
         public static void SetNightmareCount(CoralitePlayer cp, int value)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -792,7 +792,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
         public static void ClearNightmareCountForPlayer(Player player)
         {
-            if (VaultUtils.isClient || !player.TryGetModPlayer(out CoralitePlayer cp))
+            if (Helper.IsClient || !player.TryGetModPlayer(out CoralitePlayer cp))
             {
                 return;
             }

@@ -142,7 +142,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
             ctx.NetUpdate();
 
             Vector2 mouth = boss.GetMousePos();
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 npc.NewProjectileDirectInAI<PurpleGravitationThunderBall>(mouth,
                     (ctx.Target.Center - mouth).SafeNormalize(Vector2.Zero) * 2f,

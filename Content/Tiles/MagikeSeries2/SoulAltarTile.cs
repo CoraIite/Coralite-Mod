@@ -2,6 +2,7 @@
 using Coralite.Content.WorldGeneration.WorldValues;
 using Coralite.Core;
 using Coralite.Core.Systems.KeySystem;
+using Coralite.Helpers;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
@@ -66,14 +67,14 @@ namespace Coralite.Content.Tiles.MagikeSeries2
             {
                 KnowledgeSystem.CheckForUnlock<MagikeInterstitial2Knowledge>(Coralite.CrystallinePurple);
 
-                if (VaultUtils.isSinglePlayer)
+                if (Helper.IsSinglePlayer)
                 {
                     if (Main.LocalPlayer.ConsumeItem(ItemID.SoulofLight, includeVoidBag: true))
                         ModContent.GetInstance<CrystallineSkyIsland_SoulOfLightFlag>().SetAndSync(true);
                     else
                         Main.NewText(NeedSouls.Value, Coralite.CrystallinePurple);
                 }
-                else if (VaultUtils.isClient)
+                else if (Helper.IsClient)
                 {
                     if (Main.LocalPlayer.HasItemInInventoryOrOpenVoidBag(ItemID.SoulofLight))
                         ModContent.GetInstance<CrystallineSkyIsland_SoulOfLightFlag>().SetAndSync(true);
@@ -175,14 +176,14 @@ namespace Coralite.Content.Tiles.MagikeSeries2
             {
                 KnowledgeSystem.CheckForUnlock<MagikeInterstitial2Knowledge>(Coralite.CrystallinePurple);
 
-                if (VaultUtils.isSinglePlayer)
+                if (Helper.IsSinglePlayer)
                 {
                     if (Main.LocalPlayer.ConsumeItem(ItemID.SoulofNight, includeVoidBag: true))
                         ModContent.GetInstance<CrystallineSkyIsland_SoulOfNightFlag>().SetAndSync(true);
                     else
                         Main.NewText(NeedSouls.Value, Coralite.CrystallinePurple);
                 }
-                else if (VaultUtils.isClient)
+                else if (Helper.IsClient)
                 {
                     if (Main.LocalPlayer.HasItemInInventoryOrOpenVoidBag(ItemID.SoulofNight))
                         ModContent.GetInstance<CrystallineSkyIsland_SoulOfNightFlag>().SetAndSync(true);

@@ -1,3 +1,4 @@
+using Coralite.Helpers;
 using InnoVault.StateMachines;
 using System;
 
@@ -35,7 +36,7 @@ namespace Coralite.Core.Systems.BossStateSystem
             SharedUpdate(machine, ctx);
 
             IVaultState<TContext> next = null;
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 next = ServerUpdate(machine, ctx);
 
@@ -84,7 +85,7 @@ namespace Coralite.Core.Systems.BossStateSystem
 
             // 客户端 NetSync 被动切状态时不能清零 ai[2]/ai[3] 或 roll 新种子，否则会与服务端进度冲突并导致抽搐/阶段卡死。
             // 客户端只清本地量；Timer/Counter/Beat 随后由收养路径从热字段恢复。
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }

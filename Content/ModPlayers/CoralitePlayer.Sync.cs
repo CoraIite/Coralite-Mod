@@ -1,6 +1,7 @@
 using Coralite.Core.Network;
 using Coralite.Core.Network.DataModules;
 using Coralite.Core.Systems.WorldValueSystem;
+using Coralite.Helpers;
 using InnoVault.DataModules;
 using System.IO;
 using Terraria;
@@ -89,7 +90,7 @@ namespace Coralite.Content.ModPlayers
         /// <param name="fromWho">忽略的客户端（一般为原发送者）。</param>
         public void SendPlayerSync(int toWho = -1, int fromWho = -1)
         {
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
                 return;
 
             ModPacket packet = Mod.GetPacket();

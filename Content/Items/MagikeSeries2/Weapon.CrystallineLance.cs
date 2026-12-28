@@ -343,7 +343,7 @@ namespace Coralite.Content.Items.MagikeSeries2
 
         public override void OnKill(int timeLeft)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 Vector2 dir2 = -Projectile.velocity.SafeNormalize(Vector2.Zero);
                 for (int i = -1; i < 2; i++)

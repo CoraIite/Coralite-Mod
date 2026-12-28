@@ -29,7 +29,7 @@ namespace Coralite.Content.Bosses.ShadowBalls.States
         /// <summary>本体只能在服务器端把尚未发射的小球从等待拍点名到攻击拍。</summary>
         public void ServerSetBeat(SmallShadowBallContext ctx, int beat)
         {
-            if (VaultUtils.isClient || BeatIndex != (int)Beat.Wait || beat != (int)Beat.Attack)
+            if (Helper.IsClient || BeatIndex != (int)Beat.Wait || beat != (int)Beat.Attack)
                 return;
 
             SwitchBeat(ctx, beat);

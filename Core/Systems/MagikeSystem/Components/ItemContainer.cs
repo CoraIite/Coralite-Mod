@@ -229,7 +229,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
             for (int i = Capacity; i < Items.Length; i++)
             {
                 Item item = Items[i];
-                if (item != null && !item.IsAir && !VaultUtils.isClient)
+                if (item != null && !item.IsAir && !Helper.IsClient)
                     VaultUtils.SpwanItem(source, worldPos, item);
             }
 
@@ -251,7 +251,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         public override void OnRemove(MagikeTP entity)
         {
             //物块破坏时掉落容器内物品：仅服务端/单人产出，避免客户端各自再生成一份（重复刷物品）
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             Point16 coord = entity.Position;
@@ -290,7 +290,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
                 }
 
             //容器装满后多余的部分掉到地上：仅服务端/单人产出（客户端等待权威同步对账）
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 VaultUtils.SpwanItem(item.GetSource_DropAsItem(), Helper.GetMagikeTileCenter(Entity.Position), item.Clone());
             item.TurnToAir();
         }
@@ -336,7 +336,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
                 }
 
             //装满后多余部分掉落：仅服务端/单人产出
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 VaultUtils.SpwanItem(new EntitySource_DropAsItem(Main.LocalPlayer), Helper.GetMagikeTileCenter(Entity.Position), new Item(itemType, stack));
         }
 
@@ -366,7 +366,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         public virtual bool DropItem(int? slotIndex = null)
         {
             //客户端：仅在本地确有物品且未处于 pending 时发请求；实际取出与槽位清空等待服务端即时回传
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 if (_dropPending || !HasAnyItem())
                     return false;
@@ -393,7 +393,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// <param name="slotIndex">指定槽位；省略时取第一个非空槽</param>
         public bool ServerDropItem(int slotIndex = -1)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return false;
 
             if (slotIndex < 0)
@@ -433,7 +433,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// </summary>
         private void RequestDropItem(int? slotIndex = null)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 return;
 
             ModPacket p = Coralite.Instance.GetPacket();
@@ -603,7 +603,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         public void SendData()
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 return;
 
             //_container.Entity.SendData();

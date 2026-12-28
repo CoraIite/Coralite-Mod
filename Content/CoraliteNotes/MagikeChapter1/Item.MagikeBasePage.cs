@@ -105,7 +105,7 @@ namespace Coralite.Content.CoraliteNotes.MagikeChapter1
 
             if (!NPC.AnyNPCs(ModContent.NPCType<CrystalRobot>()))
             {
-                if (VaultUtils.isSinglePlayer || Helper.IsServer)
+                if (Helper.IsSinglePlayer || Helper.IsServer)
                 {
                     int index = NPC.NewNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, ModContent.NPCType<CrystalRobot>());
                     if (Helper.IsServer && index >= 0 && index < Main.maxNPCs)

@@ -133,7 +133,7 @@ namespace Coralite.Core.Systems.MagikeSystem.TileEntities
         {
             //机器逻辑服务端权威化：默认情况下仅服务端/单人运行组件更新（产出/消耗/合成/发送魔能等状态变更）。
             //纯客户端只运行显式声明 UpdateOnClient 的组件（视觉/插值类，如鸟控制器、脉冲发送器的特效）。
-            bool isClient = VaultUtils.isClient;
+            bool isClient = Helper.IsClient;
             for (int i = 0; i < ComponentsCache.Count; i++)
             {
                 MagikeComponent component = ComponentsCache[i];
@@ -413,7 +413,7 @@ namespace Coralite.Core.Systems.MagikeSystem.TileEntities
             AddComponentWithoutOnAdd(component);
             component.OnAdd(this);
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 SendData();
         }
 
@@ -455,7 +455,7 @@ namespace Coralite.Core.Systems.MagikeSystem.TileEntities
 
             //服务端权威：只有服务端/单人才广播全量数据。客户端的本地乐观移除不应把状态推回服务端，
             //而是等待服务端处理移除请求后下发的权威全量同步来对账。
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 SendData();
         }
 

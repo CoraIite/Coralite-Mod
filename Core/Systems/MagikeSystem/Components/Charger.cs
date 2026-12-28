@@ -121,7 +121,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         {
             OnWorking();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return true;
 
             //每隔固定时间充能一次
@@ -145,7 +145,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// <returns></returns>
         public bool ChargeAll()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return false;
 
             var items = GetChargeItems();
@@ -295,7 +295,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// </summary>
         internal void RequestToggle(ChargerToggleType toggleType)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ApplyToggle(toggleType);
                 Entity.SendData();

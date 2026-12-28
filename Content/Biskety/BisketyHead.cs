@@ -29,7 +29,7 @@ namespace Coralite.Content.Biskety
 
         public static void SendKillBiskety(Mod mod)
         {
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
             {
                 KillBiskety();
             }
@@ -61,7 +61,7 @@ namespace Coralite.Content.Biskety
         public static void SendSpawnBiskety(Player player, Item item, Mod mod)
         {
             Vector2 spanPos = new Vector2((int)Main.MouseWorld.X, (int)Main.MouseWorld.Y + Biskety.Height / 2);
-            if (VaultUtils.isSinglePlayer)
+            if (Helper.IsSinglePlayer)
             {
                 NPC.NewNPC(new EntitySource_ItemUse(player, item), (int)spanPos.X, (int)spanPos.Y, ModContent.NPCType<Biskety>(), Target: player.whoAmI);
             }
@@ -217,7 +217,7 @@ namespace Coralite.Content.Biskety
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
             Vector2 pos = NPC.Center - Main.screenPosition;
 
             var origin = mainTex.Size() / 2;

@@ -79,7 +79,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         #region 发送工作相关
 
         //本组件含发送粒子（OnSend）等视觉，需在各端运行 Update；魔能转移（SendMagike）与连接拓扑增删
-        //（RecheckConnect/RemoveReceiver）等状态变更已用 !VaultUtils.isClient 包裹，保持服务端权威。
+        //（RecheckConnect/RemoveReceiver）等状态变更已用 !Helper.IsClient 包裹，保持服务端权威。
         public override bool UpdateOnClient => true;
 
         public override void Update()
@@ -98,7 +98,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
             if (!GetSendAmount(Container, out int amount))
             {
                 //连接拓扑清理是服务端权威；客户端仅等待全量同步对账
-                if (!VaultUtils.isClient)
+                if (!Helper.IsClient)
                     RecheckConnect();
                 return;
             }
@@ -175,7 +175,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
 
         remove:
             //断开连接是服务端权威；客户端找不到目标时只跳过本帧，等待全量同步对账
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 RemoveReceiver(position);
         }
 
@@ -280,7 +280,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         public void Connect(Point16 receiverPoint)
         {
             _relativePoses.Add(new Point8(receiverPoint.X - Entity.Position.X, receiverPoint.Y - Entity.Position.Y));
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 Entity.SendData();
         }
 
@@ -293,7 +293,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
             if (!_relativePoses.Remove(receiverPoint))
                 return;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 Entity.SendData();
         }
 
@@ -345,7 +345,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
                 }
             }
 
-            if (changed && !VaultUtils.isClient)
+            if (changed && !Helper.IsClient)
                 Entity.SendData();
         }
 
@@ -354,7 +354,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
         /// </summary>
         internal void RequestRemoveReceiver(int receiverIndex)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 if (Receivers.IndexInRange(receiverIndex))
                     RemoveReceiver(Receivers[receiverIndex]);
@@ -544,7 +544,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
                 return;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 //乐观断开；服务端权威执行后 SendData 全量对账（与滤镜移除一致）
                 _sender.Receivers.RemoveAt(_index);

@@ -31,14 +31,19 @@ namespace Coralite.Helpers
             NPC.active = false;
         }
 
-        public static Texture2D GetTexture(this NPC npc)
+        public static ATex GetTexture(this NPC npc)
+        {
+            return TextureAssets.Npc[npc.type];
+        }
+
+        public static Texture2D GetTextureValue(this NPC npc)
         {
             return TextureAssets.Npc[npc.type].Value;
         }
 
         public static Rectangle GetFrameBox(this NPC npc, int xFrame)
         {
-            Texture2D tex = npc.GetTexture();
+            Texture2D tex = npc.GetTextureValue();
             return tex.Frame(xFrame, Main.npcFrameCount[npc.type], npc.frame.X, npc.frame.Y);
         }
 
@@ -76,7 +81,7 @@ namespace Coralite.Helpers
 
         public static void QuickDraw(this NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color lightColor, Rectangle? frameBox = null, SpriteEffects effect = SpriteEffects.None, float exRot = 0)
         {
-            Texture2D tex = npc.GetTexture();
+            Texture2D tex = npc.GetTextureValue();
             spriteBatch.Draw(tex, npc.Center - screenPos, frameBox, lightColor
                 , npc.rotation + exRot, frameBox == null ? tex.Size() / 2 : frameBox.Value.Size() / 2, npc.scale, effect, 0);
         }
@@ -431,7 +436,7 @@ namespace Coralite.Helpers
         [DebuggerHidden]
         public static int NewProjectileInAI_Server(this NPC npc, Vector2 position, Vector2 velocity, int type, int damage, float knockBack, int owner = -1, float ai0 = 0, float ai1 = 0, float ai2 = 0)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return -1;
             }
@@ -443,7 +448,7 @@ namespace Coralite.Helpers
         public static int NewProjectileInAI_Server<T>(this NPC npc, Vector2 position, Vector2 velocity, int damage, float knockBack, int owner = -1, float ai0 = 0, float ai1 = 0, float ai2 = 0)
             where T : ModProjectile
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return -1;
             }
@@ -474,7 +479,7 @@ namespace Coralite.Helpers
         [DebuggerHidden]
         public static Projectile NewProjectileDirectInAI_Server(this NPC npc, Vector2 position, Vector2 velocity, int type, int damage, float knockBack, int owner = -1, float ai0 = 0, float ai1 = 0, float ai2 = 0)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return null;
             }
@@ -486,7 +491,7 @@ namespace Coralite.Helpers
         public static Projectile NewProjectileDirectInAI_Server<T>(this NPC npc, Vector2 position, Vector2 velocity, int damage, float knockBack, int owner = -1, float ai0 = 0, float ai1 = 0, float ai2 = 0)
             where T : ModProjectile
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return null;
             }
@@ -500,7 +505,7 @@ namespace Coralite.Helpers
         [DebuggerHidden]
         public static int NewNpcInAI_Server(this NPC npc, Vector2 center, int type, int start = 0, float ai0 = 0, float ai1 = 0, float ai2 = 0, float ai3 = 0, int target = 255)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return -1;
             }

@@ -194,7 +194,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                     Projectile.velocity *= 0.2f;
                     Projectile.netUpdate = true;
 
-                    if (!VaultUtils.isClient)
+                    if (!Helper.IsClient)
                         (smallBall.ModNPC as SmallShadowBall).AcceptShadow();
 
                     Timer++;

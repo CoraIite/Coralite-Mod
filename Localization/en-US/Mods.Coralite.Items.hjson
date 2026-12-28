@@ -7290,3 +7290,8 @@ TwistSpiranthes: {
 	DisplayName: Twist Spiranthes
 	Tooltip: ""
 }
+
+ShellTransition: {
+	DisplayName: Shell Transition
+	Tooltip: ""
+}

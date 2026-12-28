@@ -92,7 +92,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                     }
 
                     // 血雨生成下沉服务端（NewProjectile 自动同步）。
-                    if (Timer % 7 == 0 && !VaultUtils.isClient)
+                    if (Timer % 7 == 0 && !Helper.IsClient)
                     {
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Main.rand.NextVector2Circular(80, 80),
                             shootDir * 14, ModContent.ProjectileType<BloodRain>(), Helper.ScaleValueForDiffMode(30, 40, 50, 50), 2f);

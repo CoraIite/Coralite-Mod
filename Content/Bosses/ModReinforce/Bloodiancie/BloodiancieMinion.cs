@@ -53,7 +53,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
         public override void AI()
         {
             // ReadyRotation 由服务端 roll 并经 ai[3] 同步，避免双端各自随机导致旋转方向分歧。
-            if (Timer == 0 && !VaultUtils.isClient)
+            if (Timer == 0 && !Helper.IsClient)
             {
                 ReadyRotation = Main.rand.NextFloat(-3.141f, 3.141f);
                 NPC.TargetClosest();
@@ -76,7 +76,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                             break;
                         }
 
-                        if (!VaultUtils.isClient)
+                        if (!Helper.IsClient)
                         {
                             State = Main.rand.NextFromList(1, 2);
                             Timer = 0;
@@ -101,7 +101,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                             NPC.velocity = Vector2.Lerp(NPC.velocity, (Target.Center - NPC.Center).SafeNormalize(Vector2.UnitY) * 8f, 0.6f);
                             NPC.rotation = NPC.velocity.ToRotation() + 1.57f;
 
-                            if (!VaultUtils.isClient)
+                            if (!Helper.IsClient)
                             {
                                 int damage = NPC.GetAttackDamage_ForProjectiles(15, 25);
                                 Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center + (NPC.velocity * 9), Vector2.Zero, ModContent.ProjectileType<Rediancie_Explosion>(), damage, 5f);
@@ -111,7 +111,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                         if (Timer < 160)
                             break;
 
-                        if (Timer == 160 && !VaultUtils.isClient)
+                        if (Timer == 160 && !Helper.IsClient)
                         {
                             int damage = NPC.GetAttackDamage_ForProjectiles(15, 25);
                             Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center + (NPC.velocity * 9), Vector2.Zero, ModContent.ProjectileType<Rediancie_BigBoom>(), damage, 5f);
@@ -127,7 +127,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                             break;
                         }
 
-                        if (!VaultUtils.isClient)
+                        if (!Helper.IsClient)
                         {
                             NPC.alpha = 0;
                             IdleTime = Main.rand.Next(60, 80);
@@ -145,7 +145,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                             NPC.velocity = (Target.Center - NPC.Center).SafeNormalize(Vector2.UnitY) * 8f;
                             NPC.rotation = NPC.velocity.ToRotation() + 1.57f;
 
-                            if (!VaultUtils.isClient)
+                            if (!Helper.IsClient)
                             {
                                 int damage = NPC.GetAttackDamage_ForProjectiles(15, 25);
                                 Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, (Target.Center - NPC.Center).SafeNormalize(Vector2.UnitY) * 12f
@@ -157,7 +157,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                         if (Timer < 60)
                             break;
 
-                        if (Timer == 60 && !VaultUtils.isClient)
+                        if (Timer == 60 && !Helper.IsClient)
                         {
                             int damage = NPC.GetAttackDamage_ForProjectiles(15, 25);
                             Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center + (NPC.velocity * 9), Vector2.Zero, ModContent.ProjectileType<Rediancie_BigBoom>(), damage, 5f);
@@ -173,7 +173,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                             break;
                         }
 
-                        if (!VaultUtils.isClient)
+                        if (!Helper.IsClient)
                         {
                             NPC.alpha = 0;
                             IdleTime = Main.rand.Next(80, 100);
@@ -196,7 +196,7 @@ namespace Coralite.Content.Bosses.ModReinforce.Bloodiancie
                         else
                             NPC.velocity.Y *= 0.96f;
 
-                        if (Timer > IdleTime && !VaultUtils.isClient)
+                        if (Timer > IdleTime && !Helper.IsClient)
                         {
                             Timer = 0;
                             State = 0;

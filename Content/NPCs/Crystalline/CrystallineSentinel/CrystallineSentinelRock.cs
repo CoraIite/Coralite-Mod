@@ -167,7 +167,7 @@ namespace Coralite.Content.NPCs.Crystalline
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D tex = NPC.GetTexture();
+            Texture2D tex = NPC.GetTextureValue();
             var frameBox = tex.Frame(1, 9, 0, NPC.frame.Y);
 
             float alphaFactor = Utils.Remap(Timer, 0, 60, 0f, 1f);

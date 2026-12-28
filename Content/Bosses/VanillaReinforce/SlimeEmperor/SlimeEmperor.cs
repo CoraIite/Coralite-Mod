@@ -271,7 +271,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -316,7 +316,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
             };
             NPC.TargetClosest(false);
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 NPC.netUpdate = true;
         }
 
@@ -359,7 +359,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 span = true;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             if (Knowledge.DangerousSet(Slime1Knowledge.Dangerous.SpeedBonus1_1))
@@ -374,7 +374,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 AiContext.DrawShadow = true;
                 NPC.EncourageDespawn(10);
 
-                if (VaultUtils.isClient)
+                if (Helper.IsClient)
                     AiContext.Net.EndClientFrame(NPC);
                 return;
             }
@@ -388,7 +388,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
 
             ApplyDeclaredMovement();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 
@@ -402,7 +402,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor
                 return false;
 
             //收招请求只在权威端登记，客户端跟着 ai[0] 走就行
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 AiContext.RetargetRequested = true;
 
             return true;

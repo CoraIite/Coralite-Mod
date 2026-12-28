@@ -108,7 +108,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             NPC.dontTakeDamage = true;
             NPC.life = 1;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 StateMachine.ChangeState((int)SmallShadowBallStates.OnKillAnmi);
                 AiContext.NetUpdate();
@@ -163,7 +163,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
                 return;
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             Lighting.AddLight(NPC.Center, new Vector3(0.5f, 0.4f, 0.6f));
@@ -171,7 +171,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
             StateMachine.Update();
             AiContext.ConsumePendingHotAdopt();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
             else
                 AiContext.Net.Heartbeat(NPC);
@@ -214,7 +214,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
 
         public void ServerChangeState(SmallShadowBallStates targetState)
         {
-            if (VaultUtils.isClient || CurrentStateId == (int)SmallShadowBallStates.OnKillAnmi)
+            if (Helper.IsClient || CurrentStateId == (int)SmallShadowBallStates.OnKillAnmi)
                 return;
 
             EnsureStateMachine();
@@ -228,7 +228,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public void ServerSetGravityBeat(int beat)
         {
-            if (VaultUtils.isClient || beat != 1)
+            if (Helper.IsClient || beat != 1)
                 return;
 
             EnsureStateMachine();
@@ -247,7 +247,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public void AcceptShadow()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             EnsureStateMachine();
@@ -260,7 +260,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public void ServerSetRollingLayer(int indexInLayer, int layer, int perLayer)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 return;
 
             EnsureStateMachine();
@@ -409,7 +409,7 @@ namespace Coralite.Content.Bosses.ShadowBalls
         /// </summary>
         public void DrawBall(SpriteBatch spriteBatch, Vector2 pos, float scale)
         {
-            Texture2D ballTex = NPC.GetTexture();
+            Texture2D ballTex = NPC.GetTextureValue();
             Color bottomC = Color.White;
             bottomC.A = (byte)(255 * BackLayerAlpha);
 

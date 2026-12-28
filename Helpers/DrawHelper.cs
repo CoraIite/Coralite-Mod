@@ -1,5 +1,7 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Coralite.Core.Loaders;
+using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Collections.Generic;
 using Terraria;
 
 namespace Coralite.Helpers
@@ -23,6 +25,40 @@ namespace Coralite.Helpers
             device.BlendState = originalBlendState;
             device.SamplerStates[0] = originalSamplerState;
             Main.pixelShader.CurrentTechnique.Passes[0].Apply();
+        }
+
+        private static ColoredVertex[] trailBuffer = Array.Empty<ColoredVertex>();
+
+        //顶点使用世界坐标，不需要减去屏幕位置
+        public static void DrawBasicTrail(List<ColoredVertex> vertices, Texture2D texture)
+        {
+            if (trailBuffer.Length < vertices.Count)
+                trailBuffer = new ColoredVertex[vertices.Capacity];
+
+            vertices.CopyTo(trailBuffer);
+            DrawBasicTrail(trailBuffer, vertices.Count, texture);
+        }
+
+        public static void DrawBasicTrail(ColoredVertex[] vertices, Texture2D texture)
+            => DrawBasicTrail(vertices, vertices.Length, texture);
+
+        private static void DrawBasicTrail(ColoredVertex[] vertices, int count, Texture2D texture)
+        {
+            if (count < 3)
+                return;
+
+            var device = Main.graphics.GraphicsDevice;
+            BasicEffect effect = EffectLoader.TextureColorEffect;
+            effect.World = Matrix.Identity;
+            effect.View = Matrix.Identity;
+            effect.Projection = VaultUtils.GetTransfromMatrix();
+            effect.Texture = texture;
+
+            DrawTrail(device, () =>
+            {
+                effect.CurrentTechnique.Passes[0].Apply();
+                device.DrawUserPrimitives(PrimitiveType.TriangleStrip, vertices, 0, count - 2);
+            }, BlendState.AlphaBlend, Main.DefaultSamplerState, RasterizerState.CullNone);
         }
 
         /// <summary>

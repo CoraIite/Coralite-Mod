@@ -114,7 +114,7 @@ namespace Coralite.Core.Systems.MagikeSystem.Components
             int sendCount = Math.Min(Container.Magike, targetContainer.MagikeMax - targetContainer.Magike);
 
             //魔能转移是状态变更，服务端权威：客户端只跑下方视觉，避免本地魔能数值漂移（由 3 秒一次的全量同步对账）
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 targetContainer.AddMagike(sendCount);
                 Container.ReduceMagike(sendCount);

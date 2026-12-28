@@ -26,7 +26,8 @@ namespace Coralite.Core.Systems.ItemTransform
                 item.SetDefaults(value);
                 item.Prefix(prefix);
 
-                item.stack = stack + 1;
+                if (item.consumable)
+                    item.stack = stack + 1;
             }
         }
 

@@ -198,7 +198,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.SlimeEmperor.Core
         /// </summary>
         protected static void SpawnElasticBalls(SlimeEmperorContext ctx, Vector2 center, int count, Func<Vector2> velocity)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }

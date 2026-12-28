@@ -12,14 +12,14 @@ namespace Coralite.Helpers
 {
     public partial class Helper
     {
-        /// <summary>
-        /// 不在服务器，用于游戏内判断
-        /// </summary>
+        /// <summary> 不在服务器，用于游戏内判断 </summary>
         public static bool NotServer => Main.netMode != NetmodeID.Server;
-        /// <summary>
-        /// 在服务器，用于游戏内判断
-        /// </summary>
+        /// <summary> 在服务器，用于游戏内判断 </summary>
         public static bool IsServer => Main.netMode == NetmodeID.Server;
+        /// <summary> 单人模式，用于游戏内判断 </summary>
+        public static bool IsSinglePlayer => Main.netMode == NetmodeID.SinglePlayer;
+        /// <summary> 客户端，用于游戏内判断 </summary>
+        public static bool IsClient => Main.netMode == NetmodeID.MultiplayerClient;
 
         /// <summary>
         /// 将自身添加到待发送列表中，需要传入发包类型

@@ -37,7 +37,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon.States
             base.OnEnter(machine, ctx);
 
             // 本态不经 hub 的 Commit（PhaseController 直接换态），自行过账，保证轮换记账不漏手
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 ctx.RecordPick((int)StateIndex);
             }

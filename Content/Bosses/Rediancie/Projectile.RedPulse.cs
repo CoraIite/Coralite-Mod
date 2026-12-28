@@ -36,7 +36,7 @@ namespace Coralite.Content.Bosses.Rediancie
                 Projectile.SpawnTrailDust(DustID.GemRuby, 0.4f, Scale: 1.4f);
 
             // 敌对二次生成改为服务端权威：NewProjectile 在服务端会自动同步给客户端，避免“仅被锁定玩家(owner=NPC.target)的客户端”触发导致多人不同步。
-            if (Timer % 10 == 0 && !VaultUtils.isClient)
+            if (Timer % 10 == 0 && !Helper.IsClient)
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + Main.rand.NextVector2CircularEdge(32, 32), Vector2.Zero, ModContent.ProjectileType<Rediancie_Explosion>(), (int)(Projectile.damage * 0.8f), Projectile.knockBack, Projectile.owner, (int)Timer % 30);
 
             if (Timer % 2 == 0)
@@ -48,7 +48,7 @@ namespace Coralite.Content.Bosses.Rediancie
 
         public override void OnKill(int timeLeft)
         {
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<Rediancie_BigBoom>(), Projectile.damage * 2, Projectile.knockBack, Projectile.owner);
         }
 

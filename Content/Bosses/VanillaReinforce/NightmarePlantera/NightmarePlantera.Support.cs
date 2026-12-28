@@ -121,7 +121,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
         /// <summary>补齐三只钩爪。旧代码用 <c>spawnedHook</c> 做一次性生成、又在移动里补漏，这里合成一处。</summary>
         internal void EnsureHooks()
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }
@@ -451,7 +451,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
 
             FantasyGod = NPC.NewNpcInAI_Server<FantasyGod>(pos);
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 for (int i = 0; i < Main.maxPlayers; i++)
                 {
@@ -534,7 +534,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera
                 }
             }
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }

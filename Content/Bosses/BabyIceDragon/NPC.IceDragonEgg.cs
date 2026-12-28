@@ -172,7 +172,7 @@ namespace Coralite.Content.Bosses.BabyIceDragon
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D mainTex = NPC.GetTexture();
+            Texture2D mainTex = NPC.GetTextureValue();
 
             Vector2 position = NPC.Bottom - Main.screenPosition;
             Rectangle frameBox = mainTex.Frame(2, 1, 1);

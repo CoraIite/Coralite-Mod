@@ -153,7 +153,7 @@ namespace Coralite.Content.Items.Magike.Tools
             else
                 entity.GetMagikeContainer().ClearMagike();
 
-            if (!VaultUtils.isSinglePlayer)
+            if (!Helper.IsSinglePlayer)
             {
                 entity.SendData();
             }

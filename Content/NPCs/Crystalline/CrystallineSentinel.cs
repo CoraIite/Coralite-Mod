@@ -351,7 +351,7 @@ namespace Coralite.Content.NPCs.Crystalline
             NPC.life = 1;
             NPC.active = true;
 
-            if (!VaultUtils.isClient)
+            if (!Helper.IsClient)
             {
                 AiContext.KillRequested = true;
                 NPC.netUpdate = true;
@@ -380,7 +380,7 @@ namespace Coralite.Content.NPCs.Crystalline
         {
             EnsureAiMachine();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.BeginClientFrame(NPC);
 
             //NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly 会让 NPC 自然回血，每帧压掉（旧 NormalAI）
@@ -399,7 +399,7 @@ namespace Coralite.Content.NPCs.Crystalline
             if (!Main.dedServ)
                 UpdatePresentation();
 
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
                 AiContext.Net.EndClientFrame(NPC);
         }
 
@@ -586,7 +586,7 @@ namespace Coralite.Content.NPCs.Crystalline
         /// <summary>一阶段：每帧尺寸 174*112 的 7 列帧图 + 辉光，护盾张开时叠护盾。旧 CrystallineSentinel.cs:2096-2108</summary>
         private void DrawPhaseOne(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, SpriteEffects effect)
         {
-            Texture2D tex = NPC.GetTexture();
+            Texture2D tex = NPC.GetTextureValue();
             Rectangle frameBox = tex.Frame(7, Main.npcFrameCount[NPC.type], NPC.frame.X, NPC.frame.Y);
 
             Vector2 drawPos = NPC.Center - screenPos + new Vector2(NPC.spriteDirection * 40, -16);

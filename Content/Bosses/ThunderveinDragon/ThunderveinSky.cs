@@ -54,7 +54,7 @@ namespace Coralite.Content.Bosses.ThunderveinDragon
                 && owner.ModNPC is ThunderveinDragon dragon
                 && dragon.PhantomIndex.GetNPCOwner<ThunderPhantom>(out NPC phantom))//绘制在最前的背景
             {
-                Texture2D mainTex = phantom.GetTexture();
+                Texture2D mainTex = phantom.GetTextureValue();
                 Vector2 origin = mainTex.Size() / 2;
                 Color c = Color.Lerp(Color.Transparent, Color.White, light - BaseLight);
                 Color c2 = c *= 0.5f;

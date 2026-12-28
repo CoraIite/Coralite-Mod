@@ -146,7 +146,7 @@ namespace Coralite.Content.Bosses.VanillaReinforce.NightmarePlantera.States
         /// <summary>回血只在权威端改，客户端靠 <c>HealEffect</c> 之外的常规血量同步跟上（C1：生命改动是副作用）。</summary>
         private static void Heal(NightmarePlanteraContext ctx)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return;
             }

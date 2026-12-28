@@ -67,7 +67,7 @@ namespace Coralite.Content.Bosses.ModReinforce.PurpleVolt.States
         /// </summary>
         public static IVaultState<ZacurrentDragonContext> Commit(ZacurrentDragonContext ctx)
         {
-            if (VaultUtils.isClient)
+            if (Helper.IsClient)
             {
                 return null;
             }
