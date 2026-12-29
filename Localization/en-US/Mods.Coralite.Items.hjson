@@ -7295,3 +7295,8 @@ ShellTransition: {
 	DisplayName: Shell Transition
 	Tooltip: ""
 }
+
+TwinsYoyo: {
+	DisplayName: Twins Yoyo
+	Tooltip: ""
+}

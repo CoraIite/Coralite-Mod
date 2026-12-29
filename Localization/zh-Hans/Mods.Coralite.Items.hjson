@@ -7555,3 +7555,12 @@ ShellTransition: {
 		取消操控后仍会向鼠标移动
 		'''
 }
+
+TwinsYoyo: {
+	DisplayName: 双子球
+	Tooltip: 
+	'''
+	释放围绕星星旋转的双子球
+	Summit
+	'''
+}

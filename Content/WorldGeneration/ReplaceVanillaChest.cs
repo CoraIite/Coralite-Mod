@@ -103,6 +103,9 @@ public partial class CoraliteWorld
                                         case ItemID.MagicMissile://魔法导弹添加壳层跃迁
                                             chest.RandAddItem<ShellTransition>();
                                             break;
+                                        case ItemID.Valor://英勇球添加双子球
+                                            chest.RandAddItem<TwinsYoyo>();
+                                            break;
                                     }
                                 }
                             }

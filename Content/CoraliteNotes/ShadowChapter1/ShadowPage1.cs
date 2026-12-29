@@ -48,7 +48,7 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
             }
 
             rot = 0;
-            const int castleItems = 7;
+            const int castleItems = 9;
 
             for (int i = 0; i < castleItems; i++)
             {
@@ -80,6 +80,12 @@ namespace Coralite.Content.CoraliteNotes.ShadowChapter1
                         break;
                     case 6:
                         NewShadowImage<ShadowDart>(pos);
+                        break;
+                    case 7:
+                        NewShadowImage<ShellTransition>(pos);
+                        break;
+                    case 8:
+                        NewShadowImage<TwinsYoyo>(pos);
                         break;
                 }
                 rot += MathHelper.Pi / (castleItems);
