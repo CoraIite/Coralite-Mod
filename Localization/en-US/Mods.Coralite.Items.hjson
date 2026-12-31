@@ -7300,3 +7300,8 @@ TwinsYoyo: {
 	DisplayName: Twins Yoyo
 	Tooltip: ""
 }
+
+ShadowPass: {
+	DisplayName: Shadow Pass
+	Tooltip: ""
+}

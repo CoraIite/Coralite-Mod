@@ -82,7 +82,7 @@ namespace Coralite.Content.Items.HyacinthSeries
     [VaultLoaden(AssetDirectory.HyacinthSeriesItems)]
     public class GhostPipeHeldProj : BaseGunHeldProj
     {
-        public override string Texture => AssetDirectory.HyacinthSeriesItems + Name;
+        public override string Texture => AssetDirectory.HyacinthSeriesItems + "GhostPipe2";
 
         public GhostPipeHeldProj() : base(0.1f, 24, -6, AssetDirectory.HyacinthSeriesItems) { }
 
@@ -109,13 +109,13 @@ namespace Coralite.Content.Items.HyacinthSeries
                 FrameY++;
             }
 
-            if (Projectile.frame < 15)
-                Projectile.UpdateFrameNormally(2, 15);
+            //if (Projectile.frame < 15)
+            //    Projectile.UpdateFrameNormally(2, 15);
         }
 
         public override void GetFrame(Texture2D mainTex, out Rectangle? frame, out Vector2 origin)
         {
-            frame = mainTex.Frame(1, 16, 0, Projectile.frame);
+            frame = mainTex.Frame();//(1, 16, 0, Projectile.frame);
             origin = frame.Value.Size() / 2;
         }
 

@@ -75,7 +75,7 @@ namespace Coralite.Content.Items.HyacinthSeries
     {
         public DaturaHeldProj() : base(0.1f, 24, -6, AssetDirectory.HyacinthSeriesItems) { }
 
-        public override string Texture => AssetDirectory.HyacinthSeriesItems + Name;
+        public override string Texture => AssetDirectory.HyacinthSeriesItems + "Datura";
 
         public static ATex DaturaFire { get; private set; }
 
@@ -97,12 +97,12 @@ namespace Coralite.Content.Items.HyacinthSeries
                 FrameY++;
             }
 
-            Projectile.UpdateFrameNormally(3, 3);
+            //Projectile.UpdateFrameNormally(3, 3);
         }
 
         public override void GetFrame(Texture2D mainTex, out Rectangle? frame, out Vector2 origin)
         {
-            frame = mainTex.Frame(1, 4, 0, Projectile.frame);
+            frame = mainTex.Frame();//(1, 4, 0, Projectile.frame);
             origin = frame.Value.Size() / 2;
         }
 

@@ -7558,9 +7558,14 @@ ShellTransition: {
 
 TwinsYoyo: {
 	DisplayName: 双子球
-	Tooltip: 
-	'''
-	释放围绕星星旋转的双子球
-	Summit
-	'''
+	Tooltip:
+		'''
+		释放围绕星星旋转的双子球
+		Summit
+		'''
+}
+
+ShadowPass: {
+	// DisplayName: Shadow Pass
+	// Tooltip: ""
 }
